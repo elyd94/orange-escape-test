@@ -1219,10 +1219,10 @@ function toastDraw(){const t=toasts[0];if(!t||state==='title'||state==='intro')r
   cx.font=UI(17,700);const w=Math.max(220,cx.measureText(t.name).width+80),X=W/2-w/2;cx.globalAlpha=Math.max(0,a);
   cx.fillStyle='rgba(16,20,26,.85)';cx.beginPath();cx.roundRect?cx.roundRect(X,y,w,50,14):cx.rect(X,y,w,50);cx.fill();cx.strokeStyle='#ffd24a';cx.lineWidth=2;cx.stroke();
   medal(X+26,y+25,13,true);cx.textAlign='left';cx.textBaseline='middle';cx.fillStyle='#ffd24a';cx.font=UI(11,700);cx.fillText('ACHIEVEMENT UNLOCKED',X+48,y+16);cx.fillStyle='#fff';cx.font=UI(17,700);cx.fillText(t.name,X+48,y+34);cx.globalAlpha=1;}
-function irisDraw(){let r=null,x=W/2,y=H/2;const R=Math.hypot(W,H);
+function irisDraw(){let r=null,x=W/2,y=H/2;const R=Math.hypot(W,HX());
   if(iris){const e=Math.min(1,iris.t/.55);r=R*ease(e);if(iris.o&&P){x=cpx(P)-camX;y=P.y+P.h/2;}else if(state==='map'){x=tok.x;y=tok.y-22;}}
   else if(state==='win'&&L&&timer<.32){r=R*ease(Math.max(0,timer/.32));x=L.goal.x+22-camX;y=L.goal.y+L.goal.h/2;}
-  if(r==null||r>=R)return;cx.fillStyle='#0b0e14';cx.beginPath();cx.rect(0,0,W,H);cx.arc(x,y,Math.max(0,r),0,7);cx.fill('evenodd');}
+  if(r==null||r>=R)return;cx.fillStyle='#0b0e14';cx.beginPath();cx.rect(0,0,W,HX());cx.arc(x,y,Math.max(0,r),0,7);cx.fill('evenodd');}
 /* title screen and intro */
 function drawTitle(){const t=titleT;
   let g=cx.createLinearGradient(0,0,0,470);g.addColorStop(0,'#060a14');g.addColorStop(1,'#1d2844');cx.fillStyle=g;cx.fillRect(0,0,W,H);
@@ -1310,13 +1310,16 @@ function screen(title,lines){cx.fillStyle='rgba(12,15,20,.66)';cx.fillRect(0,0,W
 const dkc=document.createElement('canvas'),dkx=dkc.getContext('2d');
 function lit(){const d=L.dark;if(!d||state!=='play')return 1;if(L.black)return 0;const c=(L.t+d.ph)%(d.on+d.off);if(c<d.on)return c<.12||c>d.on-.1?(Math.sin(clock*90)>0?1:0):1;return 0;}
 function darkness(dk){if(lit())return;if(dkc.width!==cv.width||dkc.height!==cv.height){dkc.width=cv.width;dkc.height=cv.height;}
-  dkx.setTransform(S,0,0,S,0,0);dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,W,H);dkx.fillStyle='rgba(3,6,12,.95)';dkx.fillRect(0,0,W,H);dkx.globalCompositeOperation='destination-out';
+  dkx.setTransform(S,0,0,S,0,0);dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,W,HX());dkx.fillStyle='rgba(3,6,12,.95)';dkx.fillRect(0,0,W,HX());dkx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dkx.createRadialGradient(x,y,r*.35,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');dkx.fillStyle=g;dkx.fillRect(x-r,y-r,2*r,2*r);};
   hole(cpx(P)-camX,P.y+P.h/2,125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2-camX,h.y+14,46);hole(L.goal.x+22-camX,L.goal.y-20,34);
   dkx.globalCompositeOperation='source-over';cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(dkc,0,0);cx.restore();}
-function draw(){drawScene();cx.setTransform(S,0,0,S,0,0);irisDraw();toastDraw();
-  const hb=Math.floor(H*S);if(cv.height>hb+1){cx.setTransform(1,0,0,1,0,0);cx.drawImage(cv,0,hb-2,cv.width,2,0,hb-1,cv.width,cv.height-hb+1);
-    const g=cx.createLinearGradient(0,hb,0,cv.height);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');cx.fillStyle=g;cx.fillRect(0,hb-1,cv.width,cv.height-hb+1);}}
+/* phones: the floor goes on below the picture. Its last row is copied downward right after the ground is drawn,
+   before characters, debris and particles, so nothing that moves gets smeared into it */
+function extFloor(){const hb=Math.floor(H*S);if(cv.height<=hb+1)return;cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(cv,0,hb-2,cv.width,2,0,hb-1,cv.width,cv.height-hb+1);
+  const g=cx.createLinearGradient(0,hb,0,cv.height);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');cx.fillStyle=g;cx.fillRect(0,hb-1,cv.width,cv.height-hb+1);cx.restore();}
+const HX=()=>cv.height/S;
+function draw(){drawScene();if(!(L&&(state==='play'||state==='dead'||state==='win'||state==='end')))extFloor();cx.setTransform(S,0,0,S,0,0);irisDraw();toastDraw();}
 function drawScene(){
   const dk=isDark();cx.setTransform(S,0,0,S,0,0);
   if(state==='map'){drawMap(dk);return;}
@@ -1326,7 +1329,7 @@ function drawScene(){
   const k=shake>0?shake/.35:0,ssx=Math.round((Math.random()-.5)*12*k*S),ssy=Math.round((Math.random()-.5)*12*k*S);
   if(punch>0&&ko){const z=1+.09*Math.sin(Math.min(1,punch/.45)*Math.PI*.5)*(punch/.45),px=ko.sx-cam,py=Math.min(ko.sy-20,H-60);cx.setTransform(S*z,0,0,S*z,ssx+(px-(cam+px)*z)*S,ssy+(py-py*z)*S);}else cx.setTransform(S,0,0,S,ssx-cam*S,ssy);
   if(L&&L.night){cx.save();cx.setTransform(S,0,0,S,0,0);cx.fillStyle=dk?'rgba(5,8,20,.35)':'rgba(10,16,40,.38)';cx.fillRect(0,0,W,480);cx.restore();}
-  if(L){for(const s of L.signs)sign(s,out);if(L.zz)for(const z of L.zz)sleeper(z*T,dk);if(L.apples)for(const[ax,af] of L.apples)appleGuy(ax*T,af);if(L.buff)for(const[bx,bf] of L.buff)buffGuy(bx*T,bf);if(!out)door(L.goal,state==='win'||L.goal.op>0,dk);if(L.fake){const g=L.fake.g,hx=g.x-22,hy=g.y+g.h;cx.fillStyle=dk?'#3a3f46':'#7b838c';cx.fillRect(hx,hy-112,90,112);cx.fillStyle=dk?'#2a2f36':'#454b53';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle=dk?'#1b2a3a':'#9ccbe8';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);door(g,L.fake.done,dk);}for(const h of L.h)hazard(h,dk);for(const b of L.b)block(b,dk,out);
+  if(L){for(const s of L.signs)sign(s,out);if(L.zz)for(const z of L.zz)sleeper(z*T,dk);if(L.apples)for(const[ax,af] of L.apples)appleGuy(ax*T,af);if(L.buff)for(const[bx,bf] of L.buff)buffGuy(bx*T,bf);if(!out)door(L.goal,state==='win'||L.goal.op>0,dk);if(L.fake){const g=L.fake.g,hx=g.x-22,hy=g.y+g.h;cx.fillStyle=dk?'#3a3f46':'#7b838c';cx.fillRect(hx,hy-112,90,112);cx.fillStyle=dk?'#2a2f36':'#454b53';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle=dk?'#1b2a3a':'#9ccbe8';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);door(g,L.fake.done,dk);}for(const h of L.h)hazard(h,dk);for(const b of L.b)block(b,dk,out);extFloor();
     if(state==='play'||state==='title')person(cpx(P),P.y+P.h,P.face,P.t,PRISONER,!P.og?'air':Math.abs(P.vx)>20?'walk':'stand');
     if(state==='win'){cx.globalAlpha=Math.max(0,Math.min(1,(timer-(L.clear?L.clearT-1.1:0))/1.1));person(cpx(P),P.y+P.h,1,P.t,PRISONER,'walk');cx.globalAlpha=1;}
     if(state==='dead'&&ko)busted();}
