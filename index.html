@@ -61,8 +61,8 @@ html.app,html.app body{background:#0d1014}
   canvas{border-radius:0;aspect-ratio:3/2}
   body[data-st=play] .tz,body[data-st=dead] .tz{display:flex}
   .tz{position:fixed;top:30%;bottom:var(--cb,0px);width:44%;z-index:5;gap:16px;align-items:flex-end;touch-action:none;padding-bottom:var(--pb,14px)}
-  .tz.l{left:var(--cl,0px);padding-left:max(18px,env(safe-area-inset-left))}
-  .tz.r{right:var(--cr,0px);justify-content:flex-end;padding-right:max(18px,env(safe-area-inset-right));padding-bottom:var(--pbj,14px)}
+  .tz.l{left:0;padding-left:max(12px,env(safe-area-inset-left))}
+  .tz.r{right:0;justify-content:flex-end;padding-right:max(12px,env(safe-area-inset-right));padding-bottom:var(--pbj,14px)}
   .tz span{pointer-events:none;display:grid;place-items:center;width:var(--bs,74px);height:var(--bs,74px);border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(16,20,26,.12);color:rgba(255,255,255,.9);font:700 26px Fredoka,system-ui,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.7);box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .06s,background .06s}
   .tz.r span{width:var(--bj,94px);height:var(--bj,94px);font-size:17px;letter-spacing:.06em;text-transform:uppercase}
   .tz span.on{background:rgba(214,51,47,.42);border-color:#fff;transform:scale(.93)}
