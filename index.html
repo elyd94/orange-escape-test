@@ -188,8 +188,10 @@ addEventListener('keydown',e=>{unlock();const k=KM[e.code];
   if(state==='map'&&!pickOpen&&(e.code==='KeyS'||e.code==='Tab'||(statsOpen&&e.code==='Escape'))){e.preventDefault();statsOpen=!statsOpen;sfx.bonk();return;}
   if(state==='map'&&(k==='l'||k==='r')){e.preventDefault();if(!statsOpen)mapMove(k==='l'?-1:1);return;}
   if(((state==='title'&&modeOpen())||state==='mode'||state==='runend')&&(k==='l'||k==='r')){e.preventDefault();const n=Math.max(1,UIB.length);uiSel=(uiSel+(k==='l'?-1:1)+n)%n;sfx.bonk();return;}
+  if(state==='mode'&&modeK==='speed'&&(k==='l'||k==='r'||/^(ArrowUp|ArrowDown|KeyW|KeyS)$/.test(e.code))){e.preventDefault();const n=LEVELS.length+1;
+    if(k==='l'||k==='r')uiSel=uiSel<LEVELS.length?(uiSel+10)%20:(k==='l'?LEVELS.length-1:0);else uiSel=(uiSel+(/Up|W/.test(e.code)?-1:1)+n)%n;sfx.bonk();return;}
   if(e.code==='Escape'&&state==='mode'){toTitle(modeK==='speed'?1:2);return;}
-  if(e.code==='Escape'&&state==='runend'){modeMenu(runEnd.k==='speed'?'speed':'hard');return;}
+  if(e.code==='Escape'&&state==='runend'){if(runEnd.k==='speed')modeMenu('speed',runEnd.lv);else modeMenu('hard');return;}
   if(k){e.preventDefault();if(k==='j'&&!K.j)press();K[k]=1;}
   else if(e.code==='KeyR'&&state==='play'&&!(RUN&&RUN.mode==='hard'))load(idx);
   else if((e.code==='KeyM'||e.code==='Escape')&&(state==='play'||state==='dead'||state==='title'))openMap(idx);
@@ -652,20 +654,24 @@ let RUN=null,runEnd=null,modeK='speed',uiSel=0,UIB=[];
 const better=(old,v)=>!Number.isFinite(old)||v<old,modeOpen=()=>!!save.won||!!(save.sr&&save.sr.tries),hardOpen=()=>!!save.sr.done;
 const fmtT=t=>{if(t==null||!isFinite(t))return '--';const d=Math.floor(t*10),m=Math.floor(d/600),s=(d%600)/10;return `${m}:${s<10?'0':''}${s.toFixed(1)}`;};
 function titleStart(){if(!save.intro){state='intro';introT=0;introEv={};iparts=[];}else openMap(idx);}
-function modeMenu(k){modeK=k;state='mode';uiSel=0;statsOpen=pickOpen=false;iris={t:0,o:0};msgT=0;K.l=K.r=0;}
+function modeMenu(k,sel=0){modeK=k;state='mode';uiSel=sel;statsOpen=pickOpen=false;iris={t:0,o:0};msgT=0;K.l=K.r=0;}
 function toTitle(sel=0){state='title';titleT=Math.max(titleT,1);uiSel=sel;iris={t:0,o:0};}
-function runStart(k){RUN={mode:k,t:0,lt:0,deaths:0,lv:[],nb:[]};runEnd=null;if(k==='speed')save.sr.tries++;else save.hc.tries++;store();
-  idx=0;round=0;tries=0;runD=0;run0=true;ko=null;load(0);state='play';iris={t:0,o:1};msgT=0;K.l=K.r=0;}
+/* speedrun: one level against the clock (all its rounds). hardcore: the 20 levels on one life */
+function runStart(k,lv=0){RUN={mode:k,lv0:lv,t:0,lt:0,deaths:0,lv:[],nb:[]};runEnd=null;if(k==='speed')save.sr.tries++;else save.hc.tries++;store();
+  idx=lv;round=0;tries=0;runD=0;run0=true;ko=null;load(lv);state='play';iris={t:0,o:1};msgT=0;K.l=K.r=0;}
 function runQuit(){RUN=null;idx=Math.min(Math.max(save.lvl|0,0),LEVELS.length-1);round=save.round|0;tries=Number.isInteger(save.tries)?save.tries:0;runD=0;}
-function runAbandon(){const k=RUN.mode;if(k==='hard'&&idx+1>(save.hc.best|0)){save.hc.best=idx+1;store();}runQuit();modeMenu(k);}
-function runOver(e){RUN.over=1;runEnd={t:0,...e};state='runend';uiSel=0;ko=null;K.l=K.r=0;runQuit();}
-/* a level of the run is cleared: its time, and the speedrun record for that level */
-function runLevelDone(){const lt=RUN.lt;RUN.lv[idx]=lt;let best=null,nb=false;
-  if(RUN.mode==='speed'){best=save.sr.lv[idx];nb=better(best,lt);if(nb){save.sr.lv[idx]=lt;RUN.nb.push(idx);}store();}
-  L.rt={lt,best,nb};}
-function runNext(){if(idx>=LEVELS.length-1){runFinish();return;}idx++;round=0;tries=0;runD=0;RUN.lt=0;load(idx);state='play';iris={t:0,o:1};}
+function runAbandon(){const k=RUN.mode,lv=idx;if(k==='hard'&&idx+1>(save.hc.best|0)){save.hc.best=idx+1;store();}runQuit();modeMenu(k,k==='speed'?lv:0);}
+function runOver(e){RUN.over=1;runEnd={t:0,...e};state='runend';uiSel=e.k==='speed'?1:0;ko=null;K.l=K.r=0;runQuit();}
+/* a level of the run is cleared: its time (the clock stops on the last round of a speedrun level and of the last level) */
+function runLevelDone(){const lt=RUN.lt;RUN.lv[idx]=lt;if(RUN.mode==='speed'||idx>=LEVELS.length-1)RUN.stop=1;L.rt={lt};}
+function runNext(){if(RUN.mode==='speed'||idx>=LEVELS.length-1){runFinish();return;}idx++;round=0;tries=0;runD=0;RUN.lt=0;load(idx);state='play';iris={t:0,o:1};}
+/* the speedrun total: the sum of the best time of each level, once all 20 have one */
+const srTotal=()=>{const v=LEVELS.map((_,i)=>save.sr.lv[i]);return v.every(Number.isFinite)?v.reduce((a,b)=>a+b,0):null;},srCount=()=>LEVELS.filter((_,i)=>Number.isFinite(save.sr.lv[i])).length;
 function runFinish(){const t=RUN.t,d=RUN.deaths;confetti(120,true);sfx.ach();
-  if(RUN.mode==='speed'){const s=save.sr,nbT=better(s.best,t),nbD=better(s.minD,d),first=!s.done;if(nbT)s.best=t;if(nbD)s.minD=d;s.done=true;store();runOver({k:'speed',time:t,deaths:d,lv:RUN.lv.slice(),nb:RUN.nb.slice(),nbT,nbD,first});}
+  if(RUN.mode==='speed'){const s=save.sr,lv=idx,old=s.lv[lv],nb=better(old,t),oldT=srTotal();if(nb)s.lv[lv]=t;
+    const tot=srTotal(),nbT=tot!=null&&(oldT==null||tot<oldT-1e-9),first=tot!=null&&!s.done;if(tot!=null){s.best=tot;s.done=true;}
+    if(!s.ld||typeof s.ld!=='object')s.ld={};const nbD=better(s.ld[lv],d);if(nbD)s.ld[lv]=d;store();
+    runOver({k:'speed',lv,time:t,deaths:d,old,nb,nbD,tot,nbT,first,n:srCount()});}
   else{const s=save.hc,first=!s.done,nbT=better(s.bestT,t);s.done=true;s.best=LEVELS.length;if(nbT)s.bestT=t;store();runOver({k:'hwin',time:t,first,nbT});}
   achCheck();}
 function hcFail(){const lv=idx+1,nb=lv>(save.hc.best|0);if(nb)save.hc.best=lv;store();runOver({k:'fail',lv,time:RUN.t,nb});}
@@ -678,6 +684,7 @@ function iCrown(x,y,s){cx.fillStyle='#ffd24a';cx.beginPath();cx.moveTo(x-s,y+s*.
 function iLock(x,y,s,c){cx.fillStyle=c;cx.fillRect(x-s*.7,y-s*.15,s*1.4,s);cx.strokeStyle=c;cx.lineWidth=s*.28;cx.beginPath();cx.arc(x,y-s*.2,s*.46,Math.PI,0);cx.stroke();}
 function card(x,y,w,h,edge){cx.fillStyle='#14263d';cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,18):cx.rect(x,y,w,h);cx.fill();cx.strokeStyle=edge||'rgba(170,205,240,.55)';cx.lineWidth=2;cx.stroke();}
 /* a button of the current screen: arrows move between them, Jump/Enter or a tap presses */
+function uiHit(x,y,w,h,f){const i=UIB.length,k=UIK;UIB.push({x:k.x+x*k.s,y:k.y+y*k.s,w:w*k.s,h:h*k.s,f});return uiSel===i;}
 let UIK={s:1,x:0,y:0};
 const menuFit=m=>{const s=Math.min(1,(HR-HL)/(W-m));return{s,x:(HL+HR)/2-s*W/2,y:H/2-s*H/2};};/* screen fit of the current menu: buttons record where they really land */
 function uiBtn(x,y,w,label,col,f,dim){const i=UIB.length,on=uiSel===i,h=46,k=UIK;UIB.push({x:k.x+x*k.s,y:k.y+y*k.s,w:w*k.s,h:h*k.s,f});
@@ -690,7 +697,7 @@ const SPEED_C='#4fc3f7',HARD_C='#e8493f';
 function titleModes(){if(!modeOpen())return;const y=422,w=190,g=16,x0=W/2-(3*w+2*g)/2;
   uiBtn(x0,y,w,'Escape','#ffd24a',()=>titleStart());
   uiBtn(x0+w+g,y,w,'   Speedrun',SPEED_C,()=>{sfx.bonk();modeMenu('speed');});
-  const h=hardOpen(),hi=uiBtn(x0+2*(w+g),y,w,'   Hardcore',HARD_C,()=>{sfx.bonk();if(h)modeMenu('hard');else toasts.push({t:2.4,name:'Finish a speedrun first'});},!h);
+  const h=hardOpen(),hi=uiBtn(x0+2*(w+g),y,w,'   Hardcore',HARD_C,()=>{sfx.bonk();if(h)modeMenu('hard');else toasts.push({t:2.6,name:'Time all 20 levels in Speedrun first'});},!h);
   const on=i=>uiSel===i?'#14202e':null;iWatch(x0+w+g+38,y+23,9,on(1)||SPEED_C);if(h)iSkull(x0+2*(w+g)+36,y+23,10,on(hi)||HARD_C);else iLock(x0+2*(w+g)+36,y+24,10,'#8fa1b6');}
 /* the menu of a mode */
 function drawModeMenu(){const dk=isDark(),sp=modeK==='speed',col=sp?SPEED_C:HARD_C;
@@ -702,13 +709,17 @@ function drawModeMenu(){const dk=isDark(),sp=modeK==='speed',col=sp?SPEED_C:HARD
   cx.fillStyle='#e9ecef';cx.font=TITLE.replace('58px','34px');cx.fillText(sp?'SPEEDRUN':'HARDCORE',92,58);
   if(!sp&&save.hc.done){const tw=cx.measureText('HARDCORE').width;iCrown(92+tw+30,52,16);}
   cx.font=UI(16);cx.fillStyle='#c9d8ea';
-  const lines=sp?['The whole escape, from level 1.','Die as much as you like: the clock never stops.']:['One life.','If you die, you start over from level 1.'];
+  const lines=sp?['Pick a level and beat the clock.','Die as much as you like: the clock never stops.']:['One life.','If you die, you start over from level 1.'];
   lines.forEach((l,i)=>cx.fillText(l,48,100+i*22));
   const row=(y,ic,label,val,hl)=>{ic(60,y);cx.textAlign='left';cx.font=UI(15);cx.fillStyle='#9fb2c8';cx.fillText(label,82,y-9);cx.font=UI(24,700);cx.fillStyle=hl||'#fff';cx.fillText(val,82,y+14);};
-  if(sp){const s=save.sr;row(178,(x,y)=>medal(x,y,10,s.best!=null),'Best total time',fmtT(s.best));row(240,(x,y)=>iSkull(x,y,10,'#c9d8ea'),'Fewest deaths',s.minD==null?'--':String(s.minD));row(302,(x,y)=>iWatch(x,y,10,'#c9d8ea'),'Attempts',String(s.tries|0));
-    cx.fillStyle='rgba(170,205,240,.25)';cx.fillRect(360,140,2,H-250);cx.textAlign='left';cx.fillStyle='#ffd24a';cx.font=UI(15,700);cx.fillText('Level records',384,150);
-    for(let i=0;i<LEVELS.length;i++){const c=i<10?0:1,x=384+c*270,y=180+(i%10)*25,v=s.lv[i];cx.textAlign='left';cx.font=UI(14);cx.fillStyle='#c9d8ea';cx.fillText(`Level ${i+1}`,x,y);
-      cx.textAlign='right';cx.font=UI(14,700);cx.fillStyle=v==null?'#6f8399':'#fff';cx.fillText(fmtT(v),x+230,y);}}
+  if(sp){const s=save.sr,tot=srTotal(),n=srCount();row(178,(x,y)=>medal(x,y,10,tot!=null),'Total time (best of each level)',tot!=null?fmtT(tot):'--');
+    row(240,(x,y)=>iWatch(x,y,10,'#c9d8ea'),'Levels timed',`${n} / ${LEVELS.length}`,n===LEVELS.length?'#ffd24a':null);row(302,(x,y)=>iSkull(x,y,10,'#c9d8ea'),'Attempts',String(s.tries|0));
+    if(tot==null){cx.font=UI(13);cx.fillStyle='#9fb2c8';cx.fillText('Time all 20 levels for a total',48,346);cx.fillText('and to open Hardcore mode.',48,364);}
+    cx.fillStyle='rgba(170,205,240,.25)';cx.fillRect(360,140,2,H-250);cx.textAlign='left';cx.fillStyle='#ffd24a';cx.font=UI(15,700);cx.fillText(mqC.matches?'Tap a level to start':'Pick a level',384,146);
+    for(let i=0;i<LEVELS.length;i++){const c=i<10?0:1,x=378+c*272,y=160+(i%10)*28,v=s.lv[i],on=uiHit(x,y-1,262,28,()=>{sfx.jump();runStart('speed',i);});
+      if(on){cx.fillStyle=SPEED_C;cx.beginPath();cx.roundRect?cx.roundRect(x,y,262,26,13):cx.rect(x,y,262,26);cx.fill();}
+      cx.textAlign='left';cx.font=UI(14,on?700:500);cx.fillStyle=on?'#14202e':'#c9d8ea';cx.fillText(`${on?'▶ ':''}${i+1}. ${LEVELS[i].name}`,x+10,y+14);
+      cx.textAlign='right';cx.font=UI(14,700);cx.fillStyle=on?'#14202e':v==null?'#6f8399':'#fff';cx.fillText(fmtT(v),x+252,y+14);}}
   else{const s=save.hc,st=s.done?'Hardcore cleared':s.tries?'In progress':'Not tried yet';
     row(178,(x,y)=>medal(x,y,10,s.best>0),'Best level reached',s.best?`Level ${s.best}`:'None');
     row(240,(x,y)=>iWatch(x,y,10,'#c9d8ea'),'Best time',s.done?fmtT(s.bestT):'--');
@@ -717,23 +728,20 @@ function drawModeMenu(){const dk=isDark(),sp=modeK==='speed',col=sp?SPEED_C:HARD
     const pal=s.done?PRISONER4:silhouette(PRISONER4);person(W*.69,400,1,clock,pal,'stand',3.6);
     if(!s.done)iLock(W*.69,250,16,'rgba(233,236,239,.8)');cx.textAlign='center';cx.font=UI(16,700);cx.fillStyle=s.done?'#fff':'#9fb2c8';
     cx.fillText(s.done?'Houdini · unlocked':'An exclusive prisoner',W*.69,424);}
-  uiBtn(48,H-98,300,sp?'Start the speedrun':'Start hardcore',col,()=>{sfx.jump();runStart(modeK);});
+  if(!sp)uiBtn(48,H-98,300,'Start hardcore',col,()=>{sfx.jump();runStart('hard');});
   uiBtn(W-48-170,H-98,170,'Back','rgba(170,205,240,.9)',()=>{sfx.bonk();toTitle(sp?1:2);});cx.restore();UIK={s:1,x:0,y:0};}
-/* in-game pill: time (and level time, deaths) */
-function runPill(){const sp=RUN.mode==='speed';cx.font=UI(18);const a=fmtT(RUN.t),b=sp?fmtT(RUN.lt):'',c=sp?String(RUN.deaths):'';
-  const wa=cx.measureText(a).width;cx.font=UI(14);const wb=sp?cx.measureText(b).width:0;cx.font=UI(18);const wc=sp?cx.measureText(c).width:0;
-  const w=12+20+wa+(sp?14+wb+16+20+wc:0)+(sp?0:26)+12,X=HR-w,y=50;cx.fillStyle='rgba(16,20,26,.62)';cx.beginPath();cx.roundRect?cx.roundRect(X,y,w,32,16):cx.rect(X,y,w,32);cx.fill();
+/* in-game pill: the clock, then the deaths (speedrun) or the skull (hardcore) */
+function runPill(){const sp=RUN.mode==='speed';cx.font=UI(18);const a=fmtT(RUN.t),c=String(RUN.deaths),wa=cx.measureText(a).width,wc=sp?cx.measureText(c).width:0;
+  const w=12+20+wa+(sp?16+20+wc:26)+12,X=HR-w,y=50;cx.fillStyle='rgba(16,20,26,.62)';cx.beginPath();cx.roundRect?cx.roundRect(X,y,w,32,16):cx.rect(X,y,w,32);cx.fill();
   let x=X+12;iWatch(x+8,y+16,8,sp?SPEED_C:'#e9ecef');x+=20;cx.fillStyle='#fff';cx.textAlign='left';cx.textBaseline='middle';cx.font=UI(18);cx.fillText(a,x,y+17);x+=wa;
-  if(sp){x+=14;cx.font=UI(14);cx.fillStyle='#9fb2c8';cx.fillText(b,x,y+17);x+=wb+16;iSkull(x+8,y+16,8,'#e9ecef');x+=20;cx.font=UI(18);cx.fillStyle='#fff';cx.fillText(c,x,y+17);}
-  else iSkull(x+14,y+16,9,HARD_C);}
+  if(sp){x+=16;iSkull(x+8,y+16,8,'#e9ecef');x+=20;cx.fillText(c,x,y+17);}else iSkull(x+14,y+16,9,HARD_C);}
 /* level cleared during a run */
-function runCard(){const e=Math.min(1,(L.clearT-timer)/.35),pop=e<1?1+.25*(1-e)*Math.sin(e*9):1,fade=Math.min(1,timer/.35),r=L.rt||{},sp=RUN.mode==='speed';
+function runCard(){if(RUN.mode==='speed')return;const e=Math.min(1,(L.clearT-timer)/.35),pop=e<1?1+.25*(1-e)*Math.sin(e*9):1,fade=Math.min(1,timer/.35),r=L.rt||{},sp=RUN.mode==='speed';
   cx.save();cx.globalAlpha=fade;cx.translate(W/2,H/2+62);cx.scale(pop,pop);
   cx.fillStyle='rgba(16,20,26,.88)';cx.beginPath();cx.roundRect?cx.roundRect(-230,-70,460,140,16):cx.rect(-230,-70,460,140);cx.fill();cx.lineWidth=4;cx.strokeStyle=sp?SPEED_C:HARD_C;cx.stroke();
   cx.textAlign='center';cx.textBaseline='middle';cx.save();cx.rotate(-.04);cx.font=TITLE.replace('58px','34px');cx.fillStyle='#ffd24a';cx.fillText('LEVEL CLEARED',0,-38);cx.restore();
   cx.font=UI(20,700);cx.fillStyle='#e9ecef';cx.fillText(`${idx+1}. ${LEVELS[idx].name} · ${fmtT(r.lt)}`,0,-2);
-  cx.font=UI(17);cx.fillStyle='#a3abb4';cx.fillText(sp?`Best on this level: ${fmtT(r.nb?r.lt:r.best)}`:`Total time ${fmtT(RUN.t)} · still alive`,0,30);
-  if(sp&&r.nb&&L.clearT-timer>.4){cx.save();cx.rotate(.06);medal(-88,56,11,true);cx.font=UI(17,700);cx.fillStyle='#ffd24a';cx.textAlign='left';cx.fillText('New record!',-70,57);cx.restore();}
+  cx.font=UI(17);cx.fillStyle='#a3abb4';cx.fillText(`Total time ${fmtT(RUN.t)} · still alive`,0,30);
   cx.restore();}
 /* end of a run: speedrun summary, hardcore defeat or hardcore victory */
 function drawRunEnd(){const r=runEnd,a=Math.min(1,Math.max(0,(r.t-(r.k==='fail'?.7:.2))/.35));if(a<=0)return;cx.globalAlpha=a;
@@ -750,18 +758,20 @@ function drawRunEnd(){const r=runEnd,a=Math.min(1,Math.max(0,(r.t-(r.k==='fail'?
     person(W/2,370,1,clock,PRISONER4,'stand',3.4);cx.font=UI(19,700);cx.fillStyle='#fff';cx.fillText(r.first?'New prisoner unlocked: Houdini':'Houdini salutes you',W/2,398);
     cx.font=UI(15);cx.fillStyle='#9fb2c8';cx.fillText(r.first?'Pick him on the map with the Prisoner button. Achievement: Impossible Escape.':'Hardcore cleared.',W/2,424);
     uiBtn(W/2-110,446,220,'Back to menu','#ffd24a',menu('hard'));}
-  else{card(30,18,W-60,H-36,SPEED_C);cx.textAlign='left';cx.textBaseline='middle';iWatch(66,52,14,SPEED_C);
-    cx.font=TITLE.replace('58px','30px');cx.fillStyle='#e9ecef';cx.fillText('ESCAPE COMPLETE',92,54);
-    cx.font=UI(15);cx.fillStyle='#9fb2c8';cx.fillText('Total time',56,100);cx.fillText('Deaths',56,170);
-    cx.font=UI(40,700);cx.fillStyle=r.nbT?'#ffd24a':'#fff';cx.fillText(fmtT(r.time),56,132);cx.font=UI(30,700);cx.fillStyle=r.nbD?'#ffd24a':'#fff';cx.fillText(String(r.deaths),56,198);
-    if(r.nbT){medal(66,236,11,true);cx.font=UI(18,700);cx.fillStyle='#ffd24a';cx.fillText('New record!',84,237);}
-    const nr=r.nb.map(i=>`Level ${i+1}`).concat(r.nbT?['Total time']:[]);cx.font=UI(15,700);cx.fillStyle='#ffd24a';cx.fillText(`New records · ${nr.length}`,56,276);
-    cx.font=UI(13);cx.fillStyle='#c9d8ea';nr.slice(0,9).forEach((t,i)=>cx.fillText('✓ '+t,56+(i%2)*118,300+(i>>1)*20));if(nr.length>9){cx.fillStyle='#9fb2c8';cx.fillText(`+${nr.length-9} more`,56,400);}
-    cx.fillStyle='rgba(170,205,240,.25)';cx.fillRect(300,80,2,H-190);cx.font=UI(15,700);cx.fillStyle='#ffd24a';cx.fillText('Level times',326,86);
-    for(let i=0;i<LEVELS.length;i++){const c=i<10?0:1,x=326+c*292,y=114+(i%10)*25,nw=r.nb.includes(i);cx.textAlign='left';cx.font=UI(14);cx.fillStyle='#c9d8ea';cx.fillText(`Level ${i+1}`,x,y);
-      if(nw){cx.font=UI(11,700);cx.fillStyle='#ffd24a';cx.fillText('NEW',x+150,y);}cx.textAlign='right';cx.font=UI(14,700);cx.fillStyle=nw?'#ffd24a':'#fff';cx.fillText(fmtT(r.lv[i]),x+250,y);}
-    if(r.first){cx.textAlign='left';cx.font=UI(15,700);cx.fillStyle=HARD_C;cx.fillText('Hardcore mode unlocked.',326,376);}
-    uiBtn(56,H-92,220,'Play again',SPEED_C,retry('speed'));uiBtn(W-56-220,H-92,220,'Back to menu','rgba(170,205,240,.9)',menu('speed'));}
+  else{const lv=r.lv,nx=lv<LEVELS.length-1;card(W/2-300,36,600,488,SPEED_C);cx.textAlign='center';cx.textBaseline='middle';iWatch(W/2,76,16,SPEED_C);
+    cx.font=TITLE.replace('58px','34px');cx.fillStyle='#e9ecef';cx.fillText(`LEVEL ${lv+1} CLEARED`,W/2,118);cx.font=UI(17);cx.fillStyle='#9fb2c8';cx.fillText(LEVELS[lv].name,W/2,148);
+    cx.font=UI(52,700);cx.fillStyle=r.nb?'#ffd24a':'#fff';cx.fillText(fmtT(r.time),W/2,200);
+    if(r.nb){medal(W/2-74,242,11,true);cx.font=UI(19,700);cx.fillStyle='#ffd24a';cx.textAlign='left';cx.fillText('New record!',W/2-56,243);cx.textAlign='center';}
+    else{cx.font=UI(17);cx.fillStyle='#c9d8ea';cx.fillText(`Record: ${fmtT(r.old)}  (+${(r.time-r.old).toFixed(1)} s)`,W/2,243);}
+    cx.font=UI(17);cx.fillStyle='#c9d8ea';cx.fillText(`Deaths: ${r.deaths}`+(r.nbD&&r.deaths>0?'  · fewest yet':''),W/2,278);
+    cx.fillStyle='rgba(170,205,240,.25)';cx.fillRect(W/2-220,302,440,2);
+    if(r.tot!=null){cx.font=UI(15);cx.fillStyle='#9fb2c8';cx.fillText('Total time (best of each level)',W/2,328);cx.font=UI(26,700);cx.fillStyle=r.nbT?'#ffd24a':'#fff';cx.fillText(fmtT(r.tot)+(r.nbT&&!r.first?'  · new best!':''),W/2,358);}
+    else{cx.font=UI(15);cx.fillStyle='#9fb2c8';cx.fillText(`Levels timed: ${r.n} / ${LEVELS.length}`,W/2,328);cx.font=UI(15);cx.fillText('Time every level to get a total.',W/2,354);}
+    if(r.first){cx.font=UI(16,700);cx.fillStyle=HARD_C;cx.fillText('All 20 levels timed: Hardcore mode unlocked!',W/2,392);}
+    const bw=170,g=14,x0=W/2-(3*bw+2*g)/2,by=430;
+    uiBtn(x0,by,bw,'Retry',SPEED_C,()=>{sfx.jump();runStart('speed',lv);});
+    if(nx)uiBtn(x0+bw+g,by,bw,'Next level',SPEED_C,()=>{sfx.jump();runStart('speed',lv+1);});else uiBtn(x0+bw+g,by,bw,'Level 1',SPEED_C,()=>{sfx.jump();runStart('speed',0);});
+    uiBtn(x0+2*(bw+g),by,bw,'Levels','rgba(170,205,240,.9)',()=>{sfx.bonk();modeMenu('speed',lv);});}
   cx.globalAlpha=1;}
 const silhouette=pal=>({...Object.fromEntries(Object.entries(pal).map(([k,v])=>[k,typeof v==='string'&&v[0]==='#'?'#0a1526':v])),sil:true,mark:false,smile:false,stache:false});
 function mapTap(mx,my){if(pickOpen){const qx=(mx-PKT.x)/PKT.s,qy=(my-PKT.y)/PKT.s,inR=c=>qx>c.x&&qx<c.x+c.w&&qy>c.y&&qy<c.y+c.h;
@@ -849,7 +859,7 @@ function die(cause='any',src){if(state!=='play')return;if(src&&src.inv)src.shown
   duck();sfx.dieX(cause);if(near||tries%5===0){sfx.sad();ko.wh=true;}else sfx.die();}
 function win(){state='win';timer=1.1;duck(.25,1200);sfx.win();const nr=(LEVELS[idx].rounds||1)>round+1;L.nextRound=nr;const last=idx===LEVELS.length-1&&!nr;msgGood=true;
   if(nr){msg=round+2===LEVELS[idx].rounds?'Last round!':`Round ${round+2} of ${LEVELS[idx].rounds}`;msgT=1.1;burst(L.goal.x+22,L.goal.y,'#ffd24a',24);confetti(26);return;}
-  if(RUN){L.clear=1;timer=2.2;L.clearT=timer;confetti(60,true);runLevelDone();msg=say(WINS[tries===0?0:tries<=3?1:tries<=9?2:3]);msgT=1.6;burst(L.goal.x+22,L.goal.y,'#ffd24a',24);return;}
+  if(RUN){L.clear=1;timer=RUN.mode==='speed'?1.2:2.2;L.clearT=timer;confetti(60,true);runLevelDone();msg=say(WINS[tries===0?0:tries<=3?1:tries<=9?2:3]);msgT=1.6;burst(L.goal.x+22,L.goal.y,'#ffd24a',24);return;}
   L.clear=1;timer=3.2;confetti(90,true);if(!runD&&run0){save.st.cl++;}
   {const n=starsFor(tries),old=save.stars[idx]|0,ob=save.best[idx];save.stars[idx]=Math.max(old,n);save.best[idx]=Number.isFinite(ob)?Math.min(ob,tries):tries;L.st={n,old,nb:Number.isFinite(ob)&&tries<ob,p:[0,0,0]};}if(last)save.won=true;store();achCheck();
   msg=last?'Freedom!':LEVELS[idx].win||say(WINS[tries===0?0:tries<=3?1:tries<=9?2:3]);msgT=LEVELS[idx].win?2.4:2;if(LEVELS[idx].win)timer=3;L.clearT=timer;burst(L.goal.x+22,L.goal.y,'#ffd24a',24);}
@@ -893,7 +903,7 @@ function step(dt){
   if(state==='intro'){stepIntro(dt);return;}
   if(state==='mode')return;
   if(state==='runend'){runEnd.t+=dt;return;}
-  if(RUN&&!RUN.over&&(state==='play'||state==='dead'||state==='win')){RUN.t+=dt;RUN.lt+=dt;}
+  if(RUN&&!RUN.over&&!RUN.stop&&(state==='play'||state==='dead'||state==='win')){RUN.t+=dt;RUN.lt+=dt;}
   if(state==='map'){const[x,y]=MAPXY[mapSel],dx=x-tok.x;if(Math.abs(dx)>1)tok.f=dx>0?1:-1;const e=Math.min(1,dt*5);tok.x+=dx*e;tok.y+=(y-tok.y)*e;return;}
   if(state==='dead'&&ko){ko.t+=dt;const t=ko.t,tC=KA+KB+KC,tD=tC+ko.kd;
     if(t<KA){const e=ease(t/KA);ko.x=lerp(ko.sx,ko.tx,e);ko.y=lerp(ko.sy,GY*T,e);}else{ko.x=ko.tx;ko.y=GY*T;}
@@ -998,7 +1008,7 @@ const HEROES=[
   SKIN('gym','Biceps','Benches 140. Escaped 0 times.',{legs:'#59616d',body:'#ecebe4',arms:'#b97f58',shoe:'#e9ecef',skin:'#b97f58',hair:'#1b1512',vt:true,buzz:true,headband:'#e8493f',grin:true,spread:.32,sweat:true},'earn',()=>sectorDone(3),'Clear sector D · Yard'),
   SKIN('spa','Spa Day','Booked a spa day. Wrong building.',{legs:'#e7bfa0',body:'#f4b6c8',arms:'#f4b6c8',shoe:'#fbd3de',skin:'#e7bfa0',hair:'#5a3a26',robe:'#f4b6c8',turban:true,cuke:true,smile:true,slim:true},'earn',()=>sectorDone(4),'Clear sector E · Psych ward'),
   SKIN('free','Freebird','Made it out. Came back for the vibe.',{legs:'#c98e62',body:PAT.hawaii,arms:PAT.hawaii,shoe:'#2a8fd6',skin:'#c98e62',hair:'#d9b35a',short:true,shorts:'#e9dcbc',shades:true,smile:true},'earn',()=>!!save.won,'Finish the game'),
-  SKIN('blur','Blur','Nobody has seen him stand still.',{legs:'#2463b5',body:'#2a72cf',arms:'#2a72cf',shoe:'#f4f6f8',skin:'#8a5a3c',hair:'#16110d',fade:true,headband:'#f4f6f8',side:true,speedy:true,slim:true},'earn',()=>!!save.sr.done,'Finish a speedrun'),
+  SKIN('blur','Blur','Nobody has seen him stand still.',{legs:'#2463b5',body:'#2a72cf',arms:'#2a72cf',shoe:'#f4f6f8',skin:'#8a5a3c',hair:'#16110d',fade:true,headband:'#f4f6f8',side:true,speedy:true,slim:true},'earn',()=>!!save.sr.done,'Time all 20 levels in Speedrun'),
   SKIN('gold','Houdini','Locks are more of a suggestion.',PRISONER4,'earn',()=>!!save.hc.done,'Beat Hardcore'),
   SKIN('goldie','Goldie','Gold stars only. Teacher\'s pet.',{legs:'#c9982a',body:'#e2b53c',arms:'#e2b53c',shoe:'#6b4f14',skin:'#f0c9a8',hair:'#f2d36b',slick:true,starB:true,shine:true,smile:true},'earn',()=>!!save.ach.stars,'Get every star'),
   SKIN('ghost','Ghost','The cameras never saw a thing.',{legs:'#f4f4f0',body:'#f4f4f0',arms:'#f4f4f0',shoe:'#d9dde2',skin:'#f4f4f0',hair:'#f4f4f0',sheet:true},'earn',()=>!!save.ach.u100,'Under 100 caught (best runs)'),
