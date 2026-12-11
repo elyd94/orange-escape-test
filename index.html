@@ -987,7 +987,7 @@ const PRISONER2={legs:'#737a82',body:'#868d95',arms:'#868d95',shoe:'#2c2f33',ski
 /* third prisoner: yellow jumpsuit, green mohawk, head always cocked to one side, googly eyes, an odd walk of his own */
 const PRISONER3={legs:'#d6ab1c',body:'#ecc42c',arms:'#ecc42c',shoe:'#2c2f33',skin:'#e4b48c',hair:'#4a3d30',crest:'#3ccc45',mark:true,tilt:-.36,wtf:true,gait:'noodle'};
 /* exclusive prisoner, the hardcore reward: black jumpsuit, top hat with a gold band, thin moustache, a knowing smile */
-const PRISONER4={legs:'#23262d',body:'#2b2e36',arms:'#2b2e36',shoe:'#0f1013',skin:'#e6b996',hair:'#1a1412',mark:true,slim:true,slick:true,tophat:true,stache:true,smile:true};
+const PRISONER4={legs:'#23262d',body:'#2b2e36',arms:'#2b2e36',shoe:'#0f1013',skin:'#e6b996',hair:'#1a1412',mark:true,slim:true,slick:true,tophat:true,stache:true,smile:true,gait:'glide'};
 /* cloth patterns for the wardrobe (they follow the body when it moves or turns) */
 function mkPat(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g);return cx.createPattern(c,'repeat');}
 const PAT={
@@ -1003,40 +1003,86 @@ const HEROES=[
   SKIN('red','Walkman','Escapes to the beat. Mostly off-beat.',PRISONER),
   SKIN('grey','Clippers','Cut his own hair. Next: his sentence.',PRISONER2),
   SKIN('yellow','Cockatoo','Nobody knows what he is in for. Neither does he.',PRISONER3),
-  SKIN('stripes','Stripes','In since stripes were in fashion.',{legs:PAT.stripes,body:PAT.stripes,arms:PAT.stripes,shoe:'#2c2f33',skin:'#e8c0a0',hair:'#eceae4',bald:true,beard:true,stache:true,frown:true,ball:true},'earn',()=>sectorDone(0),'Clear sector A · Cell block'),
-  SKIN('digger','Digger','Digging with a spoon since 2009.',{legs:'#7d654a',body:'#8d7455',arms:'#8d7455',shoe:'#3b2e22',skin:'#d9a57e',hair:'#2e2620',hardhat:true,dirt:true,hold:'spoon',lbeard:true,lba:.25},'earn',()=>sectorDone(1),'Clear sector B · Workshops'),
-  SKIN('sleep','Sleepwalker','Escapes every night. Remembers none of it.',{legs:PAT.pjs,body:PAT.pjs,arms:PAT.pjs,shoe:'#8fa7c9',skin:'#efc8aa',hair:'#7a5232',nightcap:'#4d6fb3',mask:true,gait:'zombie'},'earn',()=>sectorDone(2),'Clear sector C · Wards'),
-  SKIN('gym','Biceps','Benches 140. Escaped 0 times.',{legs:'#59616d',body:'#ecebe4',arms:'#b97f58',shoe:'#e9ecef',skin:'#b97f58',hair:'#1b1512',vt:true,buzz:true,headband:'#e8493f',grin:true,spread:.32,sweat:true},'earn',()=>sectorDone(3),'Clear sector D · Yard'),
-  SKIN('spa','Spa Day','Booked a spa day. Wrong building.',{legs:'#e7bfa0',body:'#f4b6c8',arms:'#f4b6c8',shoe:'#fbd3de',skin:'#e7bfa0',hair:'#5a3a26',robe:'#f4b6c8',turban:true,cuke:true,smile:true,slim:true},'earn',()=>sectorDone(4),'Clear sector E · Psych ward'),
-  SKIN('free','Freebird','Made it out. Came back for the vibe.',{legs:'#c98e62',body:PAT.hawaii,arms:PAT.hawaii,shoe:'#2a8fd6',skin:'#c98e62',hair:'#d9b35a',short:true,shorts:'#e9dcbc',shades:true,smile:true},'earn',()=>!!save.won,'Finish the game'),
-  SKIN('blur','Blur','Nobody has seen him stand still.',{legs:'#2463b5',body:'#2a72cf',arms:'#2a72cf',shoe:'#f4f6f8',skin:'#8a5a3c',hair:'#16110d',fade:true,headband:'#f4f6f8',side:true,speedy:true,slim:true},'earn',()=>!!save.sr.done,'Time all 20 levels in Speedrun'),
+  SKIN('stripes','Stripes','In since stripes were in fashion.',{legs:PAT.stripes,body:PAT.stripes,arms:PAT.stripes,shoe:'#2c2f33',skin:'#e8c0a0',hair:'#eceae4',bald:true,beard:true,stache:true,frown:true,ball:true,gait:'shuffle'},'earn',()=>sectorDone(0),'Clear sector A · Cell block'),
+  SKIN('digger','Digger','Digging with a spoon since 2009.',{legs:'#7d654a',body:'#8d7455',arms:'#8d7455',shoe:'#3b2e22',skin:'#d9a57e',hair:'#2e2620',hardhat:true,dirt:true,hold:'spoon',lbeard:true,lba:.25,gait:'squat'},'earn',()=>sectorDone(1),'Clear sector B · Workshops'),
+  SKIN('sleep','Sleepwalker','Escapes every night. Remembers none of it.',{legs:PAT.pjs,body:PAT.pjs,arms:PAT.pjs,shoe:'#8fa7c9',skin:'#efc8aa',hair:'#7a5232',nightcap:'#4d6fb3',mask:true,gait:'zombie',zzz:true},'earn',()=>sectorDone(2),'Clear sector C · Wards'),
+  SKIN('gym','Biceps','Benches 140. Escaped 0 times.',{legs:'#59616d',body:'#ecebe4',arms:'#b97f58',shoe:'#e9ecef',skin:'#b97f58',hair:'#1b1512',vt:true,buzz:true,headband:'#e8493f',grin:true,sweat:true,gait:'flex'},'earn',()=>sectorDone(3),'Clear sector D · Yard'),
+  SKIN('spa','Spa Day','Booked a spa day. Wrong building.',{legs:'#e7bfa0',body:'#f4b6c8',arms:'#f4b6c8',shoe:'#fbd3de',skin:'#e7bfa0',hair:'#5a3a26',robe:'#f4b6c8',turban:true,cuke:true,smile:true,slim:true,gait:'tiptoe'},'earn',()=>sectorDone(4),'Clear sector E · Psych ward'),
+  SKIN('free','Freebird','Made it out. Came back for the vibe.',{legs:'#c98e62',body:PAT.hawaii,arms:PAT.hawaii,shoe:'#2a8fd6',skin:'#c98e62',hair:'#d9b35a',short:true,shorts:'#e9dcbc',shades:true,smile:true,gait:'surf'},'earn',()=>!!save.won,'Finish the game'),
+  SKIN('blur','Blur','Nobody has seen him stand still.',{legs:'#2463b5',body:'#2a72cf',arms:'#2a72cf',shoe:'#f4f6f8',skin:'#8a5a3c',hair:'#16110d',fade:true,headband:'#f4f6f8',side:true,speedy:true,slim:true,gait:'sprint'},'earn',()=>!!save.sr.done,'Time all 20 levels in Speedrun'),
   SKIN('gold','Houdini','Locks are more of a suggestion.',PRISONER4,'earn',()=>!!save.hc.done,'Beat Hardcore'),
-  SKIN('goldie','Goldie','Gold stars only. Teacher\'s pet.',{legs:'#c9982a',body:'#e2b53c',arms:'#e2b53c',shoe:'#6b4f14',skin:'#f0c9a8',hair:'#f2d36b',slick:true,starB:true,shine:true,smile:true},'earn',()=>!!save.ach.stars,'Get every star'),
-  SKIN('ghost','Ghost','The cameras never saw a thing.',{legs:'#f4f4f0',body:'#f4f4f0',arms:'#f4f4f0',shoe:'#d9dde2',skin:'#f4f4f0',hair:'#f4f4f0',sheet:true},'earn',()=>!!save.ach.u100,'Under 100 caught (best runs)'),
-  SKIN('boom','Boomerang','Leaves a lot. Always comes back.',{legs:'#e06a1f',body:'#f07a26',arms:'#f07a26',shoe:'#2c2f33',skin:'#e0b08a',hair:'#6b3a1f',mark:true,hold:'boom',grin:true},'earn',()=>(save.st.n|0)>=500,'Get caught 500 times'),
-  SKIN('disco','Disco','Breaks out on the dance floor.',{legs:'#f6f3ea',body:'#f6f3ea',arms:'#f6f3ea',shoe:'#c9a23a',skin:'#d9a27a',hair:'#3a2416',afro:true,stache:true,collar:'#8e44ad',chain:true,shine:true,grin:true,waddle:true},'premium'),
-  SKIN('orbit','Orbit','Escape plan: straight up.',{legs:'#e9edf1',body:'#eef1f4',arms:'#e9edf1',shoe:'#8a939d',skin:'#e5b896',hair:'#3b2a1e',buzz:true,helmet:true,pack:true,smile:true},'premium'),
+  SKIN('goldie','Goldie','Gold stars only. Teacher\'s pet.',{legs:'#c9982a',body:'#e2b53c',arms:'#e2b53c',shoe:'#6b4f14',skin:'#f0c9a8',hair:'#f2d36b',slick:true,starB:true,shine:true,smile:true,gait:'skip'},'earn',()=>!!save.ach.stars,'Get every star'),
+  SKIN('ghost','Ghost','The cameras never saw a thing.',{legs:'#f4f4f0',body:'#f4f4f0',arms:'#f4f4f0',shoe:'#d9dde2',skin:'#f4f4f0',hair:'#f4f4f0',sheet:true,gait:'float'},'earn',()=>!!save.ach.u100,'Under 100 caught (best runs)'),
+  SKIN('boom','Boomerang','Leaves a lot. Always comes back.',{legs:'#e06a1f',body:'#f07a26',arms:'#f07a26',shoe:'#2c2f33',skin:'#e0b08a',hair:'#6b3a1f',mark:true,hold:'boom',grin:true,gait:'twirl'},'earn',()=>(save.st.n|0)>=500,'Get caught 500 times'),
+  SKIN('disco','Disco','Breaks out on the dance floor.',{legs:'#f6f3ea',body:'#f6f3ea',arms:'#f6f3ea',shoe:'#c9a23a',skin:'#d9a27a',hair:'#3a2416',afro:true,stache:true,collar:'#8e44ad',chain:true,shine:true,grin:true,gait:'disco'},'premium'),
+  SKIN('orbit','Orbit','Escape plan: straight up.',{legs:'#e9edf1',body:'#eef1f4',arms:'#e9edf1',shoe:'#8a939d',skin:'#e5b896',hair:'#3b2a1e',buzz:true,helmet:true,pack:true,smile:true,gait:'moon'},'premium'),
   SKIN('dino','Dino','Says the costume was his lawyer\'s idea.',{legs:'#4caf50',body:'#58be5c',arms:'#58be5c',shoe:'#2f7d32',skin:'#e8b892',hair:'#58be5c',hood:true,tail:true,belly:false,dbelly:true,gait:'hen',grin:true},'premium'),
-  SKIN('banana','Banana','Slipped past security.',{legs:'#e8c22b',body:'#f2d23a',arms:'#f2d23a',shoe:'#5b4318',skin:'#e6b591',hair:'#f2d23a',banana:true,nohair:true,smile:true},'premium'),
-  SKIN('viking','Viking','Sailed in. Plans to row out.',{legs:'#5a4634',body:'#7a5a3c',arms:'#7a5a3c',shoe:'#2e241b',skin:'#efc3a2',hair:'#d4672a',horns:true,bigbeard:true,fur:true,knees:true,frown:true},'premium'),
-  SKIN('box','Sir Box','Armour by the mail room. Still in shipping.',{legs:PAT.box,body:PAT.box,arms:PAT.box,shoe:'#5a4026',skin:'#e2b48c',hair:'#2a2018',bucket:true,tape:true,hold:'sword'},'premium')];
+  SKIN('banana','Banana','Slipped past security.',{legs:'#e8c22b',body:'#f2d23a',arms:'#f2d23a',shoe:'#5b4318',skin:'#e6b591',hair:'#f2d23a',banana:true,nohair:true,smile:true,gait:'jelly'},'premium'),
+  SKIN('viking','Viking','Sailed in. Plans to row out.',{legs:'#5a4634',body:'#7a5a3c',arms:'#7a5a3c',shoe:'#2e241b',skin:'#efc3a2',hair:'#d4672a',horns:true,bigbeard:true,fur:true,frown:true,gait:'stomp'},'premium'),
+  SKIN('box','Sir Box','Armour by the mail room. Still in shipping.',{legs:PAT.box,body:PAT.box,arms:PAT.box,shoe:'#5a4026',skin:'#e2b48c',hair:'#2a2018',bucket:true,tape:true,hold:'sword',gait:'robot'},'premium')];
 const heroLocked=h=>!!(h&&h.tier!=='free'&&!(save.skins&&save.skins[h.id])&&!(h.cond&&h.cond()));
 /* a newly earned prisoner: kept for good, announced once */
 function skinCheck(){if(!save.skins)save.skins={};let n=0;for(const h of HEROES)if(h.tier==='earn'&&!save.skins[h.id]&&h.cond()){save.skins[h.id]=Date.now();toasts.push({t:3,name:h.name,head:'NEW PRISONER UNLOCKED',pal:h.pal});n++;}if(n>2){const f=toasts[toasts.length-n];toasts.splice(toasts.length-n,n,{t:3.4,name:`${n} new prisoners · tap Prisoner`,head:'NEW PRISONERS UNLOCKED',pal:f.pal});}if(n){store();sfx.ach();}}
 let HERO=(HEROES.find(h=>h.pal&&h.id===save.hero&&!heroLocked(h))||HEROES[0]).pal;
-const GUARD1={legs:'#1b2130',body:'#1f2a40',arms:'#1f2a40',shoe:'#0e1013',skin:'#f1c6a4',hair:'#c4561c',band:'#aeb4bd',belt:'#0e1013',beard:true,freck:true,fat:true};
-const GUARD2={...GUARD1,skin:'#8d5b3e',hair:'#22160f',beard:false,freck:false,fat:false,pony:true,curvy:true};
+const GUARD1={legs:'#1b2130',body:'#1f2a40',arms:'#1f2a40',shoe:'#0e1013',skin:'#f1c6a4',hair:'#c4561c',band:'#aeb4bd',belt:'#0e1013',goatee:true,freck:true,fat:true};
+const GUARD2={...GUARD1,skin:'#8d5b3e',hair:'#e9c766',goatee:false,freck:false,fat:false,pony:true,curvy:true,lips:true,lash:true};
 const NURSE={legs:'#7fb0d6',body:'#7fb0d6',arms:'#f6f8fa',shoe:'#dfe4e8',skin:'#efc6a6',hair:'#4a2c1c',coat:'#f6f8fa',slim:true,long:true,smile:true,lash:true,blush:true,tall:1.03};
-const NURSE2={legs:'#6fbfae',body:'#6fbfae',arms:'#f6f8fa',shoe:'#dfe4e8',skin:'#c98e66',hair:'#1e1612',coat:'#f6f8fa',bun:true};
+const NURSE2={legs:'#6fbfae',body:'#6fbfae',arms:'#f6f8fa',shoe:'#dfe4e8',skin:'#c98e66',hair:'#2a1a12',coat:'#f6f8fa',curls:true,curvy:true,bust:true,slim:true,smile:true,lash:true,tall:.88};
 const DOCTOR={legs:'#3b4552',body:'#9fc3e6',arms:'#f6f8fa',shoe:'#2a2d31',skin:'#6a432e',hair:'#17110d',coat:'#f6f8fa',steth:true,glasses:true,glc:'#d8b24c',paunch:true,smile:true,eye:'#2a1a12',fat:true,tall:1.04};
-const GUARD3={...GUARD1,skin:'#7b4b2d',hair:'#141210',beard:false,freck:false,fat:false,quiff:true,vt:true,spread:.3,tall:1.04,thin:1.06,grin:true,lbeard:true,lba:.3};
-const WARDEN={legs:'#34373d',body:'#3d4148',arms:'#3d4148',shoe:'#121316',skin:'#e6bd9c',hair:'#b9bdc2',brow:'#a2a7ad',stache:true,beard:true,bald:true,tie:true,tall:1.2,thin:.9};
-const APPLE={...GUARD1,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',eye:'#9fb8a4',beard:false,freck:false,fat:true,bald:true,rank:true,stub:false,apple:true,armR:0};
-const BUFF={...GUARD1,skin:'#d7a47c',hair:'#121010',beard:false,freck:false,fat:false,vt:true,grin:true,fade:true,lbeard:true,tall:1.08};
-const CHIEF={...GUARD1,skin:'#ebc4a3',hair:'#a9adb3',beard:false,freck:false,fat:false,buzz:true,rank:true,tall:1.18,thin:.88};
+const GUARD3={...GUARD1,goatee:false,skin:'#7b4b2d',hair:'#141210',beard:false,freck:false,fat:false,quiff:true,vt:true,spread:.3,tall:1.04,thin:1.06,grin:true,lbeard:true,lba:.3};
+const WARDEN={legs:'#34373d',body:'#3d4148',arms:'#3d4148',shoe:'#121316',skin:'#e6bd9c',hair:'#b9bdc2',brow:'#a2a7ad',stache:true,beard:true,bald:true,sides:true,tie:true,tall:1.2,thin:.9};
+const APPLE={...GUARD1,goatee:false,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',freck:false,fat:true,tall:1.2,bald:true,rank:true,stub:false,apple:true,armR:0};
+const BUFF={...GUARD1,goatee:false,skin:'#d7a47c',hair:'#121010',beard:false,freck:false,fat:false,vt:true,grin:true,fade:true,lbeard:true,tall:1.08};
+const CHIEF={...GUARD1,goatee:false,skin:'#ebc4a3',hair:'#a9adb3',beard:false,freck:false,fat:false,buzz:true,rank:true,tall:1.18,thin:.88};
 /* the prisoner's idle bob: its speed drifts at random between slow and a bit quicker */
 const lean={ph:0,v:7,to:7,next:0};
 function leanTick(dt){if((lean.next-=dt)<=0){lean.to=4+Math.random()*7;lean.next=1.2+Math.random()*2.3;}lean.v+=(lean.to-lean.v)*Math.min(1,dt*1.5);lean.ph+=lean.v*dt;}
+/* extravagant walks of the wardrobe. Each gives, for the moment: bob (up/down), rot (whole body, about the feet),
+   sx (spin), lean (upper body, about the hips), kL/kR (leg swing), lL/lR (leg lift), aL/aR (arm angle: 0 hangs, minus = forward/up),
+   flex (bulging arm: -1, 1 or 2), blur (ghost legs), fx (sparkles). m: moving, u: in the air, ph: step phase */
+const GAIT={
+  shuffle:(m,u,ph)=>{const s=Math.sin(ph*.8);if(u)return{kL:.5,kR:-.2,aL:-2.7,aR:-2.4,lean:.15};// old timer: hunched, tiny steps, a limp, hands behind the back
+    return m?{kL:s*.2,kR:-s*.2,lL:Math.max(0,s)*1.5,bob:-Math.max(0,-s)*1.2,lean:.42,aL:.95,aR:1.05}:{lean:.42+Math.sin(clock*1.3)*.03,aL:.95,aR:1.05,rot:Math.sin(clock*9)*.006};},
+  squat:(m,u,ph)=>{const s=Math.sin(ph*.9);if(u)return{kL:.7,kR:-.5,aL:-2.2,aR:-1.4,lean:.2};// digger: crouched waddle, the spoon arm keeps digging
+    if(m)return{kL:.6+s*.25,kR:-.6+s*.25,lean:.3,aL:.4+s*.3,aR:-1.1+Math.sin(ph*1.8)*.5,rot:s*.05};
+    const d=Math.max(0,Math.sin(clock*7));return{kL:.6,kR:-.6,lean:.5+d*.1,aL:.5,aR:-.5-d*1.1};},
+  flex:(m,u,ph)=>{const s=Math.sin(ph*.8);if(u)return{kL:.4,kR:-.3,aL:-2.9,aR:-2.9,flex:2};// gym: chest out, rolling strut; at rest he flexes, one arm then the other
+    if(m)return{kL:s*.35,kR:-s*.35,bob:-Math.abs(s)*1.4,lean:-.14,rot:s*.07,aL:.35+s*.5,aR:-.35-s*.5};
+    const f=Math.floor(clock/1.4)%2,w=Math.sin(clock*3)*.05;return{lean:-.12,aL:f?-2.7+w:.3,aR:f?.3:-2.7+w,flex:f?-1:1};},
+  tiptoe:(m,u,ph)=>{const s=Math.sin(ph*1.3),f=Math.sin(clock*30)*.15;if(u)return{kL:.2,kR:.9,lR:3,aL:-2.9,aR:-2.9};// spa: dainty steps on tiptoe, fluttering hands; at rest, the yoga tree
+    if(m)return{kL:s*.25,kR:-s*.25,bob:-1.6-Math.abs(s)*1.4,rot:Math.sin(ph*.65)*.05,aL:-.6+f,aR:-.7-f,lean:-.06};
+    return{kR:1.3,lR:5,aL:-3.05,aR:-3,rot:Math.sin(clock*1.4)*.025};},
+  surf:(m,u,ph)=>{const s=Math.sin(ph*.7),b=Math.sin(ph*.35);if(u)return{kL:.6,kR:-.6,aL:-1.6,aR:1.5,rot:-.1};// free: leaning back, arms out like on a board; at rest, a little hula
+    if(m)return{kL:s*.4,kR:-s*.4,bob:-Math.abs(s),lean:-.2+b*.05,aL:-1.5+b*.35,aR:1.4-b*.3,rot:b*.07};
+    const h=Math.sin(clock*3.2);return{rot:h*.09,lean:-h*.12,aL:-1.5+h*.4,aR:-1.5-h*.4,kL:Math.max(0,h)*.25,kR:Math.max(0,-h)*.25};},
+  sprint:(m,u,ph,t)=>{const r=Math.sin(t*38);if(u)return{kL:.9,kR:-.7,aL:1.2,aR:-1.4,lean:.35};// blur: legs in a cartoon whirl, leaning far; at rest he jogs on the spot
+    if(m)return{kL:r*1.15,kR:-r*1.15,blur:1,lean:.55,bob:-1.5,aL:r*1.3,aR:-r*1.3};
+    const j=Math.sin(clock*12);return{lL:Math.max(0,j)*3.5,lR:Math.max(0,-j)*3.5,bob:-Math.abs(j)*1.6,aL:-.9+j*.5,aR:-.9-j*.5,lean:.08};},
+  glide:(m,u)=>{const h=-3.5-Math.sin(clock*2)*1.5;if(u)return{bob:h,kL:.3,kR:-.2,aL:-2.8,aR:-2.6,fx:1};// houdini: he never walks, he floats a little above the floor
+    if(m)return{bob:h-1,kL:.35,kR:.1,rot:.1,lean:.08,aL:.7,aR:-1.4+Math.sin(clock*5)*.15,fx:1};
+    return{bob:h,kL:.12,kR:-.12,aL:.5,aR:-2.1+Math.sin(clock*2)*.25,fx:1};},
+  skip:(m,u,ph)=>{const s=Math.sin(ph*.55);if(u)return{kL:1,kR:-.2,aL:-2.8,aR:-2.6};// teacher's pet: skips along, arms up high; at rest, rocks on the heels
+    if(m)return{bob:-Math.abs(s)*5,kL:Math.max(0,s)*1.1-.1,kR:Math.max(0,-s)*1.1-.1,lL:Math.max(0,s)*2.5,lR:Math.max(0,-s)*2.5,aL:-s*1.6,aR:s*1.6};
+    const r=Math.sin(clock*2.2);return{rot:r*.06,aL:.8,aR:.8,bob:-Math.max(0,r)};},
+  float:(m,u,ph)=>({bob:-2.5-Math.sin(clock*2.4)*1.3,rot:m?Math.sin(ph*.4)*.08+.12:Math.sin(clock*1.2)*.05,kL:Math.sin(clock*2)*.12,kR:Math.sin(clock*2+1)*.12,aL:-.4,aR:-.5}),// ghost
+  twirl:(m,u,ph)=>{const c=clock%2.6,sp=c<.5?Math.cos(c/.5*Math.PI*2):1,s=Math.sin(ph);if(u)return{sx:sp,kL:.5,kR:-.4,aL:-2.8,aR:-2.9};// boomerang: every so often he spins round
+    if(m)return{sx:sp,kL:s*.45,kR:-s*.45,bob:-Math.abs(s)*1.2,aL:s*.6,aR:-2.4+Math.sin(ph*.5)*.3};
+    return{sx:sp,aL:.2,aR:-2.5+Math.sin(clock*2)*.2,rot:Math.sin(clock*1.5)*.03};},
+  disco:(m,u,ph)=>{const s=Math.sin(ph*.7);if(u)return{kL:.8,kR:-.3,aL:.3,aR:-2.9};// disco: hips swing, the finger points up, then down
+    if(m)return{rot:s*.08,kL:s*.45,kR:-s*.45,bob:-Math.abs(s)*1.2,aL:.5,aR:s>0?-2.7:-.5,lean:-.1};
+    const b=Math.sin(clock*5);return{rot:b*.07,kL:Math.max(0,b)*.35,aL:.5,aR:Math.floor(clock*2.5)%2?-2.75:-.45,lean:-.08};},
+  moon:(m,u,ph)=>{const s=Math.sin(ph*.33);if(u)return{kL:.5,kR:-.5,aL:-2.2,aR:-1.8,bob:-1};// astronaut: slow, huge low-gravity bounds, arms drifting
+    if(m)return{bob:-Math.abs(s)*8,kL:s*.55,kR:-s*.55,aL:-1.9+Math.sin(clock*1.6)*.3,aR:-1.4+Math.sin(clock*1.6+1)*.3,rot:.05};
+    const f=Math.abs(Math.sin(clock*1.1));return{bob:-f*3,aL:-1.8+Math.sin(clock*1.3)*.3,aR:-1.3+Math.sin(clock*1.3+1)*.3,kL:f*.2,kR:-f*.1};},
+  jelly:(m,u,ph,t)=>{const s=Math.sin(ph),q=Math.sin(t*30);if(u)return{rot:Math.sin(clock*14)*.15,kL:.4,kR:-.4,aL:-2.6,aR:-2.6};// banana: wobbles like jelly on tiny quick legs
+    if(m)return{rot:s*.2,kL:q*.35,kR:-q*.35,aL:q*.8,aR:-q*.8};
+    const w=Math.sin(clock*6)*Math.max(0,1-(clock%2.4)/1.2);return{rot:w*.12,aL:.2+w*.5,aR:.2-w*.5};},
+  stomp:(m,u,ph)=>{const s=Math.sin(ph*.75);if(u)return{kL:.9,kR:-.4,aL:-2.7,aR:-2.7,lean:-.1};// viking: heavy stomps, swinging fists; at rest he drums on his chest
+    if(m)return{kL:Math.max(0,s)*.85,kR:Math.max(0,-s)*.85,lL:Math.max(0,s)*2,lR:Math.max(0,-s)*2,lean:.18,rot:s*.05,aL:s,aR:-s};
+    const b=clock%3.2<.9;return{lean:b?-.15:0,aL:b?-1.2+Math.sin(clock*20)*.35:.2,aR:b?-1.2-Math.sin(clock*20)*.35:.2};},
+  robot:(m,u,ph)=>{const q=Math.round(ph*.9/(Math.PI/2))*(Math.PI/2),s=Math.sin(q);if(u)return{kL:.4,kR:-.4,aL:-1.57,aR:-1.57};// cardboard knight: stiff, jerky steps; at rest, a salute with the sword
+    if(m)return{kL:s*.4,kR:-s*.4,aL:-s*.7,aR:s*.7,rot:Math.sin(q*2)*.02};
+    const sa=clock%3.4<1;return{aL:0,aR:sa?-2.9:-.05,lean:sa?-.05:0};}};
 function person(x,b,face,t,pal,pose,sc=.85){
   cx.save();cx.translate(x,b);cx.scale(face*sc*(pal.thin||1),sc*(pal.tall||1));
   const moving=pose==='walk'||pose==='run',ph=t*(pose==='run'?24:14),sw=moving?Math.sin(ph):0,up=pose==='carry'||pose==='air',sl=!!pal.band;
@@ -1045,18 +1091,23 @@ function person(x,b,face,t,pal,pose,sc=.85){
   if(wd)cx.translate(0,-Math.abs(Math.sin(ph))*1.6);
   const lw=pal.slim?3.6:6,la=pal.slim?-5:-7,lb=pal.slim?1.4:1,sh=pal.slim?6:8;
   const G=pal.gait,lie=pose==='lie';let gA=0;
-  if(pal.sheet&&!lie)cx.translate(0,-2.5-Math.sin(clock*2.4)*1.2);// the ghost floats a little
+  const OG=G==='hen'||G==='noodle'||G==='zombie',NG=G&&!OG&&!lie&&GAIT[G]?GAIT[G](moving,up,ph,t):null;
+  const legR=(x0,k,lift)=>{cx.save();cx.translate(x0+lw/2,-13);cx.rotate(-k);cx.fillStyle=pal.legs;cx.fillRect(-lw/2,0,lw,12-lift);cx.fillStyle=pal.shoe;cx.fillRect(-lw/2,10-lift,sh,3);cx.restore();};
+  if(NG){if(NG.sx!=null)cx.scale(NG.sx,1);const kc=Math.min(Math.abs(NG.kL||0),Math.abs(NG.kR||0));cx.translate(0,(NG.bob||0)+13*(1-Math.cos(kc)));if(NG.rot)cx.rotate(NG.rot);}
   if(pal.speedy&&moving){cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.2;cx.beginPath();for(const[y,l]of[[-31,12],[-22,16],[-12,10]]){const o=(t*60+y*3)%8;cx.moveTo(-14-o,y);cx.lineTo(-14-o-l,y);}cx.stroke();}
   if(pal.ball&&!lie){// ball and chain, dragged behind
     const bx=-17-(moving?Math.abs(sw)*1.5:0);cx.strokeStyle='#5d636b';cx.lineWidth=1.1;cx.setLineDash([1.6,1]);cx.beginPath();cx.moveTo(la+1.5,-2.2);cx.quadraticCurveTo((la+bx)/2,-.4,bx+2,-3.2);cx.stroke();cx.setLineDash([]);
     cx.fillStyle='#2b2f35';cx.beginPath();cx.arc(bx,-3.8,3.9,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.3)';cx.beginPath();cx.arc(bx-1.2,-5,1.1,0,7);cx.fill();}
   if(pal.tail){const w=Math.sin(clock*5+(moving?t*10:0))*.12;cx.save();cx.translate(-5,-13);cx.rotate(w);cx.fillStyle=pal.body;cx.beginPath();cx.moveTo(0,-5);cx.quadraticCurveTo(-10,-2,-17,6);cx.quadraticCurveTo(-8,3,0,4);cx.closePath();cx.fill();
     cx.fillStyle='#f39c34';for(const[x,y]of[[-5,-3.6],[-10,-1.4]]){cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-1.6,y-3.2);cx.lineTo(x-3.2,y+.6);cx.closePath();cx.fill();}cx.restore();}
-  if(G&&!lie){// odd walks: hen (quick little steps, bobbing), noodle (a hop on every step), zombie (stiff legs like a compass, swaying)
+  if(OG&&!lie){// odd walks: hen (quick little steps, bobbing), noodle (a hop on every step), zombie (stiff legs like a compass, swaying)
     if(G==='hen'&&moving)cx.translate(0,-Math.abs(Math.sin(t*22))*1.2);
     else if(G==='noodle')cx.translate(0,moving?-Math.abs(Math.sin(ph))*3.2:pose==='stand'?-Math.max(0,Math.sin(clock*3))*1.1:0);
     else if(G==='zombie'){gA=moving?Math.sin(t*8)*.42:0;cx.translate(0,13*(1-Math.cos(gA)));cx.rotate(moving?Math.sin(t*16)*.04:Math.sin(clock*1.3)*.05);}}
-  if(G){const legR=(x0,k,lift)=>{cx.save();cx.translate(x0+lw/2,-13);cx.rotate(-k);cx.fillStyle=pal.legs;cx.fillRect(-lw/2,0,lw,12-lift);cx.fillStyle=pal.shoe;cx.fillRect(-lw/2,10-lift,sh,3);cx.restore();};
+  if(NG){if(NG.blur){const ga=cx.globalAlpha;cx.globalAlpha=ga*.28;for(const k of[-1.1,-.4,.4,1.1])legR(la,k,0);cx.globalAlpha=ga;}
+    legR(la,NG.kL||0,NG.lL||0);legR(lb,NG.kR||0,NG.lR||0);
+    if(NG.fx){for(let i=0;i<4;i++){const a=(clock*.9+i/4)%1;cx.fillStyle=`rgba(255,236,150,${(1-a)*.9})`;star(-6+i*4+Math.sin(clock*3+i*2)*2,1+a*6,1.6*(1-a)+.4);}}}
+  else if(G){
     if(G==='hen'||lie){const s=moving&&!lie?Math.sin(t*22):0,u=up&&!lie?3:0;legR(la+s*2.2,0,Math.max(0,s)*2.4+u);legR(lb-s*2.2,0,Math.max(0,-s)*2.4+u);}
     else if(G==='noodle'){const k=moving?Math.sin(ph)*.6:up?.5:Math.sin(clock*2.6)*.06,kf=v=>v>0?v*1.3:v;legR(la,kf(k),0);legR(lb,kf(-k),0);}
     else{const k=up?.25:gA;legR(la,k,0);legR(lb,-k,0);}}
@@ -1073,6 +1124,7 @@ function person(x,b,face,t,pal,pose,sc=.85){
   // the upper body pumps: leans forward, comes back up straight, leans again, once per step (pivot at the hips)
   if(wd){cx.translate(0,-12);cx.rotate(.17+Math.sin(ph*2-.6)*.17);cx.translate(0,12);}
   else if(pal.waddle&&pose==='stand'){cx.translate(0,-12);cx.rotate(.39+Math.sin(lean.ph)*.39);cx.translate(0,12);}
+  if(NG&&NG.lean){cx.translate(0,-12);cx.rotate(NG.lean);cx.translate(0,12);}
   if(pal.curvy){cx.fillStyle=pal.legs;cx.beginPath();cx.ellipse(-2,-12.5,10.5,6.5,0,0,7);cx.fill();cx.beginPath();cx.ellipse(-8,-10.5,6.5,6.5,0,0,7);cx.fill();}
   const bw=pal.fat?12:pal.vt?11:pal.slim?5.2:9,ax0=pal.fat?14:pal.vt?13.5:pal.slim?6.8:11;
   if(pal.pack){cx.fillStyle='#c9d0d8';cx.beginPath();cx.roundRect?cx.roundRect(-bw-6,-29,7,16,2):cx.rect(-bw-6,-29,7,16);cx.fill();cx.fillStyle='#e8493f';cx.fillRect(-bw-4.6,-26,2,2);cx.fillStyle='#4fc3f7';cx.fillRect(-bw-4.6,-22.5,2,2);}
@@ -1086,6 +1138,7 @@ function person(x,b,face,t,pal,pose,sc=.85){
   if(sl){cx.fillStyle=pal.band;cx.fillRect(-bw,-23.5,bw*2+(pal.fat?2:0),3);
     cx.fillStyle=pal.belt;const wb=pal.vt?8.6:bw;cx.fillRect(-wb,-14,wb*2+(pal.fat?2:0),3);}
   if(pal.mark){cx.fillStyle='rgba(255,255,255,.9)';cx.fillRect(1,-23,pal.slim?3.4:6,1.4);}
+  if(pal.bust&&!pal.coat){cx.fillStyle=pal.body;cx.beginPath();cx.ellipse(bw-.6,-22.4,4.2,3.6,0,0,7);cx.fill();}
   if(pal.robe){cx.fillStyle=pal.robe;cx.beginPath();cx.roundRect?cx.roundRect(-bw-2.5,-28.5,bw*2+5,23,4):cx.rect(-bw-2.5,-28.5,bw*2+5,23);cx.fill();
     cx.fillStyle='rgba(255,255,255,.45)';cx.beginPath();cx.moveTo(-1,-28.5);cx.lineTo(4,-19);cx.lineTo(7,-28.5);cx.closePath();cx.fill();cx.fillStyle=pal.skin;cx.beginPath();cx.moveTo(1,-28.5);cx.lineTo(4,-22.5);cx.lineTo(5.6,-28.5);cx.closePath();cx.fill();
     cx.fillStyle='#e48aa5';cx.fillRect(-bw-2.5,-17.5,bw*2+5,2);cx.fillRect(bw-1,-17,1.6,5);}
@@ -1101,13 +1154,14 @@ function person(x,b,face,t,pal,pose,sc=.85){
   if(pal.coat){cx.fillStyle=pal.coat;cx.beginPath();cx.moveTo(-bw-1,-28.5);cx.lineTo(bw+1,-28.5);if(pal.paunch){cx.lineTo(bw+1.5,-23);cx.bezierCurveTo(bw+7.5,-20,bw+7.5,-9,bw+2.5,-6);}else cx.lineTo(bw+3,-6);cx.lineTo(-bw-3,-6);cx.closePath();cx.fill();
     cx.strokeStyle='rgba(40,50,60,.22)';cx.lineWidth=.8;cx.stroke();cx.beginPath();cx.moveTo(3.5,-24);if(pal.paunch)cx.quadraticCurveTo(7,-15,5,-6);else cx.lineTo(4.2,-6);cx.stroke();
     cx.fillStyle=pal.body;cx.beginPath();cx.moveTo(0,-28.5);cx.lineTo(7,-28.5);cx.lineTo(3.5,-23);cx.closePath();cx.fill();
-    if(!pal.paunch)cx.strokeRect(5,-18,4.5,4);cx.fillStyle='#3f7fc4';cx.fillRect(-7,-24,3.5,4.5);cx.fillStyle='#fff';cx.fillRect(-6.4,-23.2,2.3,1.6);
+    if(pal.bust){cx.fillStyle=pal.coat;cx.beginPath();cx.ellipse(bw+.4,-22.2,4.4,3.7,0,0,7);cx.fill();cx.strokeStyle='rgba(40,50,60,.22)';cx.lineWidth=.8;cx.beginPath();cx.arc(bw+.4,-22.2,4.4,-.6,1.5);cx.stroke();}
+    if(!pal.paunch&&!pal.bust)cx.strokeRect(5,-18,4.5,4);cx.fillStyle='#3f7fc4';cx.fillRect(-7,-24,3.5,4.5);cx.fillStyle='#fff';cx.fillRect(-6.4,-23.2,2.3,1.6);
     if(pal.steth){cx.strokeStyle='#2b2f36';cx.lineWidth=1.1;cx.beginPath();cx.moveTo(-1,-28);cx.quadraticCurveTo(-2,-21,2,-19);cx.moveTo(7,-28);cx.quadraticCurveTo(7,-21,2,-19);cx.stroke();cx.fillStyle='#c2c8cf';cx.beginPath();cx.arc(2,-18,1.7,0,7);cx.fill();}}
   // bras : manche (couleur du haut) puis avant-bras nu si manches courtes
   const aw=pal.vt?3:pal.slim?1.4:2,ss=sl||pal.short;const arm=()=>{cx.fillStyle=pal.arms;cx.fillRect(-aw,0,aw*2,ss?6:12);
     if(ss){cx.fillStyle=pal.skin;cx.fillRect(-aw+.4,6,aw*2-.8,6);if(pal.vt){cx.beginPath();cx.ellipse(0,5.5,aw+.6,2.6,0,0,7);cx.fill();}}
     cx.fillStyle=pal.skin;cx.beginPath();cx.arc(0,13,2.6,0,7);cx.fill();};
-  if(G&&!lie){cx.lineCap='round';cx.lineJoin='round';
+  if(OG&&!lie){cx.lineCap='round';cx.lineJoin='round';
     if(G==='hen'){// elbows out like wings, hands tucked in the armpits; they flap with each step, and like mad in the air
       const f=up?Math.abs(Math.sin(clock*30))*4:moving?Math.abs(Math.sin(t*22))*2.6:clock%3.2<.6?Math.abs(Math.sin(clock*25))*2.4:0;
       for(const s of[-1,1]){cx.beginPath();cx.moveTo(s*ax0,-26);cx.lineTo(s*(ax0+4.5+f),-21-f*1.5);cx.lineTo(s*(ax0-1.2),-22.5);
@@ -1120,6 +1174,9 @@ function person(x,b,face,t,pal,pose,sc=.85){
     else{// both arms held straight out in front
       const r=up?-Math.PI/2-.35:-Math.PI/2+.08;for(const[s,o] of[[1,1.3]]){cx.save();cx.translate(s*ax0,-26);cx.rotate(r+Math.sin((moving?t*8:clock*1.6)+o)*.07);arm();cx.restore();}}
     cx.lineCap='butt';cx.lineJoin='miter';}
+  else if(NG){for(const[s,a] of[[-1,NG.aL||0],[1,NG.aR||0]]){cx.save();cx.translate(s*ax0,-26);cx.rotate(a);arm();
+      if(NG.flex===s||NG.flex===2){cx.fillStyle=pal.arms;cx.beginPath();cx.ellipse(1.2,4.6,aw+1.8,3.4,0,0,7);cx.fill();}
+      if(s>0&&pal.walkman)walkman(pal);if(s>0&&pal.hold)HOLD[pal.hold](pal);cx.restore();}}
   else if(pal.cross){// arms folded over the belly, all the time: upper arms down the sides, forearms crossed in an X, one hand on top
     const ex=ax0+.6,ey=-15.5,hx=ax0-3,hy=-21.5,fa=(x1,y1,x2,y2)=>{cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=4.2;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.strokeStyle=pal.arms;cx.lineWidth=3.4;cx.stroke();};
     cx.lineCap='round';fa(-ax0,-26.5,-ex,ey);fa(ax0,-26.5,ex,ey);fa(ex,ey,-hx,hy);fa(-ex,ey,hx,hy);cx.lineCap='butt';
@@ -1136,6 +1193,8 @@ function person(x,b,face,t,pal,pose,sc=.85){
   if(pal.tilt){if(G==='hen'&&!lie)cx.translate(moving?Math.max(0,Math.sin(t*11))*2.2:clock%2.7<.5?Math.max(0,Math.sin(clock*19))*1.8:0,0);
     cx.translate(0,-28);cx.rotate(pal.tilt+Math.sin(clock*.8)*.03);cx.translate(0,28);}
   if(pal.long){cx.fillStyle=pal.hair;cx.beginPath();cx.moveTo(-1,-45);cx.quadraticCurveTo(-11.5,-45,-11,-33);cx.quadraticCurveTo(-11,-24,-6.5,-21.5);cx.quadraticCurveTo(-3,-22,-2.5,-26);cx.lineTo(-1,-36);cx.closePath();cx.fill();}
+  if(pal.curls){// loose curly hair, down to the shoulders
+    cx.fillStyle=pal.hair;for(const[x,y,r]of[[-6,-44,5.4],[0,-46,5.2],[5.5,-44,4.6],[-9.5,-38,5],[-10,-31.5,4.6],[-7,-26.5,4.2],[-3,-25.5,3.4],[-11.5,-25,3.4]]){cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();}}
   if(pal.afro){cx.fillStyle=pal.hair;for(const[x,y,r]of[[-2,-41,12],[-8,-36,8],[4,-46,7.5],[-9,-46,7],[5,-40,8]]){cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();}}
   if(pal.banana){// the costume: a big banana with a hole for the face
     cx.fillStyle='#f2d23a';cx.beginPath();cx.moveTo(-12,-12);cx.bezierCurveTo(-17,-30,-15,-53,-6,-62);cx.lineTo(-1.5,-61);cx.bezierCurveTo(10,-54,13.5,-33,11,-12);cx.closePath();cx.fill();
@@ -1170,6 +1229,11 @@ function person(x,b,face,t,pal,pose,sc=.85){
   else if(pal.buzz){cx.beginPath();cx.arc(0,-37,8.8,Math.PI*1.08,Math.PI*1.7);cx.quadraticCurveTo(1,-41.5,-4,-39.5);cx.closePath();cx.fill();cx.fillRect(-8.8,-39,3.5,4);}
   else{cx.beginPath();cx.arc(0,-38,8.6,Math.PI*1.05,Math.PI*1.95);cx.fill();cx.fillRect(-8.6,-40,5,5);}
   if(pal.bun){cx.beginPath();cx.arc(-7.5,-43,3.8,0,7);cx.fill();}
+  if(pal.sides){// bald on top, a horseshoe of hair round the back and over the ear
+    cx.fillStyle=pal.hair;cx.beginPath();cx.arc(0,-36,8.9,Math.PI*.66,Math.PI*1.12);cx.arc(0,-36,5.6,Math.PI*1.12,Math.PI*.66,true);cx.closePath();cx.fill();
+    cx.beginPath();cx.ellipse(-1.6,-35.2,2.2,3.2,0,0,7);cx.fill();cx.strokeStyle='rgba(255,255,255,.3)';cx.lineWidth=.5;cx.beginPath();cx.arc(0,-36,7.6,Math.PI*.8,Math.PI*1.05);cx.stroke();}
+  if(pal.curls){cx.fillStyle=pal.hair;for(const[x,y,r]of[[-4,-44.5,3.6],[1,-45.5,3.4],[5.6,-43.4,3],[8,-40.2,2.2],[-8,-41,3.4]]){cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();}
+    cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=.6;for(const[x,y]of[[-4,-45],[1.5,-46],[-8.5,-41.5]]){cx.beginPath();cx.arc(x,y,1.6,Math.PI,Math.PI*1.8);cx.stroke();}}
   if(pal.long){cx.beginPath();cx.moveTo(-6,-43);cx.quadraticCurveTo(3,-47.5,8.8,-40.5);cx.quadraticCurveTo(5,-43,1,-41.2);cx.quadraticCurveTo(-2,-40,-4,-38);cx.closePath();cx.fill();
     cx.strokeStyle='rgba(255,255,255,.22)';cx.lineWidth=.7;cx.beginPath();cx.moveTo(-8.5,-40);cx.quadraticCurveTo(-9.6,-32,-7,-25.5);cx.stroke();}
   if(pal.pony){cx.beginPath();cx.ellipse(-10.5,-36,3,5.5,.35,0,7);cx.fill();}
@@ -1195,6 +1259,7 @@ function person(x,b,face,t,pal,pose,sc=.85){
   if(pal.stache){cx.fillStyle=pal.hair;cx.fillRect(1.5,-33.2,6,2);}
   if(pal.lbeard){cx.fillStyle=`rgba(22,18,16,${pal.lba||.45})`;cx.beginPath();cx.arc(0,-35.5,8.6,Math.PI*.02,Math.PI*.8);cx.lineTo(-2,-37);cx.fill();cx.fillRect(1.5,-33.4,6.5,1.4);}
   if(pal.beard){cx.beginPath();cx.arc(0,-35,8.5,Math.PI*.08,Math.PI*.62);cx.lineTo(0,-35);cx.fill();cx.fillStyle=pal.skin;cx.fillRect(1.5,-32.4,5,1.6);}
+  if(pal.goatee){cx.fillStyle=pal.hair;cx.beginPath();cx.moveTo(2.4,-30);cx.quadraticCurveTo(5.4,-29.2,8.2,-30.4);cx.quadraticCurveTo(8,-26.6,5.2,-25.4);cx.quadraticCurveTo(3,-26.6,2.4,-30);cx.closePath();cx.fill();}
   if(pal.wtf){// googly eyes that don't match: a big one staring up, a small one looking elsewhere
     cx.fillStyle='#f8f6f0';cx.beginPath();cx.arc(3.6,-36.8,2.8,0,7);cx.fill();cx.beginPath();cx.arc(8.1,-36.2,1.7,0,7);cx.fill();
     cx.strokeStyle='rgba(60,40,30,.35)';cx.lineWidth=.4;cx.beginPath();cx.arc(3.6,-36.8,2.8,0,7);cx.stroke();
@@ -1206,6 +1271,9 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.fillStyle='#e7787a';cx.beginPath();cx.ellipse(6.6,-29.4,1.5,2.1,-.35,0,7);cx.fill();cx.strokeStyle='rgba(150,50,55,.6)';cx.lineWidth=.4;cx.beginPath();cx.moveTo(6.4,-30.6);cx.lineTo(6.9,-28.4);cx.stroke();}
   else if(pal.grin){cx.fillStyle='#fbfaf6';cx.beginPath();cx.moveTo(.8,-32.6);cx.lineTo(8.2,-33.2);cx.quadraticCurveTo(7,-28.6,2.2,-29.2);cx.closePath();cx.fill();
     cx.strokeStyle='rgba(70,35,25,.7)';cx.lineWidth=.6;cx.stroke();cx.strokeStyle='rgba(120,120,120,.55)';cx.lineWidth=.35;cx.beginPath();cx.moveTo(1.2,-31);cx.lineTo(7.8,-31.4);for(const tx of[2.6,4.2,5.8,7.2]){cx.moveTo(tx,-32.9);cx.lineTo(tx,-29.6);}cx.stroke();}
+  else if(pal.lips){const lc=pal.skin<'#a'?'#9a4552':'#c25865';cx.fillStyle=lc;cx.beginPath();cx.moveTo(1.8,-31.6);cx.quadraticCurveTo(3.4,-33.6,5,-32.4);cx.quadraticCurveTo(6.6,-33.6,8.4,-31.8);cx.quadraticCurveTo(5,-30.9,1.8,-31.6);cx.fill();
+    cx.beginPath();cx.moveTo(2,-31.4);cx.quadraticCurveTo(5,-30.8,8.2,-31.6);cx.quadraticCurveTo(6.4,-28.4,4.2,-28.9);cx.quadraticCurveTo(2.4,-29.5,2,-31.4);cx.fill();
+    cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();cx.ellipse(5,-29.9,1.4,.5,0,0,7);cx.fill();}
   else if(pal.smile){cx.strokeStyle=pal.skin<'#a'?'rgba(250,235,225,.75)':'rgba(150,45,50,.85)';cx.lineWidth=1.1;cx.lineCap='round';cx.beginPath();cx.arc(4.6,-33.6,2.9,Math.PI*.22,Math.PI*.82);cx.stroke();cx.lineCap='butt';}
   else{cx.fillStyle='rgba(60,30,20,.55)';cx.fillRect(2,-31.5,4,1.2);}
   if(pal.cuke){cx.fillStyle='#5ea84a';cx.beginPath();cx.arc(4.2,-36.4,2.7,0,7);cx.fill();cx.fillStyle='#d4eab0';cx.beginPath();cx.arc(4.2,-36.4,2,0,7);cx.fill();cx.fillStyle='rgba(120,160,90,.7)';for(const a of[0,2.1,4.2]){cx.beginPath();cx.arc(4.2+Math.cos(a)*.9,-36.4+Math.sin(a)*.9,.35,0,7);cx.fill();}}
@@ -1228,6 +1296,7 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.beginPath();cx.moveTo(-4,-28);cx.quadraticCurveTo(-5,-18,-3,-8);cx.moveTo(6,-26);cx.quadraticCurveTo(7,-16,5.5,-8);cx.stroke();
     cx.fillStyle='#1b1b1b';cx.beginPath();cx.ellipse(2.4,-37.5,1.5,2.2,0,0,7);cx.fill();cx.beginPath();cx.ellipse(7.4,-37.2,1.3,2,0,0,7);cx.fill();}
   if(pal.shine&&!pal.sil){const k=(clock*.9+x*.01)%2.2;if(k<.6){const a=Math.sin(k/.6*Math.PI);cx.fillStyle=`rgba(255,246,200,${a})`;star(11,-46,2.8*a+.4);}}
+  if(pal.zzz&&!pal.sil){cx.lineWidth=.9;cx.lineCap='round';for(let i=0;i<3;i++){const a=(clock*.45+i/3)%1,z=1.4+a*2.4,zx=-7-a*7,zy=-50-a*13;cx.strokeStyle=`rgba(233,236,239,${(1-a)*.9})`;cx.beginPath();cx.moveTo(zx-z,zy-z);cx.lineTo(zx+z,zy-z);cx.lineTo(zx-z,zy+z);cx.lineTo(zx+z,zy+z);cx.stroke();}cx.lineCap='butt';}
   if(pal.sweat&&!pal.sil){const k=(clock*.7)%2.6;if(k<1){cx.fillStyle=`rgba(150,200,255,${1-k})`;cx.beginPath();cx.ellipse(-8,-40+k*8,1,1.5,0,0,7);cx.fill();}}
   cx.restore();}
 /* things held in the right hand (drawn in the arm's own frame, the hand at 0,13) */
@@ -1241,8 +1310,8 @@ function apple(x,y,bs=1){cx.fillStyle='#c8322b';cx.beginPath();cx.arc(x-1.6,y,3.
   cx.fillStyle='rgba(255,255,255,.45)';cx.beginPath();cx.ellipse(x-2.6,y-1.6,1,1.5,-.4,0,7);cx.fill();
   cx.strokeStyle='#5a3b22';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y-3.4);cx.lineTo(x+.6,y-5.6);cx.stroke();cx.fillStyle='#4e9a3a';cx.beginPath();cx.ellipse(x+2.2,y-5.4,1.8,.9,-.4,0,7);cx.fill();}
 function appleGuy(x,face){const c=((L?L.t:clock)+x*.013)%5.5,e=k=>k*k*(3-2*k);let a=0;if(c<.45)a=e(c/.45);else if(c<1.25)a=1;else if(c<1.7)a=1-e((c-1.25)/.45);
-  APPLE.armR=2.3*a;APPLE.apple=a<=.7;person(x,GY*T,face,0,APPLE,'stand');if(a>.7)apple(x+face*.85*7,GY*T-.85*31,-face);
-  if(c>1.25&&c<2.6&&Math.sin(clock*22)>0){cx.fillStyle='rgba(60,30,20,.55)';cx.fillRect(x+face*.85*2,GY*T-.85*31.5-1.2,face*.85*4,1.4);}}
+  APPLE.armR=2.3*a;APPLE.apple=a<=.7;person(x,GY*T,face,0,APPLE,'stand');const k=.85*(APPLE.tall||1);if(a>.7)apple(x+face*.85*7,GY*T-k*31,-face);
+  if(c>1.25&&c<2.6&&Math.sin(clock*22)>0){cx.fillStyle='rgba(60,30,20,.55)';cx.fillRect(x+face*.85*2,GY*T-k*31.5-1.2,face*.85*4,1.4);}}
 function buffGuy(x,face){const c=((L?L.t:clock)+x*.007)%4.8;person(x,GY*T,face,0,BUFF,c>3.4&&c<4.4?'carry':'stand',.92);
   if(c>3.4&&c<4.4){cx.fillStyle='rgba(255,255,255,.7)';const k=(c-3.4)*5%1;cx.fillRect(x-14+k*4,GY*T-56-k*6,2,2);cx.fillRect(x+12-k*4,GY*T-58-k*6,2,2);}}
 function lying(x,y,face,stars){cx.save();cx.translate(x,y-8);cx.rotate(face>0?-Math.PI/2:Math.PI/2);person(0,19,1,0,HERO,HERO.knees||HERO.gait?'lie':'stand');cx.restore();
