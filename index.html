@@ -1031,9 +1031,9 @@ const NURSE2={legs:'#6fbfae',body:'#6fbfae',arms:'#f6f8fa',shoe:'#dfe4e8',skin:'
 const DOCTOR={legs:'#3b4552',body:'#9fc3e6',arms:'#f6f8fa',shoe:'#2a2d31',skin:'#6a432e',hair:'#17110d',coat:'#f6f8fa',steth:true,glasses:true,glc:'#d8b24c',paunch:true,smile:true,eye:'#2a1a12',fat:true,tall:1.04};
 const GUARD3={...GUARD1,goatee:false,skin:'#7b4b2d',hair:'#141210',beard:false,freck:false,fat:false,quiff:true,vt:true,spread:.3,tall:1.04,thin:1.06,grin:true,lbeard:true,lba:.3};
 const WARDEN={legs:'#34373d',body:'#3d4148',arms:'#3d4148',shoe:'#121316',skin:'#e6bd9c',hair:'#b9bdc2',brow:'#a2a7ad',stache:true,beard:true,bald:true,sides:true,tie:true,tall:1.2,thin:.9};
-const APPLE={...GUARD1,goatee:false,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',freck:false,fat:true,tall:1.2,bald:true,rank:true,stub:false,apple:true,armR:0};
+const APPLE={...GUARD1,goatee:false,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',freck:false,fat:true,tall:1.2,bald:true,rank:true,stub:false,apple:true,armR:0,wisps:true};
 const BUFF={...GUARD1,goatee:false,skin:'#d7a47c',hair:'#121010',beard:false,freck:false,fat:false,vt:true,grin:true,fade:true,lbeard:true,tall:1.08};
-const CHIEF={...GUARD1,goatee:false,skin:'#ebc4a3',hair:'#a9adb3',beard:false,freck:false,fat:false,buzz:true,rank:true,tall:1.18,thin:.88};
+const CHIEF={...GUARD1,goatee:false,skin:'#ebc4a3',hair:'#a9adb3',beard:false,freck:false,fat:false,buzz:true,rank:true,tall:1.18,thin:.88,stache:'walrus',hold:'radio'};
 /* the prisoner's idle bob: its speed drifts at random between slow and a bit quicker */
 const lean={ph:0,v:7,to:7,next:0};
 function leanTick(dt){if((lean.next-=dt)<=0){lean.to=4+Math.random()*7;lean.next=1.2+Math.random()*2.3;}lean.v+=(lean.to-lean.v)*Math.min(1,dt*1.5);lean.ph+=lean.v*dt;}
@@ -1229,6 +1229,10 @@ function person(x,b,face,t,pal,pose,sc=.85){
   else if(pal.buzz){cx.beginPath();cx.arc(0,-37,8.8,Math.PI*1.08,Math.PI*1.7);cx.quadraticCurveTo(1,-41.5,-4,-39.5);cx.closePath();cx.fill();cx.fillRect(-8.8,-39,3.5,4);}
   else{cx.beginPath();cx.arc(0,-38,8.6,Math.PI*1.05,Math.PI*1.95);cx.fill();cx.fillRect(-8.6,-40,5,5);}
   if(pal.bun){cx.beginPath();cx.arc(-7.5,-43,3.8,0,7);cx.fill();}
+  if(pal.wisps){// the last three hairs standing at the front of the bald head, swaying a little
+    const w=Math.sin(clock*2.2)*.5;cx.strokeStyle=pal.hair;cx.lineWidth=.6;cx.lineCap='round';cx.beginPath();
+    for(const[bx,by,c,ex,ey] of [[3.8,-43.9,3.6,4.8,-46.4],[5.2,-43.2,5.4,6.6,-45.5],[6.5,-42.3,7,8.2,-44.2]]){cx.moveTo(bx,by);cx.quadraticCurveTo(c+w*.4,by-1.8,ex+w,ey);}
+    cx.stroke();cx.lineCap='butt';}
   if(pal.sides){// bald on top, a horseshoe of hair round the back and over the ear
     cx.fillStyle=pal.hair;cx.beginPath();cx.arc(0,-36,8.9,Math.PI*.66,Math.PI*1.12);cx.arc(0,-36,5.6,Math.PI*1.12,Math.PI*.66,true);cx.closePath();cx.fill();
     cx.beginPath();cx.ellipse(-1.6,-35.2,2.2,3.2,0,0,7);cx.fill();cx.strokeStyle='rgba(255,255,255,.3)';cx.lineWidth=.5;cx.beginPath();cx.arc(0,-36,7.6,Math.PI*.8,Math.PI*1.05);cx.stroke();}
@@ -1256,7 +1260,11 @@ function person(x,b,face,t,pal,pose,sc=.85){
   if(pal.glasses){cx.strokeStyle=pal.glc||'#2b2f36';cx.lineWidth=1;cx.strokeRect(1.5,-38.6,5.6,4.4);cx.beginPath();cx.moveTo(-5,-37.5);cx.lineTo(1.5,-37.5);cx.stroke();}
   if(pal.freck){cx.fillStyle='rgba(170,90,45,.55)';for(const[fx,fy] of [[2.5,-34],[5,-34.6],[6.5,-33.2],[3.8,-32.8]])cx.fillRect(fx,fy,1,1);}
   if(pal.stub){cx.fillStyle='rgba(60,45,35,.22)';cx.beginPath();cx.arc(0,-35,8.5,Math.PI*.05,Math.PI*.75);cx.lineTo(0,-35);cx.fill();}
-  if(pal.stache){cx.fillStyle=pal.hair;cx.fillRect(1.5,-33.2,6,2);}
+  if(pal.stache==='walrus'){// a thick grey moustache that hangs over the mouth
+    cx.fillStyle=pal.hair;cx.beginPath();cx.moveTo(1,-32.2);cx.quadraticCurveTo(2.4,-34.6,5,-33.8);cx.quadraticCurveTo(7.6,-34.6,9.2,-32.4);cx.quadraticCurveTo(9.6,-30.2,8.6,-29.4);
+    cx.quadraticCurveTo(7.6,-31,5,-30.8);cx.quadraticCurveTo(2.6,-31,1.4,-29.6);cx.quadraticCurveTo(.4,-30.6,1,-32.2);cx.closePath();cx.fill();
+    cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=.45;cx.beginPath();cx.moveTo(2.4,-33);cx.quadraticCurveTo(5,-33.4,7.6,-33);cx.stroke();}
+  else if(pal.stache){cx.fillStyle=pal.hair;cx.fillRect(1.5,-33.2,6,2);}
   if(pal.lbeard){cx.fillStyle=`rgba(22,18,16,${pal.lba||.45})`;cx.beginPath();cx.arc(0,-35.5,8.6,Math.PI*.02,Math.PI*.8);cx.lineTo(-2,-37);cx.fill();cx.fillRect(1.5,-33.4,6.5,1.4);}
   if(pal.beard){cx.beginPath();cx.arc(0,-35,8.5,Math.PI*.08,Math.PI*.62);cx.lineTo(0,-35);cx.fill();cx.fillStyle=pal.skin;cx.fillRect(1.5,-32.4,5,1.6);}
   if(pal.goatee){cx.fillStyle=pal.hair;cx.beginPath();cx.moveTo(2.4,-30);cx.quadraticCurveTo(5.4,-29.2,8.2,-30.4);cx.quadraticCurveTo(8,-26.6,5.2,-25.4);cx.quadraticCurveTo(3,-26.6,2.4,-30);cx.closePath();cx.fill();}
@@ -1303,6 +1311,10 @@ function person(x,b,face,t,pal,pose,sc=.85){
 const HOLD={
   spoon:()=>{cx.fillStyle='#c5ccd3';cx.fillRect(-.5,8,1,9);cx.beginPath();cx.ellipse(0,18.6,1.7,2.4,0,0,7);cx.fill();},
   boom:()=>{cx.strokeStyle='#a8692b';cx.lineWidth=2;cx.lineCap='round';cx.beginPath();cx.moveTo(-5,19);cx.lineTo(0,13.5);cx.lineTo(5.5,18.5);cx.stroke();cx.lineCap='butt';},
+  radio:pal=>{// a walkie-talkie: black body, antenna up toward the shoulder, small speaker grille and a green light
+    cx.fillStyle='#1d2126';cx.fillRect(-2.6,8.6,5.2,9.6);cx.fillRect(.6,3.4,1.3,5.4);cx.fillStyle='#3a4048';cx.fillRect(-1.9,14.4,3.8,3);
+    cx.fillStyle='#5d6570';for(const y of[14.9,15.9,16.9])cx.fillRect(-1.5,y,3,.45);cx.fillStyle='#5fe07a';cx.fillRect(-1.8,9.4,1.2,1);
+    cx.fillStyle='#2a2f36';cx.fillRect(-3.3,10.8,.8,2.4);cx.fillStyle=pal.skin;cx.beginPath();cx.arc(-2.4,12.8,1.8,0,7);cx.fill();},
   sword:()=>{cx.fillStyle='#d9b27a';cx.fillRect(-1.1,14,2.2,13);cx.beginPath();cx.moveTo(-1.1,27);cx.lineTo(0,29.5);cx.lineTo(1.1,27);cx.fill();cx.fillStyle='#8a6338';cx.fillRect(-3,13,6,1.6);}};
 function walkman(pal){cx.fillStyle='#f2c230';cx.fillRect(-2.6,9.6,5.2,7.4);cx.fillStyle='#2a2f36';cx.fillRect(-1.8,11,3.6,2.4);cx.fillStyle='#8d949c';cx.fillRect(-1.8,14.4,3.6,.9);cx.fillStyle=pal.skin;cx.beginPath();cx.arc(-2.2,13.6,1.7,0,7);cx.fill();}
 function apple(x,y,bs=1){cx.fillStyle='#c8322b';cx.beginPath();cx.arc(x-1.6,y,3.6,0,7);cx.arc(x+1.6,y,3.6,0,7);cx.fill();
