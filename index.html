@@ -646,7 +646,7 @@ function heroIdx(){return Math.max(0,HEROES.findIndex(h=>h.pal===HERO));}
 function pickToggle(){pickOpen=!pickOpen;pickSel=heroIdx();sfx.bonk();}
 function pickHero(i){const h=HEROES[i];if(!h||!h.pal||heroLocked(h)){sfx.bonk();return;}HERO=h.pal;save.hero=h.id;store();pickOpen=false;sfx.jump();}
 /* the wardrobe: a preview on the left, a 5-wide grid on the right */
-const PKN=5,PKC=i=>({x:356+(i%PKN)*116,y:96+Math.floor(i/PKN)*102,w:108,h:94}),PKV={x:36,y:96,w:300,h:400};let PKT={s:1,x:0,y:0};
+const PKN=6,PKC=i=>({x:356+(i%PKN)*95,y:96+Math.floor(i/PKN)*102,w:89,h:94}),PKV={x:36,y:96,w:300,h:400};let PKT={s:1,x:0,y:0};
 function pickMove(d){pickSel=Math.max(0,Math.min(HEROES.length-1,pickSel+d));sfx.bonk();}
 
 /* ===== extra modes: speedrun and hardcore. They replay the 20 levels from level 1 in a RUN of their own:
@@ -986,6 +986,8 @@ const PRISONER={legs:'#c42f2b',body:'#d93a35',arms:'#d93a35',shoe:'#2c2f33',skin
 const PRISONER2={legs:'#737a82',body:'#868d95',arms:'#868d95',shoe:'#f29ac0',slip:true,skin:'#dcae88',hair:'#3a332d',mark:true,cross:true,knees:true,shave:true,frown:true};
 /* third prisoner: yellow jumpsuit, green mohawk, head always cocked to one side, googly eyes, an odd walk of his own */
 const PRISONER3={legs:'#d6ab1c',body:'#ecc42c',arms:'#ecc42c',shoe:'#2c2f33',skin:'#e4b48c',hair:'#4a3d30',crest:'#3ccc45',mark:true,tilt:-.36,wtf:true,gait:'noodle'};
+/* fourth free prisoner: Italian, thin, green jumpsuit, very short hair, a bump on the side of his head; never stops talking, with his hands */
+const PRISONER5={legs:'#2a7a45',body:'#33904f',arms:'#33904f',shoe:'#2c2f33',skin:'#dfae85',hair:'#1d1612',brow:'#1d1612',mark:true,slim:true,buzz:true,bump:true,talk:true,yap:true};
 /* exclusive prisoner, the hardcore reward: black jumpsuit, top hat with a gold band, thin moustache, a knowing smile */
 const PRISONER4={legs:'#23262d',body:'#2b2e36',arms:'#2b2e36',shoe:'#0f1013',skin:'#e6b996',hair:'#1a1412',mark:true,slim:true,slick:true,tophat:true,stache:true,smile:true,gait:'glide'};
 /* cloth patterns for the wardrobe (they follow the body when it moves or turns) */
@@ -995,7 +997,7 @@ const PAT={
   pjs:mkPat(5,1,g=>{g.fillStyle='#a9c8ee';g.fillRect(0,0,5,1);g.fillStyle='#5f86c4';g.fillRect(0,0,2,1);}),
   hawaii:mkPat(12,12,g=>{g.fillStyle='#16a3a0';g.fillRect(0,0,12,12);g.fillStyle='#ffd24a';for(const[x,y]of[[3,3],[9,9]]){g.beginPath();g.arc(x,y,1.9,0,7);g.fill();}g.fillStyle='#ff7a8a';for(const[x,y]of[[9,3],[3,9]]){g.beginPath();g.arc(x,y,1.5,0,7);g.fill();}g.fillStyle='#fff';g.fillRect(2.6,2.6,.9,.9);g.fillRect(8.6,8.6,.9,.9);}),
   box:mkPat(10,10,g=>{g.fillStyle='#bf9157';g.fillRect(0,0,10,10);g.fillStyle='rgba(120,80,40,.25)';g.fillRect(0,4,10,1);g.fillRect(0,8,10,.6);})};
-/* the wardrobe: 20 prisoners. tier: free, earned (sectors, endings, challenges) or premium (store, later).
+/* the wardrobe: 21 prisoners. tier: free, earned (sectors, endings, challenges) or premium (store, later).
    Once earned, a prisoner stays earned (save.skins), even after a progress reset. */
 const sectorDone=i=>!!save.won||(save.top|0)>SECTORS[i].b;
 const SKIN=(id,name,bio,pal,tier='free',cond=null,how='')=>({id,name,bio,pal,tier,cond,how});
@@ -1003,6 +1005,7 @@ const HEROES=[
   SKIN('red','Walkman','Escapes to the beat. Mostly off-beat.',PRISONER),
   SKIN('grey','Clippers','Cut his own hair. Next: his sentence.',PRISONER2),
   SKIN('yellow','Cockatoo','Nobody knows what he is in for. Neither does he.',PRISONER3),
+  SKIN('mamma','Mamma Mia','Innocent, he says. With both hands.',PRISONER5),
   SKIN('stripes','Stripes','In since stripes were in fashion.',{legs:PAT.stripes,body:PAT.stripes,arms:PAT.stripes,shoe:'#2c2f33',skin:'#e8c0a0',hair:'#eceae4',bald:true,beard:true,stache:true,frown:true,ball:true,gait:'shuffle'},'earn',()=>sectorDone(0),'Clear sector A · Cell block'),
   SKIN('digger','Digger','Digging with a spoon since 2009.',{legs:'#7d654a',body:'#8d7455',arms:'#8d7455',shoe:'#3b2e22',skin:'#d9a57e',hair:'#2e2620',hardhat:true,dirt:true,hold:'spoon',lbeard:true,lba:.25,gait:'squat'},'earn',()=>sectorDone(1),'Clear sector B · Workshops'),
   SKIN('sleep','Sleepwalker','Escapes every night. Remembers none of it.',{legs:PAT.pjs,body:PAT.pjs,arms:PAT.pjs,shoe:'#8fa7c9',skin:'#efc8aa',hair:'#7a5232',nightcap:'#4d6fb3',mask:true,gait:'zombie',zzz:true},'earn',()=>sectorDone(2),'Clear sector C · Wards'),
@@ -1181,6 +1184,16 @@ function person(x,b,face,t,pal,pose,sc=.85){
     const ex=ax0+.6,ey=-15.5,hx=ax0-3,hy=-21.5,fa=(x1,y1,x2,y2)=>{cx.strokeStyle='rgba(0,0,0,.25)';cx.lineWidth=4.2;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();cx.strokeStyle=pal.arms;cx.lineWidth=3.4;cx.stroke();};
     cx.lineCap='round';fa(-ax0,-26.5,-ex,ey);fa(ax0,-26.5,ex,ey);fa(ex,ey,-hx,hy);fa(-ex,ey,hx,hy);cx.lineCap='butt';
     cx.fillStyle=pal.skin;cx.beginPath();cx.arc(hx+.6,hy-.4,2.2,0,7);cx.fill();}
+  else if(pal.talk&&!up&&!lie){// he talks with his hands: pinched fingers shaking, open palms ("boh!"), then both hands at once
+    const c=(clock*.75)%3,sm=k=>k<0?0:k>1?1:k*k*(3-2*k),bump=(a,b)=>sm((c-a)/.25)*(1-sm((c-b)/.25));
+    const wR=bump(0,1.05)+bump(2,2.95),wL=bump(2,2.95),wS=bump(1.1,1.9),shk=Math.sin(clock*17)*.22,hang=moving?sw*.45:0;
+    for(const s of[-1,1]){const wp=s>0?wR:wL,sx=s*ax0,sy=-26-wS*1.2,h0=s>0?-hang:hang;
+      const u=h0*(1-wp-wS)+wp*s*.5+wS*s*.28,f=h0*(1-wp-wS)+wp*s*(2.6+shk)+wS*s*1.55;
+      const ex=sx+7*Math.sin(u),ey=sy+7*Math.cos(u),hx=ex+7*Math.sin(f),hy=ey+7*Math.cos(f);
+      cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(sx,sy);cx.lineTo(ex,ey);cx.lineTo(hx,hy);cx.strokeStyle='rgba(0,0,0,.22)';cx.lineWidth=aw*2+.8;cx.stroke();cx.strokeStyle=pal.arms;cx.lineWidth=aw*2;cx.stroke();cx.lineCap='butt';cx.lineJoin='miter';
+      cx.fillStyle=pal.skin;cx.beginPath();cx.arc(hx,hy,2.4,0,7);cx.fill();
+      if(wp>.5){cx.save();cx.translate(hx,hy);cx.rotate(-f);cx.beginPath();cx.moveTo(-1.9,.6);cx.quadraticCurveTo(-1.2,4.6,0,5.4);cx.quadraticCurveTo(1.2,4.6,1.9,.6);cx.closePath();cx.fill();cx.restore();}
+      else if(wS>.5){cx.beginPath();cx.ellipse(hx+s*1.6,hy-.6,2.6,1.1,0,0,7);cx.fill();}}}
   else if(up){for(const ax of[-ax0,ax0]){cx.save();cx.translate(ax,-25);cx.rotate(Math.PI);arm();if(ax>0&&pal.walkman)walkman(pal);if(ax>0&&pal.hold)HOLD[pal.hold](pal);cx.restore();}}
   else{const aa=wd?.75:.5,out=wd?.32:pal.spread||0;cx.save();cx.translate(-ax0,-26);cx.rotate(out+sw*aa-(pal.crack?.26:0));arm();cx.restore();
     cx.save();cx.translate(ax0,-26);cx.rotate(-out-sw*aa+(pal.armR||0));arm();if(pal.apple)apple(0,14.5);if(pal.walkman)walkman(pal);if(pal.hold)HOLD[pal.hold](pal);cx.restore();
@@ -1229,6 +1242,9 @@ function person(x,b,face,t,pal,pose,sc=.85){
   else if(pal.buzz){cx.beginPath();cx.arc(0,-37,8.8,Math.PI*1.08,Math.PI*1.7);cx.quadraticCurveTo(1,-41.5,-4,-39.5);cx.closePath();cx.fill();cx.fillRect(-8.8,-39,3.5,4);}
   else{cx.beginPath();cx.arc(0,-38,8.6,Math.PI*1.05,Math.PI*1.95);cx.fill();cx.fillRect(-8.6,-40,5,5);}
   if(pal.bun){cx.beginPath();cx.arc(-7.5,-43,3.8,0,7);cx.fill();}
+  if(pal.bump&&!pal.sil){// a big bump on the side of the head, like after a door frame
+    cx.fillStyle=pal.skin;cx.beginPath();cx.ellipse(-4,-44,3.4,3,-.5,0,7);cx.fill();cx.fillStyle='rgba(220,100,90,.28)';cx.beginPath();cx.ellipse(-4.2,-44.4,2.7,2.3,-.5,0,7);cx.fill();
+    cx.fillStyle='rgba(255,255,255,.45)';cx.beginPath();cx.ellipse(-3.4,-45.8,1.1,.6,-.4,0,7);cx.fill();}
   if(pal.wisps){// the last three hairs standing at the front of the bald head, swaying a little
     const w=Math.sin(clock*2.2)*.5;cx.strokeStyle=pal.hair;cx.lineWidth=.6;cx.lineCap='round';cx.beginPath();
     for(const[bx,by,c,ex,ey] of [[3.8,-43.9,3.6,4.8,-46.4],[5.2,-43.2,5.4,6.6,-45.5],[6.5,-42.3,7,8.2,-44.2]]){cx.moveTo(bx,by);cx.quadraticCurveTo(c+w*.4,by-1.8,ex+w,ey);}
@@ -1283,6 +1299,7 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.beginPath();cx.moveTo(2,-31.4);cx.quadraticCurveTo(5,-30.8,8.2,-31.6);cx.quadraticCurveTo(6.4,-28.4,4.2,-28.9);cx.quadraticCurveTo(2.4,-29.5,2,-31.4);cx.fill();
     cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();cx.ellipse(5,-29.9,1.4,.5,0,0,7);cx.fill();}
   else if(pal.smile){cx.strokeStyle=pal.skin<'#a'?'rgba(250,235,225,.75)':'rgba(150,45,50,.85)';cx.lineWidth=1.1;cx.lineCap='round';cx.beginPath();cx.arc(4.6,-33.6,2.9,Math.PI*.22,Math.PI*.82);cx.stroke();cx.lineCap='butt';}
+  else if(pal.yap&&!pal.sil){const o=Math.max(.5,Math.abs(Math.sin(clock*9))*2.3*(Math.sin(clock*1.3)>-.6?1:.2));cx.fillStyle='#5a2a22';cx.beginPath();cx.ellipse(4.6,-31.1,2.1,o/2+.2,0,0,7);cx.fill();}
   else{cx.fillStyle='rgba(60,30,20,.55)';cx.fillRect(2,-31.5,4,1.2);}
   if(pal.cuke){cx.fillStyle='#5ea84a';cx.beginPath();cx.arc(4.2,-36.4,2.7,0,7);cx.fill();cx.fillStyle='#d4eab0';cx.beginPath();cx.arc(4.2,-36.4,2,0,7);cx.fill();cx.fillStyle='rgba(120,160,90,.7)';for(const a of[0,2.1,4.2]){cx.beginPath();cx.arc(4.2+Math.cos(a)*.9,-36.4+Math.sin(a)*.9,.35,0,7);cx.fill();}}
   if(pal.mask){cx.fillStyle='#7f96c9';cx.beginPath();cx.roundRect?cx.roundRect(.6,-39.4,9,4.2,2):cx.rect(.6,-39.4,9,4.2);cx.fill();cx.fillRect(-8.4,-38.4,9.4,1.3);cx.strokeStyle='#e9ecef';cx.lineWidth=.6;cx.beginPath();cx.arc(4,-37.6,1.6,Math.PI*.15,Math.PI*.85);cx.stroke();}
