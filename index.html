@@ -983,7 +983,7 @@ function step(dt){
 /* characters */
 const PRISONER={legs:'#c42f2b',body:'#d93a35',arms:'#d93a35',shoe:'#2c2f33',skin:'#e2b48c',hair:'#1a1410',mark:true,slim:true,waddle:true,slick:true,shades:true,phones:true,walkman:true};
 /* second prisoner: grey jumpsuit, home-made buzz cut (missed tufts, a little nick), arms always crossed, knees up */
-const PRISONER2={legs:'#737a82',body:'#868d95',arms:'#868d95',shoe:'#f29ac0',slip:true,skin:'#dcae88',hair:'#3a332d',mark:true,cross:true,knees:true,shave:true,frown:true};
+const PRISONER2={legs:'#737a82',body:'#868d95',arms:'#868d95',shoe:'#f29ac0',slip:true,skin:'#dcae88',hair:'#3a332d',mark:true,cross:true,knees:true,shave:true,frown:true,tilt:-.24,snob:true};
 /* third prisoner: yellow jumpsuit, green mohawk, head always cocked to one side, googly eyes, an odd walk of his own */
 const PRISONER3={legs:'#d6ab1c',body:'#ecc42c',arms:'#ecc42c',shoe:'#2c2f33',skin:'#e4b48c',hair:'#4a3d30',crest:'#3ccc45',mark:true,tilt:-.36,wtf:true,gait:'noodle'};
 /* fourth free prisoner: Italian, thin, green jumpsuit, very short hair, a bump on the side of his head; never stops talking, with his hands */
@@ -1291,6 +1291,8 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.strokeStyle=pal.hair;cx.lineWidth=1;cx.beginPath();cx.moveTo(.8,-40.4);cx.quadraticCurveTo(3.4,-43.4,6.2,-41.2);cx.stroke();}
   else if(pal.eye){cx.fillStyle='#f6f3ec';cx.beginPath();cx.arc(4,-36,1.8,0,7);cx.fill();cx.fillStyle=pal.eye;cx.beginPath();cx.arc(4.5,-36,1.25,0,7);cx.fill();cx.fillStyle='#22272a';cx.beginPath();cx.arc(4.8,-36,.55,0,7);cx.fill();}else{cx.fillStyle='#1b1b1b';cx.beginPath();cx.arc(4,-36,1.5,0,7);cx.fill();}if(pal.lash){cx.strokeStyle=pal.hair;cx.lineWidth=.9;cx.beginPath();cx.moveTo(1.8,-39.6);cx.quadraticCurveTo(4.2,-41.4,6.6,-40);cx.stroke();}else if(pal.wtf){}else if(pal.frown){cx.strokeStyle=pal.hair;cx.lineWidth=1.5;cx.lineCap='round';cx.beginPath();cx.moveTo(1.4,-41.3);cx.lineTo(6.6,-39.1);cx.stroke();cx.lineCap='butt';cx.strokeStyle='rgba(90,50,30,.35)';cx.lineWidth=.6;cx.beginPath();cx.moveTo(7.4,-40.6);cx.lineTo(7.9,-38.6);cx.stroke();}
   else{if(pal.brow)cx.fillStyle=pal.brow;cx.fillRect(2,-40,4,pal.brow?1.6:1.2);}
+  if(pal.snob&&!pal.sil){// looks down his nose at everyone: heavy half-closed lid, and the mouth pulled down at one corner
+    cx.fillStyle=pal.skin;cx.beginPath();cx.arc(4,-36,1.9,Math.PI,0);cx.closePath();cx.fill();cx.strokeStyle='#1b1b1b';cx.lineWidth=.7;cx.beginPath();cx.moveTo(1.9,-36.1);cx.lineTo(6.1,-36.1);cx.stroke();}
   if(pal.wtf){cx.fillStyle='#5a2a22';cx.beginPath();cx.moveTo(2,-31.8);cx.quadraticCurveTo(5,-30.6,8,-32.6);cx.quadraticCurveTo(5.6,-29,2.8,-30.6);cx.closePath();cx.fill();
     cx.fillStyle='#e7787a';cx.beginPath();cx.ellipse(6.6,-29.4,1.5,2.1,-.35,0,7);cx.fill();cx.strokeStyle='rgba(150,50,55,.6)';cx.lineWidth=.4;cx.beginPath();cx.moveTo(6.4,-30.6);cx.lineTo(6.9,-28.4);cx.stroke();}
   else if(pal.grin){cx.fillStyle='#fbfaf6';cx.beginPath();cx.moveTo(.8,-32.6);cx.lineTo(8.2,-33.2);cx.quadraticCurveTo(7,-28.6,2.2,-29.2);cx.closePath();cx.fill();
@@ -1300,6 +1302,7 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();cx.ellipse(5,-29.9,1.4,.5,0,0,7);cx.fill();}
   else if(pal.smile){cx.strokeStyle=pal.skin<'#a'?'rgba(250,235,225,.75)':'rgba(150,45,50,.85)';cx.lineWidth=1.1;cx.lineCap='round';cx.beginPath();cx.arc(4.6,-33.6,2.9,Math.PI*.22,Math.PI*.82);cx.stroke();cx.lineCap='butt';}
   else if(pal.yap&&!pal.sil){const o=Math.max(.5,Math.abs(Math.sin(clock*9))*2.3*(Math.sin(clock*1.3)>-.6?1:.2));cx.fillStyle='#5a2a22';cx.beginPath();cx.ellipse(4.6,-31.1,2.1,o/2+.2,0,0,7);cx.fill();}
+  else if(pal.snob&&!pal.sil){cx.strokeStyle='rgba(60,30,20,.7)';cx.lineWidth=1.1;cx.lineCap='round';cx.beginPath();cx.moveTo(2.2,-30.4);cx.quadraticCurveTo(4.6,-31.9,7.2,-31.4);cx.stroke();cx.lineCap='butt';}
   else{cx.fillStyle='rgba(60,30,20,.55)';cx.fillRect(2,-31.5,4,1.2);}
   if(pal.cuke){cx.fillStyle='#5ea84a';cx.beginPath();cx.arc(4.2,-36.4,2.7,0,7);cx.fill();cx.fillStyle='#d4eab0';cx.beginPath();cx.arc(4.2,-36.4,2,0,7);cx.fill();cx.fillStyle='rgba(120,160,90,.7)';for(const a of[0,2.1,4.2]){cx.beginPath();cx.arc(4.2+Math.cos(a)*.9,-36.4+Math.sin(a)*.9,.35,0,7);cx.fill();}}
   if(pal.mask){cx.fillStyle='#7f96c9';cx.beginPath();cx.roundRect?cx.roundRect(.6,-39.4,9,4.2,2):cx.rect(.6,-39.4,9,4.2);cx.fill();cx.fillRect(-8.4,-38.4,9.4,1.3);cx.strokeStyle='#e9ecef';cx.lineWidth=.6;cx.beginPath();cx.arc(4,-37.6,1.6,Math.PI*.15,Math.PI*.85);cx.stroke();}
