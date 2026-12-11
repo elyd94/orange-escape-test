@@ -1031,7 +1031,7 @@ const NURSE2={legs:'#6fbfae',body:'#6fbfae',arms:'#f6f8fa',shoe:'#dfe4e8',skin:'
 const DOCTOR={legs:'#3b4552',body:'#9fc3e6',arms:'#f6f8fa',shoe:'#2a2d31',skin:'#6a432e',hair:'#17110d',coat:'#f6f8fa',steth:true,glasses:true,glc:'#d8b24c',paunch:true,smile:true,eye:'#2a1a12',fat:true,tall:1.04};
 const GUARD3={...GUARD1,goatee:false,skin:'#7b4b2d',hair:'#141210',beard:false,freck:false,fat:false,quiff:true,vt:true,spread:.3,tall:1.04,thin:1.06,grin:true,lbeard:true,lba:.3};
 const WARDEN={legs:'#34373d',body:'#3d4148',arms:'#3d4148',shoe:'#121316',skin:'#e6bd9c',hair:'#b9bdc2',brow:'#a2a7ad',stache:true,beard:true,bald:true,sides:true,tie:true,tall:1.2,thin:.9};
-const APPLE={...GUARD1,goatee:false,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',freck:false,fat:true,tall:1.2,bald:true,rank:true,stub:false,apple:true,armR:0,wisps:true};
+const APPLE={...GUARD1,goatee:false,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',freck:false,fat:true,tall:1.2,bald:true,rank:true,stub:false,apple:true,armR:0,wisps:true,glasses:true,glc:'#1c1f24',cig:true};
 const BUFF={...GUARD1,goatee:false,skin:'#d7a47c',hair:'#121010',beard:false,freck:false,fat:false,vt:true,grin:true,fade:true,lbeard:true,tall:1.08};
 const CHIEF={...GUARD1,goatee:false,skin:'#ebc4a3',hair:'#a9adb3',beard:false,freck:false,fat:false,buzz:true,rank:true,tall:1.18,thin:.88,stache:'walrus',hold:'radio'};
 /* the prisoner's idle bob: its speed drifts at random between slow and a bit quicker */
@@ -1284,6 +1284,11 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.fillStyle='rgba(255,255,255,.32)';cx.beginPath();cx.ellipse(5,-29.9,1.4,.5,0,0,7);cx.fill();}
   else if(pal.smile){cx.strokeStyle=pal.skin<'#a'?'rgba(250,235,225,.75)':'rgba(150,45,50,.85)';cx.lineWidth=1.1;cx.lineCap='round';cx.beginPath();cx.arc(4.6,-33.6,2.9,Math.PI*.22,Math.PI*.82);cx.stroke();cx.lineCap='butt';}
   else{cx.fillStyle='rgba(60,30,20,.55)';cx.fillRect(2,-31.5,4,1.2);}
+  if(pal.cig&&!pal.sil){// a cigarette in the corner of the mouth, drooping a little, with a glowing tip and a thin curl of smoke
+    cx.save();cx.translate(5.4,-31);cx.rotate(.2);cx.fillStyle='#d98a3a';cx.fillRect(0,-.65,2.2,1.3);cx.fillStyle='#f4f1ea';cx.fillRect(2.2,-.65,5.6,1.3);
+    cx.fillStyle=Math.sin(clock*3)>.3?'#ff6a2a':'#c9441f';cx.fillRect(7.8,-.65,.9,1.3);cx.restore();
+    cx.strokeStyle='rgba(210,215,222,.5)';cx.lineWidth=.6;cx.beginPath();const sx=13.9,sy=-29.3;cx.moveTo(sx,sy);
+    for(let i=1;i<=6;i++)cx.lineTo(sx+Math.sin(clock*2.4+i*.9)*1.4+i*.3,sy-i*1.9);cx.stroke();}
   if(pal.cuke){cx.fillStyle='#5ea84a';cx.beginPath();cx.arc(4.2,-36.4,2.7,0,7);cx.fill();cx.fillStyle='#d4eab0';cx.beginPath();cx.arc(4.2,-36.4,2,0,7);cx.fill();cx.fillStyle='rgba(120,160,90,.7)';for(const a of[0,2.1,4.2]){cx.beginPath();cx.arc(4.2+Math.cos(a)*.9,-36.4+Math.sin(a)*.9,.35,0,7);cx.fill();}}
   if(pal.mask){cx.fillStyle='#7f96c9';cx.beginPath();cx.roundRect?cx.roundRect(.6,-39.4,9,4.2,2):cx.rect(.6,-39.4,9,4.2);cx.fill();cx.fillRect(-8.4,-38.4,9.4,1.3);cx.strokeStyle='#e9ecef';cx.lineWidth=.6;cx.beginPath();cx.arc(4,-37.6,1.6,Math.PI*.15,Math.PI*.85);cx.stroke();}
   if(pal.bigbeard){cx.fillStyle=pal.hair;cx.beginPath();cx.moveTo(-6,-34);cx.quadraticCurveTo(-3,-24,4,-22);cx.quadraticCurveTo(10,-25,9,-33);cx.lineTo(8.6,-35);cx.lineTo(1,-34);cx.closePath();cx.fill();cx.fillRect(1.5,-33.6,7,1.8);
@@ -1322,7 +1327,7 @@ function apple(x,y,bs=1){cx.fillStyle='#c8322b';cx.beginPath();cx.arc(x-1.6,y,3.
   cx.fillStyle='rgba(255,255,255,.45)';cx.beginPath();cx.ellipse(x-2.6,y-1.6,1,1.5,-.4,0,7);cx.fill();
   cx.strokeStyle='#5a3b22';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y-3.4);cx.lineTo(x+.6,y-5.6);cx.stroke();cx.fillStyle='#4e9a3a';cx.beginPath();cx.ellipse(x+2.2,y-5.4,1.8,.9,-.4,0,7);cx.fill();}
 function appleGuy(x,face){const c=((L?L.t:clock)+x*.013)%5.5,e=k=>k*k*(3-2*k);let a=0;if(c<.45)a=e(c/.45);else if(c<1.25)a=1;else if(c<1.7)a=1-e((c-1.25)/.45);
-  APPLE.armR=2.3*a;APPLE.apple=a<=.7;person(x,GY*T,face,0,APPLE,'stand');const k=.85*(APPLE.tall||1);if(a>.7)apple(x+face*.85*7,GY*T-k*31,-face);
+  APPLE.armR=2.3*a;APPLE.apple=APPLE.cig=a<=.7;person(x,GY*T,face,0,APPLE,'stand');const k=.85*(APPLE.tall||1);if(a>.7)apple(x+face*.85*7,GY*T-k*31,-face);
   if(c>1.25&&c<2.6&&Math.sin(clock*22)>0){cx.fillStyle='rgba(60,30,20,.55)';cx.fillRect(x+face*.85*2,GY*T-k*31.5-1.2,face*.85*4,1.4);}}
 function buffGuy(x,face){const c=((L?L.t:clock)+x*.007)%4.8;person(x,GY*T,face,0,BUFF,c>3.4&&c<4.4?'carry':'stand',.92);
   if(c>3.4&&c<4.4){cx.fillStyle='rgba(255,255,255,.7)';const k=(c-3.4)*5%1;cx.fillRect(x-14+k*4,GY*T-56-k*6,2,2);cx.fillRect(x+12-k*4,GY*T-58-k*6,2,2);}}
