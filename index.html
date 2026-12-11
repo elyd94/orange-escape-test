@@ -1655,7 +1655,7 @@ function drawTitle(){const t=titleT;
   cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(lx+Math.cos(a-sp)*len,ly+Math.sin(a-sp)*len);cx.lineTo(lx+Math.cos(a+sp)*len,ly+Math.sin(a+sp)*len);cx.closePath();cx.fill();cx.restore();
   cx.fillStyle='#14171d';cx.fillRect(0,470,W,90);cx.fillStyle='#232832';cx.fillRect(0,470,W,5);
   const c=clock%8.5;if(c<7){const px=-50+c*215,gx=px-190,hop=c>3.1&&c<3.6?Math.sin((c-3.1)/.5*Math.PI)*46:0;
-    person(px,470-hop,1,clock,HERO,hop?'air':'run',1.5);if(gx>-60)person(gx,470,1,clock+.3,GUARD1,'run',1.5);
+    person(px,470-hop,1,clock,PRISONER,hop?'air':'run',1.5);/* the title always shows the first prisoner, whoever is picked */if(gx>-60)person(gx,470,1,clock+.3,GUARD1,'run',1.5);
     if(gx>-60&&gx<W){cx.font=UI(20,700);cx.fillStyle='#e9ecef';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(c%2<1?'Hey!':'Stop!',gx+10,400);}}
   cx.save();cx.translate(W/2,300);cx.rotate(-.035);cx.fillStyle='#f2c230';cx.fillRect(-W,-17,2*W,34);cx.fillStyle='#16181d';cx.fillRect(-W,-17,2*W,4);cx.fillRect(-W,13,2*W,4);
   cx.font=UI(17,700);cx.textAlign='left';cx.textBaseline='middle';const tw=cx.measureText('DO NOT ESCAPE  ✕  ').width,off=-(clock*45%tw);for(let x=-W+off;x<W;x+=tw)cx.fillText('DO NOT ESCAPE  ✕  ',x,1);cx.restore();
