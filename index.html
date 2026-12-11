@@ -368,11 +368,11 @@ const LEVELS=[
    L.trig.push({w:p=>cpx(p)>41.7*T,f:()=>{to(gate,gate.x,GY*T-gate.h,900);sfx.trap();}});
    L.signs.push({x:3*T,t:'Mind the lasers'},{x:(zx-3.4)*T,t:'This one is broken'},{x:31.5*T,t:'Keep running!'});L.goal=goalAt(gx);return L;}},
  {name:'The yard',tease:'Fresh air at last. Relax.',rounds:3,make(v=0){const L=base('out');if(v===2)L.zzTower=1;
-   const crumble=(x)=>{const t=B(x,GY,1,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{L.tm.push({t:.08,f:()=>{t.ay=2400;sfx.trap();}});}});};
-   if(v===0){const f=B(19,GY,2,2),ff=B(15,GY,4,2);L.b.push(B(0,GY,6.6,2),B(7.6,GY,7.4,2),ff,f,B(21,GY,3,2));crumble(6.6);pop(L,11.4,1,10.3);
+   const crumble=(x,w=1)=>{const t=B(x,GY,w,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{L.tm.push({t:.08,f:()=>{t.ay=2400;sfx.trap();}});}});};
+   if(v===0){const f=B(19,GY,2,2),ff=B(15,GY,4,2);L.b.push(B(0,GY,6.4,2),B(8.4,GY,6.6,2),ff,f,B(21,GY,3,2));crumble(6.4,2);pop(L,11.4,1,10.3);
      L.fake={g:goalAt(16.2),fl:ff};
      L.trig.push({w:p=>cpx(p)>4*T,f:()=>{brick(L,4*T+135);sfx.trap();}});
-     L.trig.push({w:p=>cpx(p)>9*T,f:()=>{brick(L,9*T+135);sfx.trap();}});
+     L.trig.push({w:p=>cpx(p)>9*T,f:()=>{brick(L,13.4*T);sfx.trap();}});
      L.trig.push({w:p=>cpx(p)>13*T,f:()=>{L.tm.push({t:.45,f:()=>{brick(L,cpx(P));sfx.trap();}});}});
      L.trig.push({w:p=>cpx(p)>19.3*T,f:()=>{f.ay=2400;sfx.trap();}});}
    else if(v===1){const f=B(17,GY,2,2),ff=B(11,GY,3.5,2);L.b.push(B(0,GY,4.6,2),B(5.6,GY,5.4,2),ff,B(14.5,GY,2.5,2),f,B(19,GY,5,2));crumble(4.6);pop(L,9,1,8);
@@ -526,8 +526,8 @@ const LEVELS=[
    L.h.push(jet(33,330,48,150,'u',1.2,.5,0),jet(36.5,330,48,150,'u',1.2,.5,.6));
    L.trig.push({w:p=>cpx(p)>44.2*T,f:()=>{g1.ay=2400;sfx.trap();}});
    L.trig.push({w:p=>cpx(p)>47*T,f:()=>{for(const d of [0,.55])L.tm.push({t:d,f:()=>{L.h.push(rat(57.6,-250));sfx.trap();}});}});
-   L.goal=goalAt(57.3);L.trig.push({w:p=>cpx(p)>55*T,f:()=>{to(L.goal,61.5*T-2,10*T-40,300);sfx.trap();}});
-   if(v===2){L.b.push(B(61.2,7.5,2.8,.5,{st:'w'}));L.trig.push({w:p=>p.og&&p.y<10*T&&cpx(p)>59*T,f:()=>{to(L.goal,62.6*T-2,7.5*T-40,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
+   L.goal=goalAt(57.3);L.trig.push({w:p=>cpx(p)>56.6*T,f:()=>{to(L.goal,61.5*T-2,10*T-40,520);wave.vx=300;sfx.trap();}});
+   if(v===2){L.trig.push({w:p=>p.og&&p.y<10*T&&cpx(p)>60.7*T,f:()=>{to(L.goal,61.5*T-2,10*T-125,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
    L.signs.push({x:2.4*T,t:'Daylight ahead'});return L;}}
 ];
 const MAPXY=[[165,385],[255,340],[345,392],[470,355],[580,400],[724,395],[856,355],[790,236],[590,236],[500,186],[390,240],[330,190],[270,245],[210,190],[160,245],[68,186],[68,256],[68,326],[68,396],[68,466]];
