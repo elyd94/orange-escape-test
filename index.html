@@ -997,7 +997,7 @@ const PAT={
   pjs:mkPat(5,1,g=>{g.fillStyle='#a9c8ee';g.fillRect(0,0,5,1);g.fillStyle='#5f86c4';g.fillRect(0,0,2,1);}),
   hawaii:mkPat(12,12,g=>{g.fillStyle='#16a3a0';g.fillRect(0,0,12,12);g.fillStyle='#ffd24a';for(const[x,y]of[[3,3],[9,9]]){g.beginPath();g.arc(x,y,1.9,0,7);g.fill();}g.fillStyle='#ff7a8a';for(const[x,y]of[[9,3],[3,9]]){g.beginPath();g.arc(x,y,1.5,0,7);g.fill();}g.fillStyle='#fff';g.fillRect(2.6,2.6,.9,.9);g.fillRect(8.6,8.6,.9,.9);}),
   box:mkPat(10,10,g=>{g.fillStyle='#bf9157';g.fillRect(0,0,10,10);g.fillStyle='rgba(120,80,40,.25)';g.fillRect(0,4,10,1);g.fillRect(0,8,10,.6);})};
-/* the wardrobe: 21 prisoners. tier: free, earned (sectors, endings, challenges) or premium (store, later).
+/* the wardrobe: 21 prisoners, 3 free at the start. tier: free, earned (sectors, endings, challenges) or premium (store, later).
    Once earned, a prisoner stays earned (save.skins), even after a progress reset. */
 const sectorDone=i=>!!save.won||(save.top|0)>SECTORS[i].b;
 const SKIN=(id,name,bio,pal,tier='free',cond=null,how='')=>({id,name,bio,pal,tier,cond,how});
@@ -1005,7 +1005,7 @@ const HEROES=[
   SKIN('red','Walkman','Escapes to the beat. Mostly off-beat.',PRISONER),
   SKIN('grey','Clippers','Cut his own hair. Next: his sentence.',PRISONER2),
   SKIN('mamma','Mamma Mia','Innocent, he says. With both hands.',PRISONER5),
-  SKIN('yellow','Cockatoo','Nobody knows what he is in for. Neither does he.',PRISONER3),
+  SKIN('yellow','Cockatoo','Nobody knows what he is in for. Neither does he.',PRISONER3,'earn',()=>!!save.won||(save.top|0)>=2,'Clear level 2'),
   SKIN('stripes','Stripes','In since stripes were in fashion.',{legs:PAT.stripes,body:PAT.stripes,arms:PAT.stripes,shoe:'#2c2f33',skin:'#e8c0a0',hair:'#eceae4',bald:true,beard:true,stache:true,frown:true,ball:true,gait:'shuffle'},'earn',()=>sectorDone(0),'Clear sector A · Cell block'),
   SKIN('digger','Digger','Digging with a spoon since 2009.',{legs:'#7d654a',body:'#8d7455',arms:'#8d7455',shoe:'#3b2e22',skin:'#d9a57e',hair:'#2e2620',hardhat:true,dirt:true,hold:'spoon',lbeard:true,lba:.25,gait:'squat'},'earn',()=>sectorDone(1),'Clear sector B · Workshops'),
   SKIN('sleep','Sleepwalker','Escapes every night. Remembers none of it.',{legs:PAT.pjs,body:PAT.pjs,arms:PAT.pjs,shoe:'#8fa7c9',skin:'#efc8aa',hair:'#7a5232',nightcap:'#4d6fb3',mask:true,gait:'zombie',zzz:true},'earn',()=>sectorDone(2),'Clear sector C · Wards'),
