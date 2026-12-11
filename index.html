@@ -813,7 +813,7 @@ const GUARD2={...GUARD1,skin:'#8d5b3e',hair:'#22160f',beard:false,freck:false,fa
 const NURSE={legs:'#7fb0d6',body:'#7fb0d6',arms:'#f6f8fa',shoe:'#dfe4e8',skin:'#efc6a6',hair:'#4a2c1c',coat:'#f6f8fa',slim:true,long:true,smile:true,lash:true,blush:true,tall:1.03};
 const NURSE2={legs:'#6fbfae',body:'#6fbfae',arms:'#f6f8fa',shoe:'#dfe4e8',skin:'#c98e66',hair:'#1e1612',coat:'#f6f8fa',bun:true};
 const DOCTOR={legs:'#3b4552',body:'#9fc3e6',arms:'#f6f8fa',shoe:'#2a2d31',skin:'#6a432e',hair:'#17110d',coat:'#f6f8fa',steth:true,glasses:true,glc:'#d8b24c',paunch:true,smile:true,eye:'#2a1a12',fat:true,tall:1.04};
-const GUARD3={...GUARD1,skin:'#7b4b2d',hair:'#141210',beard:false,freck:false,fat:false,quiff:true};
+const GUARD3={...GUARD1,skin:'#7b4b2d',hair:'#141210',beard:false,freck:false,fat:false,quiff:true,vt:true,chest:true,spread:.3,tall:1.04,thin:1.06};
 const WARDEN={legs:'#34373d',body:'#3d4148',arms:'#3d4148',shoe:'#121316',skin:'#e6bd9c',hair:'#b9bdc2',brow:'#a2a7ad',stache:true,beard:true,bald:true,tie:true,tall:1.2,thin:.9};
 const APPLE={...GUARD1,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',eye:'#9fb8a4',beard:false,freck:false,fat:true,bald:true,rank:true,stub:false,apple:true,armR:0};
 const BUFF={...GUARD1,skin:'#d7a47c',hair:'#121010',beard:false,freck:false,fat:false,vt:true,grin:true,fade:true,lbeard:true,tall:1.08};
@@ -846,6 +846,9 @@ function person(x,b,face,t,pal,pose,sc=.85){
   if(pal.belly){cx.beginPath();cx.ellipse(6,-17.8,10,7.8,0,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.1)';cx.beginPath();cx.ellipse(7,-12.4,8,1.9,0,0,Math.PI);cx.fill();}
   if(sl){cx.fillStyle=pal.band;cx.fillRect(-bw,-23.5,bw*2+(pal.fat?2:0),3);
     cx.fillStyle=pal.belt;const wb=pal.vt?8.6:bw;cx.fillRect(-wb,-14,wb*2+(pal.fat?2:0),3);}
+  if(pal.chest){// puffed-out chest: two pecs over the stripe, shadow underneath, shine on top
+    cx.fillStyle='rgba(255,255,255,.13)';for(const px of[-4.8,5.2]){cx.beginPath();cx.ellipse(px,-26.2,4.2,1.6,0,0,7);cx.fill();}
+    cx.strokeStyle='rgba(0,0,0,.34)';cx.lineWidth=1.1;cx.beginPath();cx.arc(-4.8,-25.4,5.6,Math.PI*.12,Math.PI*.9);cx.moveTo(10.6,-24.2);cx.arc(5.2,-25.4,5.6,Math.PI*.08,Math.PI*.88);cx.moveTo(.2,-28.5);cx.lineTo(.2,-21);cx.stroke();}
   if(pal.mark){cx.fillStyle='rgba(255,255,255,.9)';cx.fillRect(1,-23,pal.slim?3.4:6,1.4);}
   if(pal.rank){cx.fillStyle='#e0b23a';cx.fillRect(2,-19.5,5,1.6);}
   if(pal.tie){cx.fillStyle='#f2f2f2';cx.beginPath();cx.moveTo(1,-28);cx.lineTo(9,-28);cx.lineTo(5,-21);cx.closePath();cx.fill();cx.fillStyle='#b8322c';cx.beginPath();cx.moveTo(4,-26);cx.lineTo(6,-26);cx.lineTo(6.6,-16);cx.lineTo(5,-14);cx.lineTo(3.4,-16);cx.closePath();cx.fill();}
@@ -863,7 +866,7 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.lineCap='round';fa(-ax0,-26.5,-ex,ey);fa(ax0,-26.5,ex,ey);fa(ex,ey,-hx,hy);fa(-ex,ey,hx,hy);cx.lineCap='butt';
     cx.fillStyle=pal.skin;cx.beginPath();cx.arc(hx+.6,hy-.4,2.2,0,7);cx.fill();}
   else if(up){for(const ax of[-ax0,ax0]){cx.save();cx.translate(ax,-25);cx.rotate(Math.PI);arm();if(ax>0&&pal.walkman)walkman(pal);cx.restore();}}
-  else{const aa=wd?.75:.5,out=wd?.32:0;cx.save();cx.translate(-ax0,-26);cx.rotate(out+sw*aa-(pal.crack?.26:0));arm();cx.restore();
+  else{const aa=wd?.75:.5,out=wd?.32:pal.spread||0;cx.save();cx.translate(-ax0,-26);cx.rotate(out+sw*aa-(pal.crack?.26:0));arm();cx.restore();
     cx.save();cx.translate(ax0,-26);cx.rotate(-out-sw*aa+(pal.armR||0));arm();if(pal.apple)apple(0,14.5);if(pal.walkman)walkman(pal);cx.restore();
     if(pal.walkman){const r=-out-sw*aa+(pal.armR||0),hx=ax0-13*Math.sin(r),hy=-26+13*Math.cos(r);cx.strokeStyle='#22262c';cx.lineWidth=.6;cx.beginPath();cx.moveTo(hx,hy-3.4);cx.bezierCurveTo(hx-2,hy+6,-9,-16,-7,-32.2);cx.stroke();}}
   // a little builder's bum over the waistband, at the back
