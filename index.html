@@ -564,7 +564,7 @@ const LEVELS=[
 const MAPXY=[[445,395],[510,345],[575,400],[665,355],[730,405],[835,395],[815,290],[850,190],[725,235],[655,180],[585,235],[515,180],[445,235],[355,170],[290,218],[235,165],[240,262],[325,272],[318,395],[190,395]];
 /* the escape, in order: out of the cell, through the service wing, the night wing, a hideout in the psych ward, under the prison, then the yard and over the wall.
    t: the time it is when the sector starts (the escape starts at 2:47 a.m., see the intro). ug: underground */
-const SECTORS=[{n:'A · Cell block',x:405,y:300,w:210,h:140,a:0,b:2,t:'02:47'},{n:'B · Workshops',x:630,y:300,w:135,h:140,a:3,b:4,t:'03:10'},{n:'C · Night wing',x:780,y:115,w:115,h:325,a:5,b:7,t:'03:35'},{n:'D · Psych ward',x:405,y:115,w:360,h:170,a:8,b:12,t:'04:05'},{n:'E · Underground',x:200,y:115,w:190,h:200,a:13,b:17,t:'04:50',ug:true},{n:'F · The wall',x:200,y:330,w:190,h:110,a:18,b:19,t:'05:40'}];
+const SECTORS=[{n:'A · Cell block',x:405,y:300,w:210,h:140,a:0,b:2,t:'02:47'},{n:'B · Workshops',x:630,y:300,w:135,h:140,a:3,b:4,t:'03:10'},{n:'C · Night wing',x:780,y:148,w:115,h:292,a:5,b:7,t:'03:35'},{n:'D · Psych ward',x:405,y:115,w:360,h:170,a:8,b:12,t:'04:05'},{n:'E · Underground',x:200,y:115,w:190,h:200,a:13,b:17,t:'04:50',ug:true},{n:'F · The wall',x:200,y:330,w:190,h:110,a:18,b:19,t:'05:40'}];
 save.top=Math.min(Math.max(save.top|0,save.lvl|0,0),LEVELS.length-1);
 
 /* game state */
@@ -1711,7 +1711,7 @@ function drawMap(dk){
     else{cx.fillStyle=open?'rgba(255,255,255,.07)':'rgba(255,255,255,.025)';cx.fillRect(z.x,z.y,z.w,z.h);cx.setLineDash([]);}
     cx.strokeStyle=open?'rgba(170,205,240,.75)':'rgba(170,205,240,.3)';cx.lineWidth=2;cx.strokeRect(z.x+1,z.y+1,z.w-2,z.h-2);cx.setLineDash([]);
     const fs=z.w<150?12:14;cx.fillStyle=open?'#bcd6f2':'rgba(188,214,242,.45)';cx.font=UI(fs,700);cx.textAlign='left';cx.fillText(z.n.toUpperCase(),z.x+10,z.y+17);
-    cx.font=UI(11,600);cx.fillStyle=open?'rgba(255,210,74,.8)':'rgba(188,214,242,.35)';if(z.w<150)cx.fillText(z.t,z.x+10,z.y+33);else{cx.textAlign='right';cx.fillText(z.t,z.x+z.w-10,z.y+17);}}
+    cx.font=UI(11,600);cx.fillStyle=open?'rgba(255,210,74,.8)':'rgba(188,214,242,.35)';if(z.w<150)cx.fillText(z.t,z.x+10,z.y+z.h-10);else{cx.textAlign='right';cx.fillText(z.t,z.x+z.w-10,z.y+17);}}
   const pts=MAPXY.concat([[fx,fy]]);
   for(let i=0;i<pts.length-1;i++){const done=i<top||save.won;cx.strokeStyle=done?'#ffd24a':'rgba(200,220,245,.45)';cx.lineWidth=done?4:3;cx.setLineDash(done?[]:[8,8]);
     cx.beginPath();cx.moveTo(pts[i][0],pts[i][1]);cx.lineTo(pts[i+1][0],pts[i+1][1]);cx.stroke();}
