@@ -821,6 +821,8 @@ function press(){
   else if(state==='dead')skipKo();
   else if(state==='play')jbuf=.12;
   else if(state==='win'&&L.clear&&L.clearT-timer>.7)timer=Math.min(timer,.05);}
+// the caught prisoner bursts into pixels of his own colours: mostly his outfit, a bit of skin, hair and shoes
+function heroBurst(x,y,n){const h=HERO,cs=[h.body,h.body,h.body,h.legs,h.legs,h.arms,h.skin,h.hair,h.shoe,h.band,h.cap,h.hat].filter(c=>typeof c==='string'&&c[0]==='#');for(let i=0;i<n;i++)burst(x,y,cs[i%cs.length],1);}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=80+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:.6+Math.random()*.4,c});}}
 function dustC(){return L&&L.env==='out'?'rgba(160,142,112,.85)':L&&L.env==='sewer'?'rgba(125,140,122,.8)':L&&L.env==='hosp'?'rgba(205,214,210,.85)':'rgba(196,194,188,.85)';}
 function dust(x,y,n,sp=60,c){for(let i=0;i<n;i++){const a=Math.PI+Math.random()*Math.PI;parts.push({x:x+(Math.random()-.5)*16,y:y-2,vx:Math.cos(a)*sp*(.4+Math.random()),vy:-Math.random()*sp*.45,l:.35+Math.random()*.3,c:c||dustC(),d:1,r:2+Math.random()*2.5,g:.04});}}
@@ -881,10 +883,10 @@ function stTick(dt){const s=save.st;s.t+=dt;stSave+=dt;
   if(stSave>15){stSave=0;const h=new Date().getHours();if(h>=2&&h<5&&!s.ns){s.ns=1;achCheck();}store();}}
 function die(cause='any',src){if(state!=='play')return;if(src&&src.inv)src.shown=true;state='dead';tries++;runD++;if(RUN)RUN.deaths++;else{save.deaths++;save.tries=tries;}
   {const s=save.st;s.n++;s.d[cause]=(s.d[cause]|0)+1;s.lv[idx]=(s.lv[idx]|0)+1;if(L.t<1)s.qd=1;crossNote(cause);}store();achCheck();shake=.3;punch=.45;
-  if(RUN&&RUN.mode==='hard'){burst(cpx(P),Math.min(P.y+P.h/2,H-10),'#e8493f',18);duck();sfx.dieX(cause);sfx.sad();hcFail();return;}
+  if(RUN&&RUN.mode==='hard'){heroBurst(cpx(P),Math.min(P.y+P.h/2,H-10),18);duck();sfx.dieX(cause);sfx.sad();hcFail();return;}
   const g=L.goal,near=Math.abs(cpx(P)-(g.x+22))<110&&!L.fake;
   const y=Math.min(P.y+P.h,H+20),tx=groundX(cpx(P));ko={sx:cpx(P),sy:y,x:cpx(P),y,tx,c:tx,t:0,loaded:false,wh:false,kd:Math.min(1.8,Math.max(KD,Math.abs(tx-L.sx-14)/1100))};
-  burst(cpx(P),Math.min(P.y+P.h/2,H-10),'#e8493f',14);msgGood=false;
+  heroBurst(cpx(P),Math.min(P.y+P.h/2,H-10),16);msgGood=false;
   msg=say(near?TAUNTS.near:tries>=4&&Math.random()<.45?TAUNTS.again:Math.random()<.75&&TAUNTS[cause]?TAUNTS[TAUNTS[cause+envSuf()]?cause+envSuf():cause]:TAUNTS.any);msgT=1.4;
   ko.say=say(SAY[tries<=1?0:tries<=3?1:tries<=6?2:tries<=10?3:4]);ko.g1=GUARD1;
   if(L.env==='hosp'){ko.g2=NURSE2;ko.say=say(HSAY);}
