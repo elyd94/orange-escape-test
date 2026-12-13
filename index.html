@@ -497,7 +497,10 @@ const LEVELS=[
    else if(v===0){const lip=B(44.2,GY,.6,2),hole=B(44.8,GY,4,2);L.b.push(B(42,GY,2.2,2),lip,hole,B(48.8,GY,2.2,2));
      L.trig.push({w:p=>cpx(p)>44.2*T,f:()=>{hole.ay=3600;hole.solid=false;sfx.trap();L.tm.push({t:.13,f:()=>{lip.ay=3600;lip.solid=false;}});}});}
    else{const hole=B(h0,GY,h1-h0,2);L.b.push(B(42,GY,h0-42,2),hole,B(h1,GY,51-h1,2));
-     L.trig.push({w:p=>cpx(p)>(h0-.2)*T,f:()=>{hole.ay=2400;sfx.trap();}});}
+     L.trig.push({w:p=>cpx(p)>(h0-.2)*T,f:()=>{hole.ay=2400;sfx.trap();}});
+     if(v===1){/* r2: whoever runs straight at the hole gets a hidden syringe right in the jump; stop a moment before it, then go */
+       let st=null;L.calm=-9;L.trig.push({w:p=>{if(cpx(p)>41*T&&p.og&&Math.abs(p.vx)<20){if(st==null)st=L.t;if(L.t-st>.35)L.calm=L.t;}else st=null;return false;},f:()=>{}});
+       L.trig.push({w:p=>cpx(p)>43.3*T,f:()=>{if(L.t-L.calm<1.6)return;const q=syr(Math.max(44.4,Math.min(46.6,(cpx(P)+Math.abs(P.vx)*.6)/T)));q.ay=3000;L.h.push(q);}});}}
    if(v===1)L.trig.push({w:p=>cpx(p)>11.6*T,f:()=>{L.h.push(guard(Math.max(.2,camX/T-1.5),200,0,29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:true,say:2.2}));sfx.whistle();}});// r2: the chief comes from behind, no time to wait for the laser
    else{const chief=guard(v===2?27:26,-70,v===2?22.5:21.5,v===2?29.5:29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:v>0});L.h.push(chief);
      L.trig.push({w:p=>cpx(p)>20.5*T,f:()=>{chief.say=2.2;}});}
