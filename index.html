@@ -274,19 +274,17 @@ const drop=(L,x,tx,d=0,show)=>{const q=syr(x,show);L.h.push(q);L.trig.push({w:p=
 const pad=(x,w,o={})=>B(x,GY,w,2,{st:'pad',bed:520,pad:true,...o});
 const LEVELS=[
  {name:'Cell block A',tease:'Easy. Probably.',rounds:3,make(v=0){const L=base();L.cell=true;
+   // one idea: the sign lies. r0 the tile under the sign falls; r1 the sign moved, so you jump it... onto the tile that falls; r2 no sign, the last tile before the door goes
    if(v===0){const f=B(10,GY,2,2);L.b.push(B(0,GY,10,2),f,B(12,GY,12,2));
-     L.signs.push({x:4.2*T,t:'Exit this way'},{x:8.2*T,t:'Solid floor, promise'});L.goal=goalAt(21);
-     L.trig.push({w:p=>cpx(p)>10.4*T,f:()=>{f.ay=2400;sfx.trap();}});pop(L,19,1,18);}
-   else if(v===1){const f=B(7,GY,2,2);L.b.push(B(0,GY,7,2),f,B(9,GY,15,2));
-     L.signs.push({x:2.4*T,t:'Exit this way'},{x:6.3*T,t:'Solid floor, promise'});L.goal=goalAt(21);
-     L.trig.push({w:p=>cpx(p)>7.4*T,f:()=>{f.ay=2400;sfx.trap();}});pop(L,15,1,14);
-     const s1=syr(15.5);L.h.push(s1);L.trig.push({w:p=>L.back&&cpx(p)<18.2*T,f:()=>{s1.ay=3000;}});
-     L.trig.push({w:p=>cpx(p)>18.6*T,f:()=>goBack(L,12.2)});}
-   else{const h=B(4.8,GY,1.6,2);L.b.push(B(0,GY,4.8,2),h,B(6.4,GY,.6,2),B(17,GY,7,2));mhole(L,7,17,2,100,p=>cpx(p)>3.5*T);
-     L.trig.push({w:p=>L.back&&cpx(p)<8.4*T,f:()=>{h.ay=2400;sfx.trap();}});
-     L.signs.push({x:3.4*T,t:'Exit this way'});L.goal=goalAt(21.5);pop(L,19,1,18);
-     L.trig.push({w:p=>cpx(p)>19.5*T,f:()=>goBack(L,3.6)});}
-   return L;}},
+     L.signs.push({x:4.2*T,t:'Exit this way'},{x:8.2*T,t:'Solid floor, promise'});
+     L.trig.push({w:p=>cpx(p)>10.4*T,f:()=>{f.ay=2400;sfx.trap();}});}
+   else if(v===1){const f=B(9,GY,3,2);L.b.push(B(0,GY,9,2),f,B(12,GY,12,2));
+     L.signs.push({x:2.4*T,t:'Exit this way'},{x:6.3*T,t:'Solid floor, promise'});
+     L.trig.push({w:p=>p.gr===f,f:()=>{f.ay=2400;sfx.trap();}});}
+   else{const f=B(19.2,GY,1.8,2);L.b.push(B(0,GY,19.2,2),f,B(21,GY,3,2));
+     L.signs.push({x:3.4*T,t:'Exit this way'});
+     L.trig.push({w:p=>p.og&&cpx(p)>19.4*T,f:()=>{f.ay=2400;sfx.trap();}});}
+   L.goal=goalAt(21.2);return L;}},
  {name:'The corridor',tease:'Just a corridor. Nothing to see.',rounds:3,make(v=0){const L=base();if(v===1)L.zz=[12.5];
    if(v===0){// the little jump... then the floor collapses behind you all the way to the door, a syringe drops in your path, another one only wiggles
      const ft=[];L.b.push(B(0,GY,8,2),B(21,GY,3,2));for(let x=10;x<20.99;x+=.5){const t=B(x,GY,.5,2,{tile:1});ft.push(t);L.b.push(t);}
@@ -298,9 +296,9 @@ const LEVELS=[
      L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.zz=null;const g=guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:1.8,line:'Hey! I saw that!'});L.h.push(g);sfx.whistle();shake=.2;}});
      L.goal=goalAt(22);L.trig.push({w:p=>cpx(p)>20.4*T,f:()=>goBack(L,2.6)});
      drop(L,10.2,8.6);}
-   else{L.b.push(B(0,GY,8,2),B(16,GY,8,2));mhole(L,8,16,2,120,p=>cpx(p)>3*T);pop(L,18.6,1,16.9);
-     L.goal=goalAt(17.4);L.trig.push({w:p=>cpx(p)>13*T,f:()=>{to(L.goal,22*T-2,GY*T-40,330);sfx.trap();}});
-     decoy(L,20.4,19.2);}
+   else{// the sleeper really is asleep this time... but the thud of a landing next to him wakes him up
+     L.zz=[14];L.b.push(B(0,GY,6,2),B(8,GY,16,2));L.goal=goalAt(22);L.signs.push({x:9.6*T,t:'Quiet please'});
+     let air=0;L.trig.push({w:p=>{const land=air&&p.og;air=!p.og;return land&&Math.abs(cpx(p)-14*T)<3*T;},f:()=>{L.zz=null;const g=guard(13.6,cpx(P)<14*T?-380:380,null,null,SLEEPER,{run:1,say:1.8,line:'Who\'s jumping?!'});L.h.push(g);sfx.whistle();shake=.2;}});}
    L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}},
  {name:'The shy door',tease:'The door is right there. Go on.',win:'Staff only. Close enough.',rounds:3,make(v=0){const L=base();if(v===1)L.zz=[7.5];
    const p1=v===1?B(12,10,2.5,.5,{st:'w'}):B(13,10,3,.5,{st:'w'}),st2=v===2?B(16.5,8,2.5,.5,{st:'w',vx:70,a:15.8*T,b:20*T}):v===1?B(15.5,8,2.5,.5,{st:'w'}):B(17,8,3,.5,{st:'w'}),
@@ -317,35 +315,31 @@ const LEVELS=[
    const gx=v===1?20.5:v===2?21.5:22.2;
    if(v===0)L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble},{t:1.05,f:sfx.crumble});}});L.trig.push({w:p=>cpx(p)>9*T,f:()=>{to(L.goal,gx*T-2,6*T-40,v===1?800:520);sfx.trap();}});
    if(v===1)L.trig.push({w:p=>p.gr===top||(L.on2&&p.gr!==st2&&cpx(p)>st2.x+st2.w-8),f:()=>{goBack(L,3,GY,1.6);L.erode=L.t+ERD;}});
-   if(v===2){L.b.push(B(21.5,3.5,2.5,.5,{st:'w'}));L.trig.push({w:p=>p.gr===top,f:()=>{to(L.goal,22.6*T-2,3.5*T-40,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
+   if(v===1)L.trig.push({w:p=>L.back&&p.gr===p1,f:()=>{p1.trem=.3;sfx.crumble();L.tm.push({t:.22,f:()=>{p1.ay=2400;}});}});
+   if(v===2)for(const [b,d] of [[p1,1],[st2,.9],[top,.7]])L.trig.push({w:p=>p.gr===b,f:()=>{b.trem=d;sfx.crumble();L.tm.push({t:d,f:()=>{b.vx=0;b.ay=2400;sfx.crumble();}});}});
+   if(v===2){L.b.push(B(21.5,3.5,2.5,.5,{st:'w'}));L.trig.push({w:p=>p.gr===top||(L.on2&&!p.og&&p.vy>0&&cpx(p)>19.4*T),f:()=>{to(L.goal,22.6*T-2,3.5*T-40,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
    return L;}},
  {name:'The workshop',tease:'Mind the gap. And the ceiling.',rounds:3,make(v=0){const L=base();L.dado=1;if(v===0)L.zz=[6];
-   const hole=B(19.3,GY,2.7,2);L.b.push(B(0,GY,9,2),hole,B(22,GY,2,2));if(v!==2)L.b.push(B(11,GY,8.3,2));
-   if(v===2){L.b.push(B(11,GY,1,2),B(18.5,GY,.8,2));mhole(L,12,18.5,2.2,120,p=>cpx(p)>6*T);}
-   L.trig.push({w:p=>cpx(p)>19.2*T,f:()=>{hole.ay=2400;sfx.trap();}});
-   if(v===1){const fs=syr(20.9,1);L.h.push(fs);L.trig.push({w:p=>cpx(p)>18*T,f:()=>{fs.ay=3000;sfx.trap();}});}else decoy(L,20.9,18.9);
+   // one idea: the press. r0 it creeps down, run under it; r1 it slams and goes back up, wait for it; r2 it never moves, and waiting is what kills you
+   const mid=B(11,GY,3.5,2);L.b.push(B(0,GY,9,2),mid,B(14.5,GY,9.5,2));
    const hb=B(v===1?9.4:8,0,v===1?3:4,1,{st:'k',solid:false,vis:false,hid:true});hb.y=364;L.b.push(hb);
-   if(v!==2){const cr=B(14,0,4,12,{st:'k',press:true});cr.y=-150;L.b.push(cr);
-     L.h.push({k:'sp',dir:'down',x:cr.x,y:cr.y+cr.h,w:cr.w,h:20,vx:0,vy:0,ay:0,par:cr,ox:0,oy:cr.h});
-     if(v===0)L.trig.push({w:p=>cpx(p)>14.3*T,f:()=>{to(cr,cr.x,GY*T-2-20-cr.h,145);sfx.trap();}});
-     else L.trig.push({w:p=>cpx(p)>12.9*T,f:()=>{to(cr,cr.x,GY*T-2-20-cr.h,560);sfx.trap();L.tm.push({t:1.1,f:()=>{to(cr,cr.x,-150,160);}});}});}
-   else L.trig.push({w:p=>cpx(p)>18.4*T,f:()=>goBack(L,11.6)});
-   L.signs.push({x:3.4*T,t:'Just a tiny hole'},{x:11.8*T,t:v===1?'Wait for it':'No dawdling'});L.goal=goalAt(22);return L;}},
+   const cr=B(14,0,4,12,{st:'k',press:true});cr.y=-150;L.b.push(cr);
+   L.h.push({k:'sp',dir:'down',x:cr.x,y:cr.y+cr.h,w:cr.w,h:20,vx:0,vy:0,ay:0,par:cr,ox:0,oy:cr.h});
+   if(v===0)L.trig.push({w:p=>cpx(p)>14.3*T,f:()=>{to(cr,cr.x,GY*T-2-20-cr.h,145);sfx.trap();}});
+   else if(v===1)L.trig.push({w:p=>cpx(p)>12.9*T,f:()=>{to(cr,cr.x,GY*T-2-20-cr.h,560);sfx.trap();L.tm.push({t:1.1,f:()=>{to(cr,cr.x,-150,160);}});}});
+   else L.trig.push({w:p=>p.og&&p.gr===mid&&Math.abs(p.vx)<60,f:()=>{mid.ay=2400;sfx.trap();}});
+   L.signs.push({x:3.4*T,t:'Just a tiny hole'},{x:11.8*T,t:v===0?'No dawdling':'Wait for it'});L.goal=goalAt(22);return L;}},
  {name:'The laundry',tease:'Fresh laundry, fresh start.',win:'Hidden in the laundry. …Wait. Night shift?',rounds:3,make(v=0){const L=base('in',34);L.dado=1;L.wash=true;
-   const belt=B(6,GY,12,2,{st:'cv',conv:-110});L.b.push(B(0,GY,4,2),belt);
-   if(v===2){L.b.push(B(18,GY,2,2),B(31,GY,3,2));mhole(L,20,31,2,120,p=>cpx(p)>18.4*T);}else L.b.push(B(18,GY,16,2));
-   L.trig.push({w:p=>p.gr===belt&&cpx(p)>11*T,f:()=>{belt.conv=v===1?300:-300;sfx.trap();}});
+   // one idea: the belt. r0 it flips and rushes you into the pit; r1 it flips the other way and drags you back; r2 it stands still, then wakes up on its last stretch
+   const belt=B(6,GY,v===2?9:12,2,{st:'cv',conv:v===2?0:-110});L.b.push(B(0,GY,4,2),belt,B(19.6,GY,14.4,2));if(v===2)L.b.push(B(15,GY,3,2));
+   if(v===2)L.trig.push({w:p=>p.gr===belt&&cpx(p)>12*T,f:()=>{belt.conv=-340;sfx.trap();}});
+   else L.trig.push({w:p=>p.gr===belt&&cpx(p)>11*T,f:()=>{belt.conv=v===0?300:-340;sfx.trap();}});
+   // the carts never stop, on a fixed beat (no luck involved)
+   const CV=[-180,-235,-180,-275],CT=[1.05,.9,1.2,.85];let ci=0;
    const carts=()=>{for(let i=L.h.length-1;i>=0;i--)if(L.h[i].k==='ct'&&(L.h[i].x<camX-200||L.h[i].y>H))L.h.splice(i,1);
-     const fast=Math.random()<.3,back=v===1&&L.back;L.h.push(back?cart(camX/T-1.6,175+Math.random()*50):cart((camX+W)/T+.5,-(fast?270:165+Math.random()*70)));sfx.trap();L.tm.push({t:(back?1.15:.82)+Math.random()*.5,f:carts});};
-   L.trig.push({w:p=>cpx(p)>17.5*T,f:carts});
-   const [x1,t1,x2,t2]=v===1?[18.9,17.3,26,23.5]:v===2?[24,21,28.6,27.4]:[24,21,28.6,25.6];
-   if(v===2){decoy(L,x1,t1);const s2=syr(x2,1);L.h.push(s2);L.trig.push({w:p=>cpx(p)>t2*T,f:()=>{s2.ay=3000;sfx.trap();}});}
-   else{const s1=syr(x1,1),s2=syr(x2);L.h.push(s1,s2);L.trig.push({w:p=>cpx(p)>t1*T,f:()=>{s1.ay=3000;sfx.trap();}},{w:p=>cpx(p)>t2*T,f:()=>{s2.ay=3000;sfx.trap();}});}
-   if(v===1)L.trig.push({w:p=>cpx(p)>30.4*T,f:()=>goBack(L,21.6)});
-   if(v===0)pop(L,30.3,.9,29.1);
-   if(v===2){const s3=syr(32.5);L.h.push(s3);L.trig.push({w:p=>cpx(p)>29.4*T,f:()=>{s3.ay=3000;sfx.trap();}});}
-   L.buff=[[2.4,1]];
-   L.signs.push({x:3*T,t:'Mind the belt'},{x:20*T,t:'Laundry day'});L.goal=goalAt(32.8);return L;}},
+     L.h.push(cart((camX+W)/T+.5,CV[ci%4]));sfx.trap();L.tm.push({t:CT[ci%4],f:carts});ci++;};
+   L.trig.push({w:p=>cpx(p)>19*T,f:carts});
+   L.buff=[[2.4,1]];L.signs.push({x:3*T,t:'Mind the belt'},{x:22*T,t:'Laundry day'});L.goal=goalAt(32.8);return L;}},
  {name:'Night patrol',tease:'Shh. Everyone is asleep.',rounds:3,make(v=0){const L=base();L.dado=2;L.night=true;if(v===2)L.zz=[15];
    const [bx,gx,ga,gb,gv]=v===1?[4.5,12,6,14,-80]:v===2?[10,12,5,13.5,-105]:[8.5,12,6,14,-80];
    const hb=B(bx,0,3,1,{st:'k',solid:false,vis:false,hid:true});hb.y=GY*T-120;L.b.push(hb);
