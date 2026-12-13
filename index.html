@@ -385,13 +385,14 @@ const LEVELS=[
      L.trig.push({w:p=>cpx(p)>44.2*T,f:()=>{hole.ay=3600;hole.solid=false;sfx.trap();L.tm.push({t:.13,f:()=>{lip.ay=3600;lip.solid=false;}});}});}
    else{const hole=B(h0,GY,h1-h0,2);L.b.push(B(42,GY,h0-42,2),hole,B(h1,GY,51-h1,2));
      L.trig.push({w:p=>cpx(p)>(h0-.2)*T,f:()=>{hole.ay=2400;sfx.trap();}});}
-   const chief=guard(v===2?27:26,v===1?-110:-70,v===1?20:v===2?22.5:21.5,v===2?29.5:29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:v>0});L.h.push(chief);
-   L.trig.push({w:p=>cpx(p)>20.5*T,f:()=>{chief.say=2.2;}});
+   if(v===1)L.trig.push({w:p=>cpx(p)>11.6*T,f:()=>{L.h.push(guard(Math.max(.2,camX/T-1.5),200,0,29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:true,say:2.2}));sfx.whistle();}});// r2: the chief comes from behind, no time to wait for the laser
+   else{const chief=guard(v===2?27:26,-70,v===2?22.5:21.5,v===2?29.5:29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:v>0});L.h.push(chief);
+     L.trig.push({w:p=>cpx(p)>20.5*T,f:()=>{chief.say=2.2;}});}
    const sps=v===1?[[31.2,33.4,0],[33.9,36.1,1],[36.4,38.6,0],[38.9,41.1,1]]:v===2?[[30.8,33,0],[33.3,35.5,1],[35.8,38,0],[38.3,40.5,1]]:[[30.8,33,1],[33.3,35.5,0],[35.8,38,1],[38.3,40.5,0]];
    for(const[a,c,m] of sps){const ic=syr(c,m);L.h.push(ic);L.trig.push({w:p=>cpx(p)>a*T,f:()=>{ic.ay=3000;sfx.trap();}});}
    L.h.push(v===1?lzs(6,[.55,.7,1.2,.4,.45,1.1,.9,.5]):lz(6,2,1,0),v===1?lzs(9.5,[.9,.45,.35,1,1.3,.55,.6,.8],.35):lz(9.5,2,1,1));
    const [zx,zt]=v===2?[21.2,20]:[19,17.6];const bz=lz(zx,1,0,0,{broken:true});L.h.push(bz);
-   L.trig.push({w:p=>cpx(p)>zt*T,f:()=>{bz.fire=1.3;sfx.zap();}});
+   if(v!==1)L.trig.push({w:p=>cpx(p)>zt*T,f:()=>{bz.fire=1.3;sfx.zap();}});
    const c0=v===1?.12:.15;L.trig.push({w:p=>cpx(p)>30.5*T,f:()=>{for(const b of L.b)if(b.tile!=null)L.tm.push({t:c0+(b.tile-30)*.175,f:()=>{b.ay=2400;}});sfx.trap();}});
    const gate=B(43,0,1,11,{st:'bars'});gate.y=-gate.h-14;L.b.push(gate);
    L.trig.push({w:p=>cpx(p)>41.7*T,f:()=>{to(gate,gate.x,GY*T-gate.h,900);sfx.trap();}});
@@ -426,7 +427,10 @@ const LEVELS=[
    if(v===1)L.apples=[[34.3,-1]];
    L.signs.push({x:2.4*T,t:'Meds round'},{x:(v===2?26.2:16)*T,t:v===2?'Dessert!':'Free samples'});L.goal=goalAt(36);return L;}},
  {name:'Padded cell',tease:'Soft walls. Hard level.',rounds:3,make(v=0){const L=base('hosp',34);
-   L.b.push(B(0,GY,5,2),pad(5,8),pad(13,1,{y:10*T,h:2*T,bed:700}),pad(20.5,2.5),pad(23,2.2,{bed:1250}),B(25.2,GY,8.8,2));
+   // r1 hold Jump on the big pad and on the landing pad; r2 holding Jump makes you bounce LOWER; r3 the landing pad gives way, jump off it at once
+   const R=v===1,lp=v===2?B(20,GY,3,2,{st:'pad',bed:0,pad:true}):pad(20,3,{rev:R,bed:R?520:560});
+   L.b.push(B(0,GY,5,2),pad(5,8,{rev:R}),pad(13,1,{y:(R?10.5:10)*T,h:(R?1.5:2)*T,bed:R?1120:700,rev:R}),lp,pad(23,2.2,{bed:1250,rev:R}),B(25.2,GY,8.8,2));
+   if(v===2)L.trig.push({w:p=>p.gr===lp,f:()=>{lp.sq=.4;sfx.trap();L.tm.push({t:.6,f:()=>{lp.ay=1400;}});}});
    L.b.push(B(7.5,.9,3,6.6,{st:'k'}));L.h.push({k:'sp',dir:'down',x:7.5*T,y:300,w:3*T,h:24,vx:0,vy:0,ay:0});
    L.h.push({k:'sp',dir:'down',x:22.6*T,y:36,w:7*T,h:24,vx:0,vy:0,ay:0});
    if(v===1){decoy(L,30.4,26.9);const s2=syr(28.1);L.h.push(s2);L.trig.push({w:p=>p.og&&cpx(p)>26*T&&Math.abs(p.vx)<60,f:()=>{s2.x=cpx(P)-s2.w/2;s2.ay=3000;}});}
@@ -435,7 +439,7 @@ const LEVELS=[
    L.signs.push({x:2.4*T,t:'Hold Jump to bounce higher'});L.goal=goalAt(32);return L;}},
  {name:'Lights out',tease:'Don\'t be scared of the dark.',rounds:3,make(v=0){const L=base('hosp',40);L.dark=v===1?{on:.9,off:2.1,ph:.2}:{on:1.3,off:1.7,ph:.2};
    const [h0,h1,ht,bk]=v===1?[34.6,36.4,34.4,33.4]:[35.6,37.1,35.4,v===2?30:34.2];
-   const hole=B(h0,GY,h1-h0,2);if(v===0){let ok=0;bhole(L,0,23,p=>{const x=p?cpx(p)/T:0;if(p&&p.og&&x>10.8)ok=1;if(p&&!ok&&!p.og&&x>5.5&&x<13.5)return[7,13,16];const w=3*ss01(Math.abs(x-10),1.1,3.6);return[10-w,10+w,12];});}else L.b.push(B(0,GY,9,2),B(11,GY,12,2));L.b.push(B(25.3,GY,h0-25.3,2),hole,B(h1,GY,40-h1,2));
+   const hole=B(h0,GY,h1-h0,2);if(v===0){let ok=0,jx=null;bhole(L,0,23,p=>{const x=p?cpx(p)/T:0;if(p&&p.og&&x>10.8)ok=1;if(p&&p.og)jx=null;if(p&&!ok&&!p.og&&x>5.5&&x<13.5){if(jx==null)jx=x;return[Math.min(7,jx-.4),Math.max(13,jx+5.4),80];}const w=3*ss01(Math.abs(x-10),1.1,3.6);return[10-w,10+w,12];});}else L.b.push(B(0,GY,9,2),B(11,GY,12,2));L.b.push(B(25.3,GY,h0-25.3,2),hole,B(h1,GY,40-h1,2));
    L.h.push(guard(17,80,13,21.5,NURSE,{syr:true}));
    if(v===2)L.h.push(guard(29,-90,26.5,33.5,NURSE2,{syr:true}));
    if(v!==2){const [px,pt,sx,st]=v===1?[27,26,31,29.4]:[28.5,27.4,33.3,30];
@@ -1015,7 +1019,7 @@ function step(dt){
     if(!ov(p,b))continue;
     if(b.ow&&(p.vy<0||top+p.h>b.y+2))continue;
     if(p.y+p.h/2<b.y+b.h/2){p.y=b.y-p.h;
-      if(b.bed&&p.vy>=0){p.vy=-b.bed*(b.pad&&K.j&&b.bed<900?1.6:1);p.bnc=true;b.sq=.25;sfx.boing();if(++save.st.b===100)achCheck();continue;}if(p.vy>=0)p.vy=b.vy>0?b.vy:0;p.og=true;p.gr=b;}
+      if(b.bed&&p.vy>=0){p.vy=-b.bed*(b.pad&&K.j?(b.rev?.6:b.bed<900?1.6:1):1);p.bnc=true;b.sq=.25;sfx.boing();if(++save.st.b===100)achCheck();continue;}if(p.vy>=0)p.vy=b.vy>0?b.vy:0;p.og=true;p.gr=b;}
     else{p.y=b.y+b.h;if(p.vy<0){p.vy=0;sfx.bonk();}}}
   if(p.og&&!wasOg&&vy0>260){p.sk=Math.min(.3,vy0/2600);p.skv=0;}
   if(p.og&&!wasOg&&vy0>380)dust(cpx(p),p.y+p.h,Math.min(12,3+(vy0-380)/60|0),75);
