@@ -656,7 +656,8 @@ function say(list){let m;for(let i=0;i<5;i++){m=pick(list);if(m!==lastMsg)break;
 const KA=.35,KB=.4,KC=.15,KD=.55,KE=.25,KT=KA+KB+KC+KD+KE;
 const camClamp=v=>Math.max(0,Math.min(L.w-W,v));
 function load(i,keepCam){L=LEVELS[i].make(LEVELS[i].rounds?round:0);P={x:L.sx,y:L.sy,w:28,h:30,vx:0,vy:0,og:false,co:0,face:1,gr:null,t:0,bnc:false};parts=[];jbuf=0;if(!keepCam)camX=camClamp(cpx(P)-W*.42);}
-function skipKo(){if(!ko)return;if(!ko.loaded)load(idx);ko=null;state='play';msgT=0;}
+// the first arrest on a level always plays in full; after that, Jump speeds it up (flash mode)
+function skipKo(){if(!ko||tries<=1||ko.fast)return;ko.fast=true;sfx.jump();}
 /* prison map */
 const unlocked=()=>save.won?LEVELS.length-1:save.top;
 /* stars: 1 for clearing a level, 2 for 10 catches or fewer, 3 for 3 or fewer (all rounds counted); best of each level is kept */
@@ -949,7 +950,7 @@ function step(dt){
   if(state==='runend'){runEnd.t+=dt;return;}
   if(RUN&&!RUN.over&&!RUN.stop&&(state==='play'||state==='dead'||state==='win')){RUN.t+=dt;RUN.lt+=dt;}
   if(state==='map'){const[x,y]=MAPXY[mapSel],dx=x-tok.x;if(Math.abs(dx)>1)tok.f=dx>0?1:-1;const e=Math.min(1,dt*5);tok.x+=dx*e;tok.y+=(y-tok.y)*e;return;}
-  if(state==='dead'&&ko){ko.t+=dt;const t=ko.t,tC=KA+KB+KC,tD=tC+ko.kd;
+  if(state==='dead'&&ko){ko.t+=dt*(ko.fast?3.5:1);const t=ko.t,tC=KA+KB+KC,tD=tC+ko.kd;
     if(t<KA){const e=ease(t/KA);ko.x=lerp(ko.sx,ko.tx,e);ko.y=lerp(ko.sy,GY*T,e);}else{ko.x=ko.tx;ko.y=GY*T;}
     ko.c=t<tC?ko.x:t<tD?lerp(ko.tx,L.sx+14,ease((t-tC)/ko.kd)):L.sx+14;
     if(t>=KA&&!ko.wh){ko.wh=true;sfx.whistle();}
@@ -2130,6 +2131,7 @@ function drawScene(){
   if(L&&idx>=7&&/^(play|dead|win|leap)$/.test(state)){const k=idx>=18?.2:idx>=13?.06:.12,a=k*(.5+.5*Math.sin(clock*4.2));if(a>.005){const g=cx.createLinearGradient(0,0,0,130);g.addColorStop(0,`rgba(230,40,35,${a})`);g.addColorStop(1,'rgba(230,40,35,0)');cx.fillStyle=g;cx.fillRect(FR()[0],0,FR()[2],130);}}
   if(state!=='title'&&state!=='end'&&state!=='runend'){hudW=pill(HL,50,`Level ${idx+1}/${LEVELS.length} · ${LEVELS[idx].name}${LEVELS[idx].rounds?` · ${round+1}/${LEVELS[idx].rounds}`:''}`,'l',true);if(RUN)runPill();else pill(HR,50,`Caught: ${save.deaths}`,'r');}
   storyDraw();
+  if(state==='dead'&&ko&&tries>1&&!ko.fast&&ko.t>.3){cx.globalAlpha=.75;cx.font=UI(18);const t='Jump  ▸▸  faster';pill(W/2-(cx.measureText(t).width+24)/2,H-46,t,'l');cx.globalAlpha=1;}
   if(msgT>0&&(state==='dead'||state==='win'||state==='play')){cx.globalAlpha=Math.min(1,msgT*2);cx.font=TITLE.replace('58px','50px');cx.textAlign='center';cx.textBaseline='middle';
     cx.lineWidth=8;cx.strokeStyle='rgba(16,20,26,.75)';cx.strokeText(msg,W/2,H/2-60);cx.fillStyle=msgGood?'#ffd24a':'#e8493f';cx.fillText(msg,W/2,H/2-60);cx.globalAlpha=1;}
   if(punch>0){const a=punch/.45,g=cx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);g.addColorStop(0,'rgba(200,30,30,0)');g.addColorStop(1,`rgba(200,30,30,${.35*a})`);cx.fillStyle=g;cx.fillRect(...FR());}
