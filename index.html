@@ -203,19 +203,31 @@ addEventListener('keydown',e=>{unlock();const k=KM[e.code];
   else if((e.code==='KeyM'||e.code==='Escape')&&(state==='play'||state==='dead'||state==='title'))openMap(idx);
   else if(e.code==='Enter'&&state!=='play')press();});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=0;});
-addEventListener('blur',()=>{K.l=K.r=K.j=0;});
+addEventListener('blur',()=>{tzClear();});
 /* touch: left thumb slides between left and right, right thumb jumps */
 const mqC=matchMedia('(pointer:coarse)'),mqP=matchMedia('(orientation:portrait)');
 const tzL=document.getElementById('tzL'),tzR=document.getElementById('tzR'),[bL,bR]=tzL.children,bJ=tzR.children[0],mvP=new Map(),jP=new Set();
 function mvSync(){let l=0,r=0;const sp=(bL.getBoundingClientRect().right+bR.getBoundingClientRect().left)/2;for(const x of mvP.values())if(x<sp)l=1;else r=1;K.l=l;K.r=r;bL.classList.toggle('on',!!l);bR.classList.toggle('on',!!r);}
 function tzClear(){mvP.clear();jP.clear();K.l=K.r=K.j=0;bL.classList.remove('on');bR.classList.remove('on');bJ.classList.remove('on');}
 const grab=(el,e)=>{e.preventDefault();unlock();goFull();try{el.setPointerCapture(e.pointerId)}catch(_){}};
-tzL.addEventListener('pointerdown',e=>{grab(tzL,e);mvP.set(e.pointerId,e.clientX);mvSync();});
-tzL.addEventListener('pointermove',e=>{if(mvP.has(e.pointerId)){mvP.set(e.pointerId,e.clientX);mvSync();}});
-tzR.addEventListener('pointerdown',e=>{grab(tzR,e);if(!jP.size&&!K.j)press();jP.add(e.pointerId);K.j=1;bJ.classList.add('on');});
+/* fingers are followed with touch events: iOS sometimes loses a pointerup, which left a button held down. Every touch event carries the list
+   of fingers really on the screen, so any finger the game still thinks is held but is no longer in that list is let go at once */
+const TE='ontouchstart' in window,isT=e=>TE&&e.pointerType==='touch',tid=t=>'t'+t.identifier;
+tzL.addEventListener('pointerdown',e=>{if(isT(e))return;grab(tzL,e);mvP.set(e.pointerId,e.clientX);mvSync();});
+tzL.addEventListener('pointermove',e=>{if(!isT(e)&&mvP.has(e.pointerId)){mvP.set(e.pointerId,e.clientX);mvSync();}});
+tzR.addEventListener('pointerdown',e=>{if(isT(e))return;grab(tzR,e);if(!jP.size&&!K.j)press();jP.add(e.pointerId);K.j=1;bJ.classList.add('on');});
 for(const t of ['pointerup','pointercancel','lostpointercapture']){
-  tzL.addEventListener(t,e=>{if(mvP.delete(e.pointerId))mvSync();});
-  tzR.addEventListener(t,e=>{if(jP.delete(e.pointerId)&&!jP.size){K.j=0;bJ.classList.remove('on');}});}
+  tzL.addEventListener(t,e=>{if(!isT(e)&&mvP.delete(e.pointerId))mvSync();});
+  tzR.addEventListener(t,e=>{if(!isT(e)&&jP.delete(e.pointerId)&&!jP.size){K.j=0;bJ.classList.remove('on');}});}
+function tPrune(e){const live=new Set([...e.touches].map(tid));let m=0,j=0;
+  for(const k of [...mvP.keys()])if(typeof k==='string'&&!live.has(k)){mvP.delete(k);m=1;}
+  for(const k of [...jP])if(typeof k==='string'&&!live.has(k)){jP.delete(k);j=1;}
+  if(m)mvSync();if(j&&!jP.size){K.j=0;bJ.classList.remove('on');}}
+tzL.addEventListener('touchstart',e=>{unlock();goFull();for(const t of e.changedTouches)mvP.set(tid(t),t.clientX);mvSync();},{passive:false});
+tzR.addEventListener('touchstart',e=>{unlock();goFull();if(!jP.size&&!K.j)press();for(const t of e.changedTouches)jP.add(tid(t));K.j=1;bJ.classList.add('on');},{passive:false});
+document.addEventListener('touchmove',e=>{let m=0;for(const t of e.changedTouches){const k=tid(t);if(mvP.has(k)){mvP.set(k,t.clientX);m=1;}}if(m)mvSync();tPrune(e);},{capture:true,passive:true});
+for(const t of ['touchstart','touchend','touchcancel'])document.addEventListener(t,tPrune,{capture:true,passive:true});
+addEventListener('pagehide',()=>tzClear());
 for(const el of [tzL,tzR])el.addEventListener('contextmenu',e=>e.preventDefault());
 /* iOS: a held thumb must never start text selection (the magnifier loupe), a double tap must never zoom */
 const noTouch=e=>{if(e.type==='touchend')unlock();if(e.cancelable)e.preventDefault();};
@@ -329,7 +341,7 @@ const LEVELS=[
      const s1=syr(15.5);L.h.push(s1);L.trig.push({w:p=>L.back&&cpx(p)<18.2*T,f:()=>{s1.ay=3000;}});
      L.trig.push({w:p=>cpx(p)>18.6*T,f:()=>goBack(L,12.2)});}
    else{const h=B(4.8,GY,1.6,2);L.b.push(B(0,GY,4.8,2),h,B(6.4,GY,.6,2),B(17,GY,7,2));mhole(L,7,17,2,100,p=>cpx(p)>3.5*T);
-     L.trig.push({w:p=>L.back&&cpx(p)<8.4*T,f:()=>{h.ay=2400;sfx.trap();}});
+     L.trig.push({w:p=>L.back&&cpx(p)<7.5*T,f:()=>{h.ay=2400;sfx.trap();}});
      L.signs.push({x:3.4*T,t:'Exit this way'});L.goal=goalAt(21.5);pop(L,19,1,18);
      L.trig.push({w:p=>cpx(p)>19.5*T,f:()=>goBack(L,3.6)});}
    return L;}},
