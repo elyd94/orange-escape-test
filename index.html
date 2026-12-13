@@ -271,7 +271,7 @@ const jet=(x,y,w,h,dir,per,on,ph=0,o={})=>({k:'jt',x:x*T,y,w,h,dir,per,on,ph,fir
 const raft=(x,w,o={})=>B(x,GY,w,.35,{st:'raft',...o});
 const gator=(L,x,tx)=>{const g={k:'gt',x:x*T-25,y:H+20,w:50,h:64,vx:0,vy:0,ay:0};L.h.push(g);
   L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{to(g,g.x,GY*T-150,950);sfx.trap();L.tm.push({t:.55,f:()=>{to(g,g.x,H+20,260);}});}});return g;};
-let ERV=1.5,ERD=.8;
+let ERV=1.9,ERD=.65;
 let BS=1;
 const mhSet=m=>{const[l,r]=m.t;l.x=m.a;l.w=Math.max(0,m.x-m.a);r.x=m.x+m.w;r.w=Math.max(0,m.b-r.x);for(const t of m.t)t.solid=t.vis=t.w>.5;};
 const ss01=(v,a,b)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
@@ -283,6 +283,8 @@ const goBack=(L,x,row=GY,k=1)=>{const g=L.goal;L.back=1;to(g,g.x,g.y-150,650*k);
 const pop=(L,x,w,tx,o={})=>{const sp={k:'sp',dir:'up',x:x*T,y:GY*T+2,w:w*T,h:24,vx:0,vy:0,ay:0};L.h.push(sp);if(tx!=null)L.trig.push({w:o.w||(p=>cpx(p)>tx*T),f:()=>{to(sp,sp.x,GY*T-sp.h,700);sfx.trap();}});return sp;};
 const decoy=(L,x,tx)=>{const q=syr(x,1);q.dec=true;q.x0=q.x;L.h.push(q);L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{q.wig=.8;sfx.trap();}});return q;};
 const drop=(L,x,tx,d=0,show)=>{const q=syr(x,show);L.h.push(q);L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{L.tm.push({t:d,f:()=>{q.ay=3000;sfx.trap();}});}});return q;};
+const popT=(L,x,w,row=GY,c)=>{const sp={k:'sp',dir:'up',x:x*T,y:row*T+2,w:w*T,h:row===GY?24:18,vx:0,vy:0,ay:0};L.h.push(sp);
+  L.trig.push({w:p=>p.og&&Math.abs(p.y+p.h-row*T)<4&&p.x+p.w>x*T+4&&p.x<(x+w)*T-4&&(!c||c(p)),f:()=>{to(sp,sp.x,row*T-sp.h,900);sfx.trap();}});return sp;};
 const pad=(x,w,o={})=>B(x,GY,w,2,{st:'pad',bed:520,pad:true,...o});
 /* level 3, rounds 4 and 5 */
 function shyDoor(L,v){
@@ -362,8 +364,8 @@ const LEVELS=[
    if(v===0){// the little jump... then the floor collapses behind you all the way to the door, a syringe drops in your path, another one only wiggles
      const ft=[];L.b.push(B(0,GY,8,2),B(21,GY,3,2));for(let x=10;x<20.99;x+=.5){const t=B(x,GY,.5,2,{tile:1});ft.push(t);L.b.push(t);}
      L.trig.push({w:p=>p.og&&cpx(p)>10.6*T,f:()=>{L.chase=L.t;shake=.25;sfx.trap();msg='Run!';msgGood=false;msgT=.7;}});
-     L.trig.push({w:()=>{if(L.chase==null)return false;const fx=(10+3*(L.t-L.chase-.3))*T;let n=0;for(const t of ft)if(!t.ay&&t.x+t.w<=fx){t.ay=2400;n++;}if(n)sfx.crumble();return false;},f:()=>{}});
-     drop(L,17,13.7);decoy(L,19.4,18);L.goal=goalAt(22);}
+     L.trig.push({w:()=>{if(L.chase==null)return false;const fx=(10+4.4*(L.t-L.chase-.25))*T;let n=0;for(const t of ft)if(!t.ay&&t.x+t.w<=fx){t.ay=2400;n++;}if(n)sfx.crumble();return false;},f:()=>{}});
+     drop(L,17,13.7);decoy(L,19.4,18);L.goal=goalAt(22);popT(L,21,.85);}
    else if(v===1){// the sleeping guard is not asleep: once you sneak past him he jumps up, and the door runs back behind him
      L.zz=[13];L.b.push(B(0,GY,6,2),B(8,GY,16,2));
      L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.zz=null;const g=guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:1.8,line:'Hey! I saw that!'});L.h.push(g);sfx.whistle();shake=.2;}});
@@ -389,7 +391,9 @@ const LEVELS=[
    const gx=v===1?20.5:v===2?21.5:22.2;
    if(v===0)L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble},{t:1.05,f:sfx.crumble});}});L.trig.push({w:p=>cpx(p)>9*T,f:()=>{to(L.goal,gx*T-2,6*T-40,v===1?800:520);sfx.trap();}});
    if(v===1)L.trig.push({w:p=>p.gr===top||(L.on2&&p.gr!==st2&&cpx(p)>st2.x+st2.w-8),f:()=>{goBack(L,3,GY,1.6);L.erode=L.t+ERD;}});
-   if(v===2){L.b.push(B(21.5,3.5,2.5,.5,{st:'w'}));L.trig.push({w:p=>p.gr===top,f:()=>{to(L.goal,22.6*T-2,3.5*T-40,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
+   if(v===0)popT(L,21.2,.9,6);
+   if(v===1)popT(L,12,.9,10,()=>L.back);
+   if(v===2){L.b.push(B(21.5,3.5,2.5,.5,{st:'w'}));popT(L,21.5,.8,3.5);L.trig.push({w:p=>p.gr===top,f:()=>{to(L.goal,22.6*T-2,3.5*T-40,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
    return L;}},
  {name:'The workshop',tease:'Mind the gap. And the ceiling.',rounds:5,make(v=0){const L=base();L.dado=1;if(v===0)L.zz=[6];
    if(v>=3)return workshop(L,v);
