@@ -285,6 +285,24 @@ const decoy=(L,x,tx)=>{const q=syr(x,1);q.dec=true;q.x0=q.x;L.h.push(q);L.trig.p
 const drop=(L,x,tx,d=0,show)=>{const q=syr(x,show);L.h.push(q);L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{L.tm.push({t:d,f:()=>{q.ay=3000;sfx.trap();}});}});return q;};
 const popT=(L,x,w,row=GY,c)=>{const sp={k:'sp',dir:'up',x:x*T,y:row*T+2,w:w*T,h:row===GY?24:18,vx:0,vy:0,ay:0};L.h.push(sp);
   L.trig.push({w:p=>p.og&&Math.abs(p.y+p.h-row*T)<4&&p.x+p.w>x*T+4&&p.x<(x+w)*T-4&&(!c||c(p)),f:()=>{to(sp,sp.x,row*T-sp.h,900);sfx.trap();}});return sp;};
+/* the nurse who catches you out of bed: calls you by your name, then threatens to call the guards */
+const nurseTalk=(L,n)=>{const h=HEROES.find(q=>q.pal===HERO),nm=h?h.name:'Walkman';n.line=`Hey, Mr ${nm}! What are you doing here?`;n.say=1.5;
+  L.tm.push({t:1.5,f:()=>{n.line='Back to your cell! I\'m calling the guards!';n.say=1.8;}});return n;};
+/* a nurse who throws syringes flat across the floor. pat cycles through: lo (at the body: jump it), hi (at jump height: stay down), fake (winds up, throws nothing) */
+const dart=(x,y,vx)=>({k:'th',x,y,w:30,h:8,vx,vy:0,ay:0});
+const thrower=(L,n,pat,o={})=>{let i=0,nt=o.d||1.2,wd=null;const rng=(o.rng||8)*T,cd=o.cd||1.5,sp=o.sp||380;
+  L.trig.push({w:()=>{for(let k=L.h.length-1;k>=0;k--){const h=L.h[k];if(h.k==='th'&&(h.x<camX-120||h.x>camX+W+120))L.h.splice(k,1);}
+    if(state!=='play'||!P)return false;const dx=cpx(P)-(n.x+n.w/2);
+    if(wd==null&&L.t>nt&&Math.abs(dx)<rng&&Math.abs(dx)>1.2*T){wd=L.t;n.sv=n.vx||n.sv;n.vx=Math.sign(dx)*.01;n.wind=1;sfx.rattle();}
+    if(wd!=null&&L.t-wd>.42){const q=pat[i++%pat.length],f=Math.sign(dx)||1;n.wind=0;
+      if(q!=='fake'){L.h.push(dart(f>0?n.x+n.w:n.x-30,q==='hi'?GY*T-78:GY*T-24,f*sp));sfx.needle();}else{n.line=o.fl||'…nah.';n.say=.8;}
+      wd=null;nt=L.t+cd;L.tm.push({t:.3,f:()=>{n.vx=n.sv||n.vx;}});}
+    return false;},f:()=>{}});return n;};
+/* a syringe that rattles like a harmless decoy... but drops on whoever reaches it without having stood still (0.4 s) in the last 1.6 s */
+const rushSyr=(L,x,tx)=>{const q=syr(x,1);q.dec=true;q.x0=q.x;L.h.push(q);let st=null;L.calm=-9;
+  L.trig.push({w:p=>{if(p.og&&Math.abs(p.vx)<20){if(st==null)st=L.t;if(L.t-st>.4)L.calm=L.t;}else st=null;return false;},f:()=>{}});
+  L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{q.wig=.8;sfx.trap();}});
+  L.trig.push({w:p=>cpx(p)>(x-3.25)*T,f:()=>{if(L.t-L.calm>1.6){q.wig=0;q.x=q.x0;q.ay=3000;sfx.trap();}}});return q;};
 const pad=(x,w,o={})=>B(x,GY,w,2,{st:'pad',bed:520,pad:true,...o});
 /* level 3, rounds 4 and 5 */
 function shyDoor(L,v){
@@ -296,16 +314,17 @@ function shyDoor(L,v){
     const g=L.goal;L.trig.push({w:p=>cpx(p)>9*T,f:()=>{sfx.trap();to(g,g.x,g.y-26,600);L.tm.push({t:.12,f:()=>to(g,g.x,GY*T-40,600)});}});
     L.trig.push({w:p=>cpx(p)>10.75*T,f:()=>{hole.ay=2400;to(g,g.x,H+80,1500);sfx.trap();L.tm.push({t:.9,f:()=>{g.x=22.2*T-2;g.y=-60;to(g,g.x,6*T-40,700);msg='Up here!';msgGood=false;msgT=1;}});}});
     L.trig.push({w:p=>p.gr===st2,f:()=>{ic.ay=3000;sfx.trap();}});
-    L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble});}});}
+    L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble});}});
+    popT(L,19.15,.85,8);}
   else{// the syringe rattles but stays; the top platform shakes as before... and this time it falls
     L.trig.push({w:p=>cpx(p)>11.7*T,f:()=>{hole.ay=2400;sfx.trap();}});
     L.trig.push({w:p=>cpx(p)>9*T,f:()=>{to(L.goal,23*T-2,6*T-40,520);sfx.trap();}});
-    ic.dec=true;ic.x0=ic.x;L.trig.push({w:p=>p.gr===p1,f:()=>{ic.wig=.9;}});
+    ic.dec=true;ic.x0=ic.x;L.trig.push({w:p=>p.gr===p1,f:()=>{ic.wig=.9;}});popT(L,15.15,.85,10);
     L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=.6;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.42,f:()=>{top.ay=2400;sfx.trap();}});}});}
   return L;}
 /* level 4, rounds 4 and 5 */
 function workshop(L,v){
-  const hole=B(19.3,GY,2.7,2),eg=B(17.5,GY,1.8,2);L.b.push(B(0,GY,9,2),B(11,GY,v===4?6.5:8.3,2),hole,B(22,GY,2,2));if(v===4)L.b.push(eg);
+  const hw=v===3?2.5:2.7,hole=B(19.3,GY,hw,2),eg=B(17.5,GY,1.8,2);L.b.push(B(0,GY,9,2),B(11,GY,v===4?6.5:8.3,2),hole,B(19.3+hw,GY,4.7-hw,2));if(v===4)L.b.push(eg);
   const hb=B(8,0,4,1,{st:'k',solid:false,vis:false,hid:true});hb.y=364;L.b.push(hb);
   const cr=B(14,0,4,12,{st:'k',press:true});cr.y=-150;L.b.push(cr);L.h.push({k:'sp',dir:'down',x:cr.x,y:cr.y+cr.h,w:cr.w,h:20,vx:0,vy:0,ay:0,par:cr,ox:0,oy:cr.h});
   const dn=GY*T-2-20-cr.h;
@@ -313,11 +332,11 @@ function workshop(L,v){
     L.trig.push({w:p=>cpx(p)>12.6*T,f:()=>{to(cr,cr.x,-104,700);sfx.trap();L.tm.push({t:.15,f:()=>to(cr,cr.x,-150,300)});}});
     const s=syr(13);L.h.push(s);L.trig.push({w:p=>p.og&&cpx(p)>11.4*T&&cpx(p)<14.6*T&&Math.abs(p.vx)<60,f:()=>{s.x=cpx(P)-s.w/2;s.ay=3000;}});
     L.trig.push({w:p=>cpx(p)>14.4*T,f:()=>{to(cr,cr.x,dn,145);sfx.trap();}});
-    L.trig.push({w:p=>cpx(p)>19.2*T,f:()=>{hole.ay=2400;sfx.trap();}});decoy(L,20.9,18.9);
+    L.trig.push({w:p=>cpx(p)>19.2*T,f:()=>{hole.ay=2400;sfx.trap();}});decoy(L,20.9,18.9);popT(L,18.8,.45);
     L.signs.push({x:3.4*T,t:'Just a tiny hole'},{x:11.8*T,t:'Wait for it'});}
   else{// wait for the press... then the hole shakes: whoever stops at its edge to jump loses the floor under their feet, the hole itself holds
     L.trig.push({w:p=>cpx(p)>12.9*T,f:()=>{to(cr,cr.x,dn,560);sfx.trap();L.tm.push({t:1.1,f:()=>{to(cr,cr.x,-150,160);}});}});
-    L.trig.push({w:p=>cpx(p)>18.2*T,f:()=>{hole.trem=1.2;sfx.crumble();shake=.15;L.tm.push({t:.32,f:()=>{eg.ay=2400;sfx.trap();}});}});decoy(L,20.9,19.6);
+    L.trig.push({w:p=>cpx(p)>18.2*T,f:()=>{hole.trem=1.2;sfx.crumble();shake=.15;L.tm.push({t:.32,f:()=>{eg.ay=2400;sfx.trap();}});}});decoy(L,20.9,19.6);popT(L,19.35,.85);
     L.signs.push({x:3.4*T,t:'Just a tiny hole'},{x:11.8*T,t:'Wait for it'});}
   L.goal=goalAt(22);return L;}
 const LEVELS=[
@@ -327,13 +346,13 @@ const LEVELS=[
      L.signs.push({x:4.2*T,t:'Exit this way'},{x:8.2*T,t:'Solid floor, promise'});L.goal=goalAt(22.6);
      L.trig.push({w:p=>cpx(p)>9.4*T,f:()=>{a.trem=1.2;shake=.22;sfx.crumble();L.tm.push({t:.35,f:sfx.crumble});}});
      L.trig.push({w:p=>!p.og&&cpx(p)>11*T&&cpx(p)<16*T,f:()=>{pit.ay=2400;sfx.trap();}});
-     pop(L,19,1,18);L.trig.push({w:p=>p.gr===ld,f:()=>{ld.ay=2600;sfx.trap();}});return L;}
+     rushSyr(L,17.6,13.6);pop(L,19,1,18);L.trig.push({w:p=>p.gr===ld,f:()=>{ld.ay=2600;sfx.trap();}});return L;}
    if(v===4){// this time the shaking floor does fall; the long jump over it lands on spikes, a short one is fine; the syringe only rattles
      const a=B(10,GY,2.4,2);L.b.push(B(0,GY,10,2),a,B(12.4,GY,11.6,2));
      L.signs.push({x:4.2*T,t:'Exit this way'},{x:8.2*T,t:'Solid floor, promise'});L.goal=goalAt(21);
      L.trig.push({w:p=>cpx(p)>9.4*T,f:()=>{a.trem=.5;shake=.22;sfx.crumble();L.tm.push({t:.3,f:()=>{a.ay=2400;sfx.trap();}});}});
      const sp=pop(L,13.5,1.1,null);L.trig.push({w:p=>!p.og&&cpx(p)>10.2*T&&cpx(p)<12.9*T,f:()=>{to(sp,sp.x,GY*T-sp.h,900);sfx.trap();}});
-     decoy(L,16.4,15);pop(L,19,1,18);return L;}
+     rushSyr(L,18,15.2);pop(L,19,1,18);return L;}
    if(v===0){const f=B(10,GY,2,2);L.b.push(B(0,GY,10,2),f,B(12,GY,12,2));
      L.signs.push({x:4.2*T,t:'Exit this way'},{x:8.2*T,t:'Solid floor, promise'});L.goal=goalAt(21);
      L.trig.push({w:p=>cpx(p)>10.4*T,f:()=>{f.ay=2400;sfx.trap();}});pop(L,19,1,18);}
@@ -354,13 +373,13 @@ const LEVELS=[
      const s=syr(15);L.h.push(s);L.trig.push({w:p=>L.run0!=null&&L.t-L.run0<.9&&cpx(p)>12.3*T,f:()=>{s.x=cpx(P)+.5*SPD-s.w/2;s.ay=3000;}});
      L.trig.push({w:p=>L.run0!=null&&L.t-L.run0>.9&&cpx(p)>16.4*T,f:()=>{L.chase=L.t;shake=.2;sfx.crumble();}});
      L.trig.push({w:()=>{if(L.chase==null)return false;const fx=(14.5+3.2*(L.t-L.chase))*T;let n=0;for(const t of ft)if(!t.ay&&t.x+t.w<=fx){t.ay=2400;n++;}if(n)sfx.crumble();return false;},f:()=>{}});
-     decoy(L,19.4,18);L.goal=goalAt(22);L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}
+     decoy(L,19.4,18);L.goal=goalAt(22);popT(L,21,.85);L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}
    if(v===4){// he shouts but keeps sleeping; then the door whistles for real: she runs out of the door and he wakes up behind you
      L.zz=[13];L.b.push(B(0,GY,6,2),B(8,GY,16,2));drop(L,10.2,8.6);
      L.trig.push({w:p=>cpx(p)>14.6*T,f:()=>{sfx.whistle();msg='Hey! I saw th… zzz';msgGood=false;msgT=1.1;}});
      L.trig.push({w:p=>cpx(p)>17.4*T,f:()=>{L.goal.op=1.2;sfx.whistle();L.h.push(guard(21.9,-200,8.2,23.5,GUARD2,{run:1}));
        L.tm.push({t:.35,f:()=>{L.zz=null;L.h.push(guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:1.6,line:'Now I am awake!'}));}});}});
-     L.goal=goalAt(22);L.trig.push({w:p=>cpx(p)>20.4*T,f:()=>goBack(L,2.6)});L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}
+     L.goal=goalAt(22);L.trig.push({w:p=>cpx(p)>20.4*T,f:()=>goBack(L,2.6)});popT(L,3.7,.8,GY,()=>L.back);L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}
    if(v===0){// the little jump... then the floor collapses behind you all the way to the door, a syringe drops in your path, another one only wiggles
      const ft=[];L.b.push(B(0,GY,8,2),B(21,GY,3,2));for(let x=10;x<20.99;x+=.5){const t=B(x,GY,.5,2,{tile:1});ft.push(t);L.b.push(t);}
      L.trig.push({w:p=>p.og&&cpx(p)>10.6*T,f:()=>{L.chase=L.t;shake=.25;sfx.trap();msg='Run!';msgGood=false;msgT=.7;}});
@@ -483,8 +502,8 @@ const LEVELS=[
    if(v!==1)drop(L,9.2,5.9);
    else L.trig.push({w:p=>p.og&&Math.abs(p.vx)<60&&cpx(p)>2.6*T&&cpx(p)<10.5*T,f:()=>{const s=syr(0);s.x=cpx(P)-s.w/2;s.ay=3000;L.h.push(s);sfx.trap();}});
    const c1=cart(22.6,0);L.h.push(c1);if(v===2)L.trig.push({w:p=>cpx(p)>18*T,f:()=>{c1.vx=-230;sfx.trap();}});
-   if(v===0)L.trig.push({w:p=>cpx(p)>23.8*T,f:()=>{L.goal.op=1.4;sfx.whistle();L.tm.push({t:.45,f:()=>{const n=guard(0,520,null,null,NURSE,{run:1,say:1.6,line:'Visiting hours are over!'});n.x=camX-40;L.h.push(n);sfx.trap();}});}});
-   else L.trig.push({w:p=>cpx(p)>(v===2?24.6:25.2)*T,f:()=>{L.goal.op=1.4;L.h.push(guard(30.6,v===2?-165:-200,null,null,NURSE,{run:1,say:1.6,line:'Visiting hours are over!'}));sfx.whistle();}});
+   if(v===0)L.trig.push({w:p=>cpx(p)>23.8*T,f:()=>{L.goal.op=1.4;sfx.whistle();L.tm.push({t:.45,f:()=>{const n=nurseTalk(L,guard(0,520,null,null,NURSE,{run:1}));n.x=camX-40;L.h.push(n);sfx.trap();}});}});
+   else L.trig.push({w:p=>cpx(p)>(v===2?24.6:25.2)*T,f:()=>{L.goal.op=1.4;L.h.push(nurseTalk(L,guard(30.6,v===2?-165:-200,null,null,NURSE,{run:1})));sfx.whistle();}});
    if(v===2){L.trig.push({w:p=>cpx(p)>28.4*T,f:()=>goBack(L,18.4)});const s2=syr(21);L.h.push(s2);L.trig.push({w:p=>L.back&&cpx(p)<24.25*T,f:()=>{s2.ay=3000;}});}
    if(v===1)L.apples=[[2.4,1]];
    L.signs.push({x:1.6*T,t:'Welcome! Form 27B first'},{x:8.2*T,t:v===1?'Floor is dry. Promise.':'Caution: wet floor'});L.goal=goalAt(30.5);return L;}},
@@ -506,19 +525,27 @@ const LEVELS=[
  {name:'Padded cell',tease:'Soft walls. Hard level.',rounds:3,make(v=0){const L=base('hosp',34);
    // r1 hold Jump on the big pad and on the landing pad; r2 holding Jump makes you bounce LOWER; r3 the landing pad gives way, jump off it at once
    const R=v===1,lp=v===2?B(20,GY,3,2,{st:'pad',bed:0,pad:true}):pad(20,3,{rev:R,bed:R?520:560});
-   L.b.push(B(0,GY,5,2),pad(5,8,{rev:R}),pad(13,1,{y:(R?10.5:10)*T,h:(R?1.5:2)*T,bed:R?1120:700,rev:R}),lp,pad(23,2.2,{bed:1250,rev:R}),B(25.2,GY,8.8,2));
+   const ft=B(26.2,GY,1,2);L.b.push(B(0,GY,5,2),pad(5,8,{rev:R}),pad(13,1,{y:(R?10.5:10)*T,h:(R?1.5:2)*T,bed:R?1120:700,rev:R}),lp,pad(23,2.2,{bed:1250,rev:R}),B(25.2,GY,1,2),ft,B(27.2,GY,6.8,2));
    if(v===2)L.trig.push({w:p=>p.gr===lp,f:()=>{lp.sq=.4;sfx.trap();L.tm.push({t:.6,f:()=>{lp.ay=1400;}});}});
    L.b.push(B(7.5,.9,3,6.6,{st:'k'}));L.h.push({k:'sp',dir:'down',x:7.5*T,y:300,w:3*T,h:24,vx:0,vy:0,ay:0});
    L.h.push({k:'sp',dir:'down',x:22.6*T,y:36,w:7*T,h:24,vx:0,vy:0,ay:0});
    if(v===1){decoy(L,30.4,26.9);const s2=syr(28.1);L.h.push(s2);L.trig.push({w:p=>p.og&&cpx(p)>26*T&&Math.abs(p.vx)<60,f:()=>{s2.x=cpx(P)-s2.w/2;s2.ay=3000;}});}
    else{const s1=syr(30.4);L.h.push(s1);L.trig.push({w:p=>p.og&&cpx(p)>26.9*T,f:()=>{s1.ay=3000;sfx.trap();}});}
-   if(v===2)L.trig.push({w:p=>cpx(p)>30.6*T,f:()=>goBack(L,25.7)});
+   // r3: the door runs back to the edge of the trampoline; just as you reach for it, the floor in front of it gives way (jump onto the door, not onto the pad)
+   if(v===2){L.trig.push({w:p=>cpx(p)>30.6*T,f:()=>goBack(L,25.3)});L.trig.push({w:p=>L.back&&cpx(p)<28.4*T,f:()=>{ft.trem=.3;sfx.crumble();L.tm.push({t:.12,f:()=>{ft.ay=2400;sfx.trap();}});}});}
    L.signs.push({x:2.4*T,t:'Hold Jump to bounce higher'});L.goal=goalAt(32);return L;}},
- {name:'Lights out',tease:'Don\'t be scared of the dark.',rounds:3,make(v=0){const L=base('hosp',40);L.dark=v===1?{on:.9,off:2.1,ph:.2}:{on:1.3,off:1.7,ph:.2};
+ {name:'Lights out',tease:'Don\'t be scared of the dark.',rounds:3,make(v=0){const L=base('hosp',40);L.dark=v===1?{on:1.6,off:1.8,ph:.2}:{on:1.3,off:1.7,ph:.2};
    const [h0,h1,ht,bk]=v===1?[34.6,36.4,34.4,33.4]:[35.6,37.1,35.4,v===2?30:34.2];
-   const hole=B(h0,GY,h1-h0,2);if(v===0){let ok=0,jx=null;bhole(L,0,23,p=>{const x=p?cpx(p)/T:0;if(p&&p.og&&x>10.8)ok=1;if(p&&p.og)jx=null;if(p&&!ok&&!p.og&&x>5.5&&x<13.5){if(jx==null)jx=x;return[Math.min(7,jx-.4),Math.max(13,jx+5.4),80];}const w=3*ss01(Math.abs(x-10),1.1,3.6);return[10-w,10+w,12];});}else L.b.push(B(0,GY,9,2),B(11,GY,12,2));L.b.push(B(25.3,GY,h0-25.3,2),hole,B(h1,GY,40-h1,2));
-   L.h.push(guard(17,80,13,21.5,NURSE,{syr:true}));
-   if(v===2)L.h.push(guard(29,-90,26.5,33.5,NURSE2,{syr:true}));
+   const hole=B(h0,GY,h1-h0,2);
+   // r1: the shy hole closes as you walk up to it; any jump near it (going, coming back, half-way across) throws it wide open at once
+   if(v===0){let jx=null;bhole(L,0,23,p=>{const x=p?cpx(p)/T:0;if(p&&p.og)jx=null;if(p&&!p.og&&(jx!=null||x>5.5&&x<14.5)){if(jx==null)jx=x;return[Math.min(7,jx-5.4),Math.max(13,jx+5.4),80];}const w=3*ss01(Math.abs(x-10),1.1,3.6);return[10-w,10+w,12];});}
+   // r2: the hole only closes while the light is on... and opens a moment before the light goes off
+   else if(v===1){const d=L.dark;bhole(L,0,23,()=>{const c=(L.t+d.ph)%(d.on+d.off),shut=c>.15&&c<d.on-.3;return shut?[9.6,9.6,30]:[7.4,11.8,30];});}
+   // r3: the opposite of round 1: from afar the floor looks whole, it opens as you come closer, and wider still while you are in the air above it
+   else bhole(L,0,23,p=>{const x=p?cpx(p)/T:0,w=(p&&!p.og?2.05:1.85)*(1-ss01(Math.abs(x-10),1.4,4.6));return[10-w,10+w,p&&!p.og?40:9];});L.b.push(B(25.3,GY,h0-25.3,2),hole,B(h1,GY,40-h1,2));
+   const n1=guard(17,80,13,21.5,NURSE,{syr:true});L.h.push(n1);
+   if(v===1)thrower(L,n1,['fake','lo','hi','lo','fake','hi'],{rng:7,cd:1.4,fl:'Made you jump.'});
+   if(v===2){thrower(L,n1,['lo','lo','hi','fake'],{rng:7.5,cd:1.25,sp:420});const n2=guard(29,-90,26.5,33.5,NURSE2,{syr:true});L.h.push(n2);thrower(L,n2,['hi','fake','lo','hi'],{rng:7,cd:1.3,d:.4,fl:'Boo.'});}
    if(v!==2){const [px,pt,sx,st]=v===1?[27,26,31,29.4]:[28.5,27.4,33.3,30];
      const sp={k:'sp',dir:'up',x:px*T,y:GY*T+2,w:T,h:24,vx:0,vy:0,ay:0};L.h.push(sp);L.trig.push({w:p=>cpx(p)>pt*T,f:()=>{to(sp,sp.x,GY*T-sp.h,700);sfx.trap();}});
      const s1=syr(sx);L.h.push(s1);L.trig.push({w:p=>cpx(p)>st*T,f:()=>{s1.ay=3000;sfx.trap();}});}
@@ -664,7 +691,7 @@ let escT=0,escEv={},escP=[],escJ=null;
 let punch=0,iris=null,statsOpen=false,pickOpen=false,pickSel=0,conf=[],titleT=0,introT=0,introEv={},iparts=[],ishake=0;
 let state='title',idx=Math.min(Math.max(save.lvl,0),LEVELS.length-1),L,P,timer=0,msg='',msgT=0,shake=0,parts=[],endDeaths=0,clock=0,ko=null,camX=0,hudW=0,mapSel=0,round=0,tok={x:0,y:0,f:1};
 round=Math.min(save.round|0,(LEVELS[idx].rounds||1)-1);
-const TAUNTS={any:['Busted!','Back to your cell!','Nice try.','Not so fast!','Gotcha!','Ouch.','Seriously?','Oops.'],
+const TAUNTS={th:['Catch!','Special delivery.','Right in the jab.','Nurse 1, you 0.'],any:['Busted!','Back to your cell!','Nice try.','Not so fast!','Gotcha!','Ouch.','Seriously?','Oops.'],
   fall:['Mind the gap.','Gravity wins.','The floor lied.','Down you go!','Trust issues?'],
   bw:['Barbed wire. Not a seat.','That fence bites.','Over it. Not on it.'],
   sp:['Pointy!','Spikes. Who knew?','Watch your feet.','Ouch. Right there.'],
@@ -1014,6 +1041,7 @@ function mv(o,dt){
 function hit(h){const i=6;
   if(h.k==='sp')return h.dir==='up'?{x:h.x+i,y:h.y+h.h*.35,w:h.w-2*i,h:h.h*.65}:{x:h.x+i,y:h.y,w:h.w-2*i,h:h.h*.65};
   if(h.k==='ic')return{x:h.x+4,y:h.y,w:h.w-8,h:h.h*.8};
+  if(h.k==='th')return{x:h.x+3,y:h.y+1,w:h.w-6,h:h.h-2};
   if(h.k==='jt')return{x:h.x+4,y:h.y+4,w:h.w-8,h:h.h-8};
   if(h.k==='rt')return{x:h.x+3,y:h.y+2,w:h.w-6,h:h.h-2};
   if(h.k==='gt')return{x:h.x+8,y:h.y+4,w:h.w-16,h:h.h-4};
@@ -1070,8 +1098,8 @@ function step(dt){
   for(const h of L.h){if(h.par){h.x=h.par.x+h.ox;h.y=h.par.y+h.oy;continue;}
     if(h.k==='sl'){h.x=h.c+h.amp*Math.sin(L.t*2*Math.PI/h.per+h.ph)-40;continue;}
     if(h.fire>0)h.fire-=dt;if(h.say>0)h.say-=dt;
-    if(h.wig>0){h.wig-=dt;h.x=h.x0+(h.wig>0?Math.sin(L.t*55)*2.5:0);}
-    if((h.k==='rt'||h.k==='ct')&&!h.ay){const c=h.x+h.w/2;if(!L.b.some(b=>b.solid&&c>=b.x&&c<=b.x+b.w&&Math.abs(b.y-(h.y+h.h))<6)){h.ay=1800;h.vx*=.4;}}
+    if(h.jolt>0)h.jolt-=dt;if(h.wig>0){h.wig-=dt;h.x=h.x0+(h.wig>0?Math.sin(L.t*55)*2.5:0);}
+    if((h.k==='rt'||h.k==='ct')&&!h.ay){const c=h.x+h.w/2;if(!L.b.some(b=>b.solid&&c>=b.x&&c<=b.x+b.w&&Math.abs(b.y-(h.y+h.h))<6)){if(L.wash&&h.k==='ct'&&!h.bn){h.bn=1;h.vx=-h.vx*.8;h.x+=h.vx*.06;h.jolt=.35;shake=Math.max(shake,.12);sfx.thud();burst(h.x+h.w/2,h.y+6,'#e6eaf0',8);}else{h.ay=1800;h.vx*=.4;}}}
     mv(h,dt);
     if(h.a!=null){if(h.x<h.a){h.x=h.a;h.vx=Math.abs(h.vx);}if(h.x+h.w>h.b){h.x=h.b-h.w;h.vx=-Math.abs(h.vx);}}
     if(h.fl!=null&&h.y+h.h>=h.fl&&h.ay){h.y=h.fl-h.h;h.vy=h.ay=0;
@@ -1655,7 +1683,7 @@ function bgHosp(dk,cam){
   camera(944,112,.55+.35*Math.sin(clock*.7),dk);});
   cx.save();cx.translate(-cam,0);
   const ww=(L&&L.w)||W,gx0=L&&L.goal?L.goal.x:-1e4;
-  const hv=hospV();if(hv==='adm'||hv==='pha'||hv==='night')for(let x=4.2*T;x<ww-2*T;x+=7*T){if(Math.abs(x+26-gx0-22)<2.6*T)continue;const y=388;cx.fillStyle=dk?'#4a5753':'#8fa39b';cx.fillRect(x-4,y-4,60,96);cx.fillStyle=dk?'#3c5866':'#8db6cf';cx.fillRect(x,y,52,92);
+  const hv=hospV();if(hv==='adm'||hv==='pha'||hv==='night')for(let x=4.2*T;x<ww-2*T;x+=7*T){if(Math.abs(x+26-gx0-22)<2.6*T)continue;if(L&&L.signs.some(q=>{const b=signBox(q);return b.x+b.w/2+6>x-4&&b.x-b.w/2-6<x+56;}))continue;const y=388;cx.fillStyle=dk?'#4a5753':'#8fa39b';cx.fillRect(x-4,y-4,60,96);cx.fillStyle=dk?'#3c5866':'#8db6cf';cx.fillRect(x,y,52,92);
     cx.fillStyle=dk?'#2d4450':'#79a3bd';cx.fillRect(x+4,y+48,44,40);cx.fillStyle=dk?'#1c2328':'#2b3640';cx.beginPath();cx.arc(x+26,y+24,11,0,7);cx.fill();
     cx.strokeStyle=dk?'#6b7a74':'#d9e2de';cx.lineWidth=3;cx.stroke();cx.fillStyle='#d9dee3';cx.fillRect(x+42,y+50,8,3);
     cx.fillStyle='#fff';cx.fillRect(x+8,y-26,36,15);cx.fillStyle='#2b3640';cx.font=UI(10,700);cx.textAlign='center';cx.textBaseline='middle';cx.fillText('W-'+(1+Math.round(x/(7*T))),x+26,y-18);}
@@ -1885,7 +1913,11 @@ function hazard(h,dk){if(h.hide||(h.inv&&!h.shown)||h.k==='bw')return;
     cx.fillStyle='rgba(225,240,250,.95)';cx.fillRect(c-5,y+10,10,20);cx.strokeStyle='#6f8494';cx.lineWidth=1.2;cx.strokeRect(c-5,y+10,10,20);
     cx.fillStyle='rgba(120,200,120,.85)';cx.fillRect(c-4,y+20,8,9);cx.fillStyle='#6f8494';for(let k=13;k<29;k+=4)cx.fillRect(c+1,y+k,4,1);
     cx.fillStyle='#b7c2ca';cx.fillRect(c-1,y+30,2,4);cx.fillStyle='#9aa7b1';cx.beginPath();cx.moveTo(c-.6,y+34);cx.lineTo(c+.6,y+34);cx.lineTo(c,y+h.h);cx.closePath();cx.fill();return;}
-  if(h.k==='ct'){const x=h.x,y=h.y;cx.fillStyle='#e6eaf0';for(const [a,r,c] of [[10,8,'#fff'],[22,9,'#d93a35'],[34,8,'#7fa7d6']]){cx.fillStyle=c;cx.beginPath();cx.arc(x+a,y+8,r,Math.PI,0);cx.fill();}
+  if(h.k==='th'){const f=h.vx>=0?1:-1,x=f>0?h.x:h.x+h.w,y=h.y+h.h/2;cx.save();cx.translate(x,y);cx.scale(f,1);
+    cx.fillStyle='#9aa6b2';cx.fillRect(0,-5,3,10);cx.fillRect(3,-1.5,4,3);cx.fillStyle='#fbfcfd';cx.strokeStyle='#3d4752';cx.lineWidth=1.5;cx.fillRect(7,-4.5,16,9);cx.strokeRect(7,-4.5,16,9);
+    cx.fillStyle='#e8493f';cx.fillRect(12,-2.5,11,5);cx.strokeStyle='#e9eef2';cx.lineWidth=2;cx.beginPath();cx.moveTo(23,0);cx.lineTo(32,0);cx.stroke();
+    cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-4,-3);cx.lineTo(-14,-3);cx.moveTo(-6,3);cx.lineTo(-18,3);cx.stroke();cx.restore();return;}
+  if(h.k==='ct'){const x=h.x,y=h.y-(h.jolt>0?Math.abs(Math.sin(h.jolt*12))*7:0);cx.fillStyle='#e6eaf0';for(const [a,r,c] of [[10,8,'#fff'],[22,9,'#d93a35'],[34,8,'#7fa7d6']]){cx.fillStyle=c;cx.beginPath();cx.arc(x+a,y+8,r,Math.PI,0);cx.fill();}
     cx.fillStyle='#8aa0b8';cx.fillRect(x,y+8,h.w,18);cx.strokeStyle='#5d6f84';cx.lineWidth=2;cx.strokeRect(x+1,y+9,h.w-2,16);for(let i=x+8;i<x+h.w-4;i+=8){cx.beginPath();cx.moveTo(i,y+9);cx.lineTo(i,y+25);cx.stroke();}
     cx.fillStyle='#2c2f33';const r=(L.t*h.vx/6)%6;for(const wx of [x+9,x+h.w-9]){cx.beginPath();cx.arc(wx,y+29,5,0,7);cx.fill();}cx.fillStyle='#8a9099';for(const wx of [x+9,x+h.w-9])cx.fillRect(wx-1+Math.cos(r)*2,y+28+Math.sin(r)*2,2,2);return;}
   if(h.k==='sl'){const c=h.x+40,src=c+160;cx.fillStyle=dk?'rgba(255,245,190,.26)':'rgba(255,252,220,.42)';cx.beginPath();cx.moveTo(src-6,0);cx.lineTo(src+6,0);cx.lineTo(c+42,GY*T-2);cx.lineTo(c-42,GY*T-2);cx.closePath();cx.fill();
@@ -1904,7 +1936,9 @@ function door(g,open,dk){const x=g.x-1,b=g.y+g.h,w=46,h=66,y=b-h;
     cx.fillStyle='#22272d';cx.fillRect(x+12,y+8,22,16);cx.fillStyle='#9aa3ad';for(let i=x+17;i<x+34;i+=6)cx.fillRect(i,y+8,2,16);
     cx.fillStyle='#dfe3e7';cx.fillRect(x+36,y+36,6,3);}
   cx.fillStyle='#1f9d55';cx.fillRect(x+7,y-22,32,13);cx.fillStyle='#fff';cx.font=UI(10,700);cx.textAlign='center';cx.textBaseline='middle';cx.fillText('EXIT',x+23,y-15);}
-function sign(s,out){const y=GY*T;cx.font=UI(15);const w=cx.measureText(s.t).width+20;
+/* a sign's width and centre: never cut by the left edge of the level */
+function signBox(s){cx.font=UI(15);if(s._w==null)s._w=cx.measureText(s.t).width+20;return{w:s._w,x:Math.max(s.x,s._w/2+10)};}
+function sign(s,out){const y=GY*T,sb=signBox(s),w=sb.w;s={x:sb.x,t:s.t};cx.font=UI(15);
   if(out){cx.fillStyle='#4a5058';cx.fillRect(s.x-2,y-46,4,46);}
   cx.fillStyle='#2f343a';cx.fillRect(s.x-w/2-2,y-74,w+4,32);cx.fillStyle='#f3f1ea';cx.fillRect(s.x-w/2,y-72,w,28);
   cx.fillStyle='#8a9099';cx.fillRect(s.x-w/2+4,y-68,3,3);cx.fillRect(s.x+w/2-7,y-68,3,3);
@@ -2003,7 +2037,7 @@ function medal(x,y,r,on){cx.fillStyle=on?'#ffd24a':'rgba(160,176,196,.25)';cx.be
 function statsBtn(){const n=ACH.filter(a=>save.ach[a[0]]).length,t=`Records ${n}/${ACH.length}`;cx.font=UI(16,700);const w=cx.measureText(t).width+50,X=HR-w,y=STB.y;STB.w=w;
   cx.fillStyle=statsOpen?'rgba(255,210,74,.3)':'rgba(16,20,26,.62)';cx.beginPath();cx.roundRect?cx.roundRect(X,y,w,32,16):cx.rect(X,y,w,32);cx.fill();cx.strokeStyle='rgba(255,210,74,.7)';cx.lineWidth=1.5;cx.stroke();
   medal(X+18,y+16,9,true);cx.fillStyle='#ffd24a';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(t,X+34,y+17);}
-const CAUSE={sp:'Spikes',ic:'Needles',fall:'Falls',crush:'Squashed',rk:'Bricks',lz:'Lasers',jt:'Steam',gd:'Guards',beam:'Flashlights',sl:'Searchlights',ct:'Trolleys',rt:'Rats',gt:'Gators',wv:'The wave',bw:'Barbed wire',warden:'The Warden',chief:'The Chief',doctor:'The Doctor',any:'Other'};
+const CAUSE={sp:'Spikes',ic:'Needles',th:'Darts',fall:'Falls',crush:'Squashed',rk:'Bricks',lz:'Lasers',jt:'Steam',gd:'Guards',beam:'Flashlights',sl:'Searchlights',ct:'Trolleys',rt:'Rats',gt:'Gators',wv:'The wave',bw:'Barbed wire',warden:'The Warden',chief:'The Chief',doctor:'The Doctor',any:'Other'};
 function hms(t){t=Math.floor(t);const h=t/3600|0,m=(t%3600)/60|0;return h?`${h} h ${String(m).padStart(2,'0')} min`:m?`${m} min ${t%60|0} s`:`${t} s`;}
 function statsPanel(){const s=save.st;cx.fillStyle='rgba(8,12,20,.82)';cx.fillRect(...FR());
   cx.fillStyle='#14263d';cx.beginPath();cx.roundRect?cx.roundRect(24,20,W-48,H-40,18):cx.rect(24,20,W-48,H-40);cx.fill();cx.strokeStyle='rgba(170,205,240,.55)';cx.lineWidth=2;cx.stroke();
@@ -2192,7 +2226,7 @@ function lit(){const d=L.dark;if(!d||state!=='play')return 1;if(L.black)return 0
 function darkness(dk){if(lit())return;if(dkc.width!==cv.width||dkc.height!==cv.height){dkc.width=cv.width;dkc.height=cv.height;}
   dkx.setTransform(1,0,0,1,0,0);dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,dkc.width,dkc.height);dkx.fillStyle='rgba(3,6,12,.95)';dkx.fillRect(0,0,dkc.width,dkc.height);GS(dkx);dkx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dkx.createRadialGradient(x,y,r*.35,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');dkx.fillStyle=g;dkx.fillRect(x-r,y-r,2*r,2*r);};
-  hole(cpx(P)-camX,P.y+P.h/2,125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2-camX,h.y+14,46);hole(L.goal.x+22-camX,L.goal.y-20,34);
+  hole(cpx(P)-camX,P.y+P.h/2,125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2-camX,h.y+14,46);else if(h.k==='th')hole(h.x+h.w/2-camX,h.y+4,34);hole(L.goal.x+22-camX,L.goal.y-20,34);
   dkx.globalCompositeOperation='source-over';cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(dkc,0,0);cx.restore();}
 /* phones: the floor goes on below the picture. Its last row is copied downward right after the ground is drawn,
    before characters, debris and particles, so nothing that moves gets smeared into it */
