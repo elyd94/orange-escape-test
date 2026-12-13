@@ -333,7 +333,7 @@ const LEVELS=[
    L.signs.push({x:3.4*T,t:'Just a tiny hole'},{x:11.8*T,t:v===1?'Wait for it':'No dawdling'});L.goal=goalAt(22);return L;}},
  {name:'The laundry',tease:'Fresh laundry, fresh start.',win:'Hidden in the laundry. …Wait. Night shift?',rounds:3,make(v=0){const L=base('in',34);L.dado=1;L.wash=true;
    const belt=B(6,GY,12,2,{st:'cv',conv:-110});L.b.push(B(0,GY,4,2),belt);
-   if(v===2){L.b.push(B(18,GY,2,2),B(31,GY,3,2));mhole(L,20,31,2,120,p=>cpx(p)>18.4*T);}else L.b.push(B(18,GY,16,2));
+   if(v===2){L.b.push(B(18,GY,2,2),B(31,GY,3,2));mhole(L,20,31,2,120,p=>cpx(p)>18.4*T);}else L.b.push(B(19.6,GY,14.4,2));
    L.trig.push({w:p=>p.gr===belt&&cpx(p)>11*T,f:()=>{belt.conv=v===1?300:-300;sfx.trap();}});
    const carts=()=>{for(let i=L.h.length-1;i>=0;i--)if(L.h[i].k==='ct'&&(L.h[i].x<camX-200||L.h[i].y>H))L.h.splice(i,1);
      const fast=Math.random()<.3,back=v===1&&L.back;L.h.push(back?cart(camX/T-1.6,175+Math.random()*50):cart((camX+W)/T+.5,-(fast?270:165+Math.random()*70)));sfx.trap();L.tm.push({t:(back?1.15:.82)+Math.random()*.5,f:carts});};
