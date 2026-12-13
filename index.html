@@ -353,10 +353,16 @@ const LEVELS=[
    if(v===2){L.b.push(B(0,GY,16.5,2),B(21.5,GY,2.5,2));mhole(L,16.5,21.5,1.8,100,p=>cpx(p)>14.5*T);
      L.goal=goalAt(22.6);L.trig.push({w:p=>cpx(p)>21.6*T,f:()=>goBack(L,15.9)});}
    else{L.b.push(B(0,GY,24,2));const [sx,tx]=v===1?[17.5,16.7]:[16,15.2];pop(L,sx,1,tx);
-     L.trig.push({w:p=>cpx(p)>(tx-.2)*T,f:()=>{L.goal.op=1.2;L.h.push(guard(22.9,-210,null,null,GUARD2,{run:1}));sfx.whistle();}});L.goal=goalAt(22.8);}
+     if(v===1){L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.goal.op=1.2;sfx.whistle();}});// feint: the door sound, but nobody comes out
+       L.trig.push({w:p=>cpx(p)>18.3*T,f:()=>{L.goal.op=1.2;L.h.push(guard(22.9,-190,null,null,GUARD2,{run:1}));sfx.whistle();}});}
+     else L.trig.push({w:p=>cpx(p)>(tx-.2)*T,f:()=>{L.goal.op=1.2;L.h.push(guard(22.9,-210,null,null,GUARD2,{run:1}));sfx.whistle();}});L.goal=goalAt(22.8);}
    L.signs.push({x:3.4*T,t:'Lights out'});return L;}},
  {name:'The infirmary',tease:'The doctor will see you now.',rounds:3,make(v=0){const L=base('hosp');
-   L.b.push(B(6,11.5,2,.5,{st:'bed',bed:980}),B(10,7,2,5,{st:'k'}));
+   const bed=B(6,11.5,2,.5,{st:'bed',bed:v===2?0:980});L.b.push(bed,B(10,7,2,5,{st:'k'}));
+   if(v===2){// r3: the bed is a fake, spikes come out of the mattress; the real one (a gurney) only rolls out after a moment
+     const fk={k:'sp',dir:'up',x:bed.x+4,y:bed.y+2,w:bed.w-8,h:24,vx:0,vy:0,ay:0};L.h.push(fk);L.trig.push({w:p=>p.gr===bed,f:()=>{bed.sq=.4;to(fk,fk.x,bed.y-22,1400);sfx.trap();}});
+     const gu=B(8.1,11.5,1.6,.5,{st:'bed',bed:1150});gu.y=H+20;L.b.push(gu);
+     L.trig.push({w:p=>cpx(p)>4*T,f:()=>{L.tm.push({t:1.1,f:()=>{to(gu,gu.x,11.5*T,560);sfx.trap();}});}});}
    const [a0,a1,b0,b1,c0,c1,gx]=v===1?[13,14.5,16,17.6,20.6,24,22]:v===2?[13.2,15.2,16.7,18.7,20.1,22,22.6]:[13.2,15.2,16.7,18.7,20.8,24,22];
    const spA={k:'sp',dir:'up',x:a0*T,y:GY*T+2,w:(a1-a0)*T,h:24,vx:0,vy:0,ay:0},spB={k:'sp',dir:'up',x:b0*T,y:GY*T+2,w:(b1-b0)*T,h:24,vx:0,vy:0,ay:0};L.h.push(spA,spB);
    L.trig.push({w:p=>!p.og&&cpx(p)>12*T,f:()=>{to(spA,spA.x,GY*T-spA.h,900);to(spB,spB.x,GY*T-spB.h,900);sfx.trap();}});
