@@ -91,7 +91,7 @@ html.app,html.app body{background:#0d1014}
 <div class="tb l"><button id="fsb" type="button" aria-label="Full screen">⛶</button></div>
 <div class="tb r"><button id="mapt" type="button" aria-label="Map">☰</button><button id="sndt" type="button" aria-label="Sound">♪</button><button id="must" type="button" aria-label="Music">♫</button></div>
 <div class="bar">
-  <p><span class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move, <kbd>Space</kbd> to jump (hold to jump higher), <kbd>R</kbd> to restart the level, <kbd>M</kbd> for the map. </span>Reach the exit door of each sector. When you get caught, press Jump to skip the guards.</p>
+  <p><span class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move, <kbd>Space</kbd> to jump (hold to jump higher), <kbd>R</kbd> to restart the level, <kbd>M</kbd> for the map. </span>Reach the exit door of each sector.</p>
   <div class="acts"><button id="snd" type="button">Sound: on</button><button id="mus" type="button">Music: on</button><button id="mapb" type="button">Map</button><button id="rst" type="button">Reset progress</button></div>
 </div>
 <script>
@@ -136,8 +136,12 @@ if(save.ord!==2){const mv=o=>o<8?o:o<10?o+10:o-2,re=(m,drop)=>{const n={};for(co
 
 /* sound */
 let ac=null,sound=true;
-function unlock(){if(!sound)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}}
-function nz(d,v,f,q=1,at=0,ft='bandpass',f2){if(!sound||!ac)return;try{if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const a=nbuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
+function unlock(){if(!sound)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+  if(!unlock.k){unlock.k=1;const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);}}catch(e){}}
+/* sound starts with the very first touch, click or key anywhere (browsers block it before that); the store app may even allow it at launch */
+for(const t of ['touchstart','touchend','pointerdown','pointerup','mousedown','click','keydown'])document.addEventListener(t,unlock,{capture:true,passive:true});
+try{ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});}catch(e){ac=null;}
+function nz(d,v,f,q=1,at=0,ft='bandpass',f2){if(!sound||!ac||ac.state!=="running")return;try{if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const a=nbuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
   const t=ac.currentTime+at,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf;s.loop=true;fl.type=ft;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(t);s.stop(t+d+.02);}catch(e){}}
 let trapQ=0,sndT={};
@@ -158,7 +162,7 @@ function sndScan(){if(!L){trapQ=0;return;}let any=false;
     if(b.sinking&&!b.sn2){b.sn2=1;any=sndOnce('sink',sfx.glug);}}
   const g=L.goal;if(g.tx!=null){if(!g.sm){g.sm=1;any=sndOnce('door',sfx.door,.4);}}else g.sm=0;
   if(trapQ&&!any)sfx.trap0();trapQ=0;}
-function beep(f1,f2,dur,type='square',vol=.07,at=0){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
+function beep(f1,f2,dur,type='square',vol=.07,at=0){if(!sound||!ac||ac.state!=="running")return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02);}catch(e){}}
 const sfx={jump:()=>beep(330,660,.12),die:()=>beep(420,55,.4,'sawtooth',.09),trap:()=>{trapQ=1;},trap0:()=>beep(150,80,.22,'triangle',.14),bonk:()=>beep(220,110,.08),boing:()=>beep(180,720,.2,'sine',.12),zap:()=>beep(900,300,.12,'sawtooth',.05),thud:()=>beep(90,40,.18,'triangle',.16),crumble:()=>beep(120+Math.random()*60,50,.12,'triangle',.07),
   whistle:()=>{beep(2100,2000,.16,'sine',.05);beep(2100,1900,.28,'sine',.05,.2);},
   needle:()=>{beep(2600,900,.28,'sine',.05);nz(.14,.05,6500,2);},
@@ -286,7 +290,8 @@ const drop=(L,x,tx,d=0,show)=>{const q=syr(x,show);L.h.push(q);L.trig.push({w:p=
 const popT=(L,x,w,row=GY,c)=>{const sp={k:'sp',dir:'up',x:x*T,y:row*T+2,w:w*T,h:row===GY?24:18,vx:0,vy:0,ay:0};L.h.push(sp);
   L.trig.push({w:p=>p.og&&Math.abs(p.y+p.h-row*T)<4&&p.x+p.w>x*T+4&&p.x<(x+w)*T-4&&(!c||c(p)),f:()=>{to(sp,sp.x,row*T-sp.h,900);sfx.trap();}});return sp;};
 /* the nurse who catches you out of bed: calls you by your name, then threatens to call the guards */
-const nurseTalk=(L,n)=>{const h=HEROES.find(q=>q.pal===HERO),nm=h?h.name:'Walkman';n.line=`Hey, Mr ${nm}! What are you doing here?`;n.say=1.5;
+const heroName=()=>{const h=HEROES.find(q=>q.pal===HERO);return h?h.name:'Walkman';};
+const nurseTalk=(L,n)=>{const nm=heroName();n.line=`Hey, Mr ${nm}! What are you doing here?`;n.say=1.5;n.chat=NCHAT;n.cn=4.2;
   L.tm.push({t:1.5,f:()=>{n.line='Back to your cell! I\'m calling the guards!';n.say=1.8;}});return n;};
 /* a nurse who throws syringes flat across the floor. pat cycles through: lo (at the body: jump it), hi (at jump height: stay down), fake (winds up, throws nothing) */
 const dart=(x,y,vx)=>({k:'th',x,y,w:30,h:8,vx,vy:0,ay:0});
@@ -315,10 +320,13 @@ function shyDoor(L,v){
     L.trig.push({w:p=>cpx(p)>10.75*T,f:()=>{hole.ay=2400;to(g,g.x,H+80,1500);sfx.trap();L.tm.push({t:.9,f:()=>{g.x=22.2*T-2;g.y=-60;to(g,g.x,6*T-40,700);msg='Up here!';msgGood=false;msgT=1;}});}});
     L.trig.push({w:p=>p.gr===st2,f:()=>{ic.ay=3000;sfx.trap();}});
     L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble});}});
-    popT(L,19.15,.85,8);}
+    popT(L,19.15,.85,8);
+    /* rush tax: leave the first platform within half a second of landing on it and a hidden syringe meets you where you land */
+    let pt=null,on=0;L.trig.push({w:p=>{if(p.gr===p1){if(!on)pt=L.t;on=1;}else if(on&&!p.og){on=0;if(L.t-pt<.55&&p.vy<0){const q=syr(Math.max(17.3,Math.min(19.7,(cpx(p)+p.vx*.52)/T)));q.fl=8*T;q.ay=3000;L.h.push(q);}return true;}return false;},f:()=>{}});}
   else{// the syringe rattles but stays; the top platform shakes as before... and this time it falls
     L.trig.push({w:p=>cpx(p)>11.7*T,f:()=>{hole.ay=2400;sfx.trap();}});
     L.trig.push({w:p=>cpx(p)>9*T,f:()=>{to(L.goal,23*T-2,6*T-40,520);sfx.trap();}});
+    L.trig.push({w:p=>!p.og&&cpx(p)>20.2*T&&p.y<7.6*T,f:()=>{to(L.goal,23*T-2,3.7*T-40,700);sfx.trap();msg='Up here!';msgGood=false;msgT=.8;}});/* r5: mid-jump the door floats up out of reach: land on the top platform and jump again at once, before it falls */
     ic.dec=true;ic.x0=ic.x;L.trig.push({w:p=>p.gr===p1,f:()=>{ic.wig=.9;}});popT(L,15.15,.85,10);
     L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=.6;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.42,f:()=>{top.ay=2400;sfx.trap();}});}});}
   return L;}
@@ -373,12 +381,14 @@ const LEVELS=[
      const s=syr(15);L.h.push(s);L.trig.push({w:p=>L.run0!=null&&L.t-L.run0<.9&&cpx(p)>12.3*T,f:()=>{s.x=cpx(P)+.5*SPD-s.w/2;s.ay=3000;}});
      L.trig.push({w:p=>L.run0!=null&&L.t-L.run0>.9&&cpx(p)>16.4*T,f:()=>{L.chase=L.t;shake=.2;sfx.crumble();}});
      L.trig.push({w:()=>{if(L.chase==null)return false;const fx=(14.5+3.2*(L.t-L.chase))*T;let n=0;for(const t of ft)if(!t.ay&&t.x+t.w<=fx){t.ay=2400;n++;}if(n)sfx.crumble();return false;},f:()=>{}});
+     L.trig.push({w:p=>L.chase!=null&&cpx(p)>18.7*T,f:()=>{for(const t of ft)if(!t.ay&&t.x>=19.5*T-1){t.ay=2400;}sfx.crumble();shake=.25;}});/* pincer: the floor in front goes too: one long jump over the gap and the hidden spike, straight into the door */
      decoy(L,19.4,18);L.goal=goalAt(22);popT(L,21,.85);L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}
    if(v===4){// he shouts but keeps sleeping; then the door whistles for real: she runs out of the door and he wakes up behind you
-     L.zz=[13];L.b.push(B(0,GY,6,2),B(8,GY,16,2));drop(L,10.2,8.6);
+     const e8=B(8,GY,1,2);L.zz=[13];L.b.push(B(0,GY,6,2),e8,B(9,GY,15,2));drop(L,10.2,8.6);
+     L.trig.push({w:p=>L.back&&p.og&&cpx(p)<9.3*T,f:()=>{e8.ay=2400;sfx.trap();shake=.2;for(const h of L.h)if(h.k==='gd'&&h.a!=null)h.a=Math.max(h.a,9.1*T);}});/* on the way back the little gap grows under your feet */
      L.trig.push({w:p=>cpx(p)>14.6*T,f:()=>{sfx.whistle();msg='Hey! I saw th… zzz';msgGood=false;msgT=1.1;}});
      L.trig.push({w:p=>cpx(p)>17.4*T,f:()=>{L.goal.op=1.2;sfx.whistle();L.h.push(guard(21.9,-200,8.2,23.5,GUARD2,{run:1}));
-       L.tm.push({t:.35,f:()=>{L.zz=null;L.h.push(guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:1.6,line:'Now I am awake!'}));}});}});
+       L.tm.push({t:.35,f:()=>{L.zz=null;L.h.push(guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:2.2,line:'I wasn\'t asleep. I was meditating!'}));}});}});
      L.goal=goalAt(22);L.trig.push({w:p=>cpx(p)>20.4*T,f:()=>goBack(L,2.6)});popT(L,3.7,.8,GY,()=>L.back);L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}
    if(v===0){// the little jump... then the floor collapses behind you all the way to the door, a syringe drops in your path, another one only wiggles
      const ft=[];L.b.push(B(0,GY,8,2),B(21,GY,3,2));for(let x=10;x<20.99;x+=.5){const t=B(x,GY,.5,2,{tile:1});ft.push(t);L.b.push(t);}
@@ -387,11 +397,12 @@ const LEVELS=[
      drop(L,17,13.7);decoy(L,19.4,18);L.goal=goalAt(22);popT(L,21,.85);}
    else if(v===1){// the sleeping guard is not asleep: once you sneak past him he jumps up, and the door runs back behind him
      L.zz=[13];L.b.push(B(0,GY,6,2),B(8,GY,16,2));
-     L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.zz=null;const g=guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:1.8,line:'Hey! I saw that!'});L.h.push(g);sfx.whistle();shake=.2;}});
+     L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.zz=null;const g=guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:2.4,line:'I wasn\'t sleeping! Just resting my eyes!'});L.h.push(g);sfx.whistle();shake=.2;}});
      L.goal=goalAt(22);L.trig.push({w:p=>cpx(p)>20.4*T,f:()=>goBack(L,2.6)});
      drop(L,10.2,8.6);}
    else{L.b.push(B(0,GY,8,2),B(16,GY,8,2));mhole(L,8,16,2,120,p=>cpx(p)>3*T);pop(L,18.6,1,16.9);
      L.goal=goalAt(17.4);L.trig.push({w:p=>cpx(p)>13*T,f:()=>{to(L.goal,22*T-2,GY*T-40,330);sfx.trap();}});
+     L.trig.push({w:p=>(p.og&&cpx(p)>20.2*T||cpx(p)>20.7*T)&&L.goal.tx==null,f:()=>{const g=L.goal;L.back=1;to(g,g.x,g.y-120,800);sfx.jump();L.tm.push({t:.16,f:()=>to(g,17*T-2,GY*T-40,760)});msg='Missed me!';msgGood=false;msgT=.9;}});/* the door leapfrogs over your head, back behind the spike */
      decoy(L,20.4,19.2);}
    L.signs.push({x:3.4*T,t:'Just a little jump'});return L;}},
  {name:'The shy door',tease:'The door is right there. Go on.',win:'Staff only. Close enough.',rounds:5,make(v=0){const L=base();if(v===1)L.zz=[7.5];
@@ -401,18 +412,24 @@ const LEVELS=[
    const er=[];if(v===1){for(let x=0;x<11.49;x+=.5){const t=B(x,GY,.5,2,{tile:1});er.push(t);L.b.push(t);}}else L.b.push(B(0,GY,11.5,2));L.b.push(hole,...fl3,p1,st2,top);
    L.trig.push({w:p=>cpx(p)>11.7*T,f:()=>{hole.ay=2400;sfx.trap();}});
    if(v===1){L.trig.push({w:()=>{const e=L.erode;if(e==null||L.t<e)return false;const fx=(11.5-ERV*(L.t-e))*T;for(const t of er)if(!t.ay&&t.x>=5.5*T&&t.x+t.w>fx+.5*T){t.ay=2400;sfx.crumble();}return false;},f:()=>{}});
-     L.trig.push({w:p=>L.erode!=null&&P.og&&cpx(p)<7.6*T&&p.y>9*T,f:()=>{for(const t of er)if(t.x>=4*T-1&&t.x<5.5*T-1)t.ay=2600;shake=.3;sfx.trap();}});}
+     L.trig.push({w:p=>L.erode!=null&&P.og&&cpx(p)<5.3*T&&p.y>9*T,f:()=>{for(const t of er)if(t.x>=4*T-1&&t.x<5.5*T-1)t.ay=2600;shake=.3;sfx.trap();}});/* the last tiles before the door go right under your feet */}
    L.trig.push({w:p=>{if(p.gr===st2)L.on2=1;return false;},f:()=>{}});
-   L.trig.push({w:p=>p.gr===p1,f:()=>{shake=.28;sfx.trap();fl3.forEach((t,i)=>L.tm.push({t:.06+i*.045,f:()=>{t.ay=2400;if(i%3===0)sfx.crumble();}}));}});
+   if(v!==2)L.trig.push({w:p=>p.gr===p1,f:()=>{shake=.28;sfx.trap();fl3.forEach((t,i)=>L.tm.push({t:.06+i*.045,f:()=>{t.ay=2400;if(i%3===0)sfx.crumble();}}));}});
    const ic={k:'ic',x:(v===1?16.75:18.5)*T-12,y:2,w:T-16,h:T,vx:0,vy:0,ay:0,fl:8*T};L.h.push(ic);L.trig.push({w:p=>p.gr===st2,f:()=>{ic.ay=3000;sfx.trap();}});
    if(v===1){const i1={k:'ic',x:13.25*T-12,y:2,w:T-16,h:T,vx:0,vy:0,ay:0,fl:10*T};L.h.push(i1);L.trig.push({w:p=>p.gr===p1,f:()=>{i1.ay=3000;sfx.trap();}});}
    L.goal=goalAt(12);L.signs.push({x:4*T,t:'The door is right there…'});
    const gx=v===1?20.5:v===2?21.5:22.2;
-   if(v===0)L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble},{t:1.05,f:sfx.crumble});}});L.trig.push({w:p=>cpx(p)>9*T,f:()=>{to(L.goal,gx*T-2,6*T-40,v===1?800:520);sfx.trap();}});
+   if(v===0)L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble},{t:1.05,f:sfx.crumble});}});if(v!==2)L.trig.push({w:p=>cpx(p)>9*T,f:()=>{to(L.goal,gx*T-2,6*T-40,v===1?800:520);sfx.trap();}});
    if(v===1)L.trig.push({w:p=>p.gr===top||(L.on2&&p.gr!==st2&&cpx(p)>st2.x+st2.w-8),f:()=>{goBack(L,3,GY,1.6);L.erode=L.t+ERD;}});
    if(v===0)popT(L,21.2,.9,6);
    if(v===1)popT(L,12,.9,10,()=>L.back);
-   if(v===2){L.b.push(B(21.5,3.5,2.5,.5,{st:'w'}));popT(L,21.5,.8,3.5);L.trig.push({w:p=>p.gr===top,f:()=>{to(L.goal,22.6*T-2,3.5*T-40,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
+   if(v===2){// r3: the door stays one step ahead of you, hopping up the platforms; the floor goes from the far end as soon as the hole opens, and the first platform gives way after you land
+     L.b.push(B(21.5,3.5,2.5,.5,{st:'w'}));popT(L,21.5,.8,3.5);const g=L.goal;
+     const hop=(x,y,sp=760)=>{to(g,g.x,g.y-56,sp);sfx.jump();L.tm.push({t:.09,f:()=>to(g,x*T-2,y*T-40,sp)});};
+     L.trig.push({w:p=>cpx(p)>9*T,f:()=>{hop(14.7,10);msg='Hop!';msgGood=false;msgT=.6;}});
+     L.trig.push({w:p=>cpx(p)>11.7*T,f:()=>{shake=.28;fl3.slice().reverse().forEach((t,i)=>L.tm.push({t:.04+i*.03,f:()=>{t.ay=2400;if(i%3===0)sfx.crumble();}}));}});
+     L.trig.push({w:p=>p.gr===p1,f:()=>{hop(gx,6,900);p1.trem=.5;sfx.crumble();L.tm.push({t:.5,f:()=>{p1.ay=2400;sfx.trap();}});}});
+     L.trig.push({w:p=>p.gr===top||(cpx(p)>20.1*T&&p.y<8*T&&!p.og),f:()=>{hop(22.6,3.5,700);msg='Up here!';msgGood=false;msgT=1;}});}
    return L;}},
  {name:'The workshop',tease:'Mind the gap. And the ceiling.',rounds:5,make(v=0){const L=base();L.dado=1;if(v===0)L.zz=[6];
    if(v>=3)return workshop(L,v);
@@ -519,7 +536,7 @@ const LEVELS=[
      L.trig.push({w:()=>L.inv>0,f:()=>{L.tm.push({t:.35,f:rain},{t:1,f:()=>{msg='Side effect: syringes.';msgGood=false;msgT=1.3;}});}});}
    decoy(L,24,22);const sy=v===1?[[18.5,21.8,0,0],[22.5,25.6,0,1],[22.5,26.7,.35,1],[26.5,29.8,0,0]]:[[18.5,21.8,0,1],[22.5,25.6,0,0],[22.5,26.7,.35,0],[26.5,29.8,0,1]];
    for(const [a,x,d,m] of sy){const q=syr(x,m);L.h.push(q);L.trig.push({w:p=>cpx(p)>a*T,f:()=>{L.tm.push({t:d,f:()=>{q.ay=3000;sfx.trap();}});}});}
-   L.h.push(guard(33,v===1?-120:-85,v===2?31.2:30.5,35,NURSE2));
+   L.h.push(guard(33,v===1?-120:-85,v===2?31.2:30.5,35,NURSE2,{chat:NCHAT}));
    if(v===1)L.apples=[[34.3,-1]];
    L.signs.push({x:2.4*T,t:'Meds round'},{x:(v===2?26.2:16)*T,t:v===2?'Dessert!':'Free samples'});L.goal=goalAt(36);return L;}},
  {name:'Padded cell',tease:'Soft walls. Hard level.',rounds:3,make(v=0){const L=base('hosp',34);
@@ -543,9 +560,9 @@ const LEVELS=[
    else if(v===1){const d=L.dark;bhole(L,0,23,()=>{const c=(L.t+d.ph)%(d.on+d.off),shut=c>.15&&c<d.on-.3;return shut?[9.6,9.6,30]:[7.4,11.8,30];});}
    // r3: the opposite of round 1: from afar the floor looks whole, it opens as you come closer, and wider still while you are in the air above it
    else bhole(L,0,23,p=>{const x=p?cpx(p)/T:0,w=(p&&!p.og?2.05:1.85)*(1-ss01(Math.abs(x-10),1.4,4.6));return[10-w,10+w,p&&!p.og?40:9];});L.b.push(B(25.3,GY,h0-25.3,2),hole,B(h1,GY,40-h1,2));
-   const n1=guard(17,80,13,21.5,NURSE,{syr:true});L.h.push(n1);
+   const n1=guard(17,80,13,21.5,NURSE,{syr:true,chat:NCHAT,cn:2});L.h.push(n1);
    if(v===1)thrower(L,n1,['fake','lo','hi','lo','fake','hi'],{rng:7,cd:1.4,fl:'Made you jump.'});
-   if(v===2){thrower(L,n1,['lo','lo','hi','fake'],{rng:7.5,cd:1.25,sp:420});const n2=guard(29,-90,26.5,33.5,NURSE2,{syr:true});L.h.push(n2);thrower(L,n2,['hi','fake','lo','hi'],{rng:7,cd:1.3,d:.4,fl:'Boo.'});}
+   if(v===2){thrower(L,n1,['lo','lo','hi','fake'],{rng:7.5,cd:1.25,sp:420});const n2=guard(29,-90,26.5,33.5,NURSE2,{syr:true,chat:NCHAT,cn:3.5});L.h.push(n2);thrower(L,n2,['hi','fake','lo','hi'],{rng:7,cd:1.3,d:.4,fl:'Boo.'});}
    if(v!==2){const [px,pt,sx,st]=v===1?[27,26,31,29.4]:[28.5,27.4,33.3,30];
      const sp={k:'sp',dir:'up',x:px*T,y:GY*T+2,w:T,h:24,vx:0,vy:0,ay:0};L.h.push(sp);L.trig.push({w:p=>cpx(p)>pt*T,f:()=>{to(sp,sp.x,GY*T-sp.h,700);sfx.trap();}});
      const s1=syr(sx);L.h.push(s1);L.trig.push({w:p=>cpx(p)>st*T,f:()=>{s1.ay=3000;sfx.trap();}});}
@@ -554,14 +571,14 @@ const LEVELS=[
    L.signs.push({x:2.4*T,t:'Save electricity'});L.goal=goalAt(38.3);return L;}},
  {name:'The head doctor',tease:'Discharge day. If you can run.',win:'Discharged! …Wait. Through the drain?',rounds:3,make(v=0){const L=base('hosp',56);
    const be=v===2?46:44,belt=B(34,GY,be-34,2,{st:'cv',conv:0});L.b.push(B(0,GY,34,2),belt,B(be,GY,56-be,2));L.props=[{k:'wc',x:11*T},{k:'iv',x:47*T}];
-   L.sx=3*T;const doc=guard(.3,0,null,null,DOCTOR,{h:46,y:GY*T-46,boss:'doctor',line:'Time for your check-up!'});L.h.push(doc);
+   L.sx=3*T;const doc=guard(.3,0,null,null,DOCTOR,{h:46,y:GY*T-46,boss:'doctor',line:'Time for your check-up!',chat:DCHAT,cn:1.2});L.h.push(doc);
    L.trig.push({w:p=>cpx(p)>5*T,f:()=>{doc.say=2.2;sfx.whistle();L.tm.push({t:.35,f:()=>{doc.vx=v===2?204:198;doc.run=1;}});}});
    const c1=cart(12,0);L.h.push(c1);L.trig.push({w:p=>cpx(p)>7.6*T,f:()=>{c1.vx=-230;sfx.trap();}});
    const [px,pt]=v===1?[16.2,14.8]:[15,13.6];
    const sp={k:'sp',dir:'up',x:px*T,y:GY*T+2,w:T,h:24,vx:0,vy:0,ay:0,safe:v===2};L.h.push(sp);L.trig.push({w:p=>cpx(p)>pt*T,f:()=>{to(sp,sp.x,v===2?GY*T-9:GY*T-sp.h,700);sfx.trap();}});
    if(v===2)L.h.push({k:'sp',dir:'down',x:13.9*T,y:370,w:4*T,h:22,vx:0,vy:0,ay:0,inv:true});
    const a=syr(21.2,v!==2),b=syr(22.4,v===2);L.h.push(a,b);L.trig.push({w:p=>cpx(p)>18*T,f:()=>{a.ay=3000;L.tm.push({t:v===2?.3:.15,f:()=>{b.ay=3000;}});sfx.trap();}});
-   L.trig.push({w:p=>cpx(p)>25*T,f:()=>{L.h.push(guard((camX+W)/T+.3,-160,null,null,NURSE2,{run:1}));sfx.whistle();}});
+   L.trig.push({w:p=>cpx(p)>25*T,f:()=>{L.h.push(guard((camX+W)/T+.3,-160,null,null,NURSE2,{run:1,chat:NCHAT,cn:.2}));sfx.whistle();}});
    if(v===2)L.trig.push({w:p=>cpx(p)>32.4*T,f:()=>{belt.conv=-300;sfx.trap();}});
    else L.trig.push({w:p=>p.gr===belt,f:()=>{belt.conv=v===1?320:-300;sfx.trap();if(v===1){msg='Wheee!';msgGood=false;msgT=1;}}});
    const wt=v===1?44.6:47.5;L.trig.push({w:p=>cpx(p)>wt*T,f:()=>{L.goal.op=1.4;L.h.push(guard(53.4,-120,null,null,WARDEN,{h:50,y:GY*T-50,boss:'warden',run:1,say:1.6,line:'Going somewhere?'}));sfx.whistle();}});
@@ -721,7 +738,10 @@ const SAY=[['Back you go.','Nice try, pal.','Up we go.'],['Again?','Didn\'t we j
   ['Want a season ticket?','We could put a bed here.','I\'m on my break!'],['We named the trap after you.','Same time tomorrow?','Legend.']];
 const envSuf=()=>L.env==='hosp'?'_h':L.env==='sewer'?'_s':'';
 const SSAY=['Ew. You stink.','Shower first.','Who escapes through the sewers?!','Hold your nose.','Back you go, stinky.'];
-const HSAY=['Time for your meds.','Back to bed.','Doctor\'s orders.','Open wide.','Visiting hours are over.','Nurse! He\'s out again.'];
+const HSAY=['Time for your meds.','Back to bed, sweetie.','Doctor\'s orders.','Open wide.','Cocoa before lights out?','Did we have a nice little walk?','Nurse! He\'s out again.'];
+/* staff small talk while they patrol or chase (nurses: overly sweet room service; the head doctor: a shrink who never stops the session) */
+const NCHAT=['Good morning, Mr {m}! Did you sleep well?','Would you like a coffee?','A little snack, maybe?','What can I do for you, dear?','Biscuit with your pills?','Extra pillow? Extra pudding?','Tea? Herbal? Sedative?','You look tired. Nap time?'];
+const DCHAT=['Hello, Mr {m}. How are we feeling today?','Our session is at four. I\'ll be waiting.','And how does that make you feel?','Tell me about your mother.','Let\'s talk about all this… running.','Interesting. Very interesting.','The couch is free. Lie down.','Same time next week?'];
 const WINS=[['Too easy? Wait for it.','Beginner\'s luck.','Suspiciously easy.'],['Next sector!','Not bad.','Lucky.'],['Finally!','About time.','Took you long enough.'],['Only {n} tries!','The guards are relieved.','Miracle!']];
 /* music: an original sneaky loop in A minor, generated live (no audio files) */
 let music=save.music!==false,mg=null,mNext=0,mStep=0,mKey='',nbuf=null;
@@ -761,7 +781,7 @@ function mPlay(k,st,t,sd){const c=MTR[k],bar=(st>>4)&3,s=st&15,B=st>=64,base=57+
   if(c.dr){if(s===0||s===8||(B&&s===10))mKick(t,.22*c.dr);if(s===4||s===12)mNoise(t,.12,.09*c.dr,1800,.7);if(s%2===0)mNoise(t,.03,.03*c.dr,8000,.8);}
   if(c.drip&&s===6&&bar%2===0)mTone(86+((st*7)%5),t,.09,'sine',.04);
   if(c.clank&&(s===14||(B&&s===6)))mNoise(t,.07,.05,5200,9);}
-function musicTick(){if(!ac||!sound||!music||state==='escape'||state==='leap')return;const k=state==='title'||state==='map'||state==='end'||state==='mode'||state==='runend'?'menu':state==='intro'?'sneak':L?'S'+sectorOf(idx):'menu';
+function musicTick(){if(!ac||ac.state!=='running'||!sound||!music||state==='escape'||state==='leap')return;const k=state==='title'||state==='map'||state==='end'||state==='mode'||state==='runend'?'menu':state==='intro'?'sneak':L?'S'+sectorOf(idx):'menu';
   const now=ac.currentTime;if(k!==mKey){mKey=k;mStep=0;mNext=Math.max(mNext,now+.05);}if(mNext<now-.25)mNext=now+.05;
   const sd=60/MTR[k].bpm/4;while(mNext<now+.15){mPlay(k,mStep,mNext,sd);mNext+=sd;mStep=(mStep+1)%128;}}
 function duck(v=.18,ms=900){if(!mg||!ac||!music)return;const t=ac.currentTime;mg.gain.cancelScheduledValues(t);mg.gain.setValueAtTime(v,t);mg.gain.linearRampToValueAtTime(.9,t+ms/1000);}
@@ -772,8 +792,6 @@ function say(list){let m;for(let i=0;i<5;i++){m=pick(list);if(m!==lastMsg)break;
 const KA=.35,KB=.4,KC=.15,KD=.55,KE=.25,KT=KA+KB+KC+KD+KE;
 const camClamp=v=>Math.max(0,Math.min(L.w-W,v));
 function load(i,keepCam){L=LEVELS[i].make(LEVELS[i].rounds?round:0);P={x:L.sx,y:L.sy,w:28,h:30,vx:0,vy:0,og:false,co:0,face:1,gr:null,t:0,bnc:false};parts=[];jbuf=0;if(!keepCam)camX=camClamp(cpx(P)-W*.42);}
-// the first arrest on a level always plays in full; after that, Jump speeds it up (flash mode)
-function skipKo(){if(!ko||tries<=1||ko.fast)return;ko.fast=true;sfx.jump();}
 /* prison map */
 const unlocked=()=>save.won?LEVELS.length-1:save.top;
 /* stars: 1 for clearing a level, 2 for 10 catches or fewer, 3 for 3 or fewer (all rounds counted); best of each level is kept */
@@ -938,7 +956,6 @@ function press(){
   else if(state==='map'){if(pickOpen)pickHero(pickSel);else if(statsOpen){statsOpen=false;sfx.bonk();}else startLevel(mapSel);}
   else if(state==='end'){if(escT>.6)openMap(LEVELS.length-1);}
   else if(state==='escape'){if(save.escSeen||escT>7.6)escEnd();}
-  else if(state==='dead')skipKo();
   else if(state==='play')jbuf=.12;
   else if(state==='win'&&L.clear&&L.clearT-timer>.7)timer=Math.min(timer,.05);}
 // the caught prisoner bursts into pixels of his own colours: mostly his outfit, a bit of skin, hair and shoes
@@ -1001,7 +1018,7 @@ function crossNote(cause){const x=Math.round(cpx(P)),y=Math.round(Math.min(P.y+P
 function stTick(dt){const s=save.st;s.t+=dt;stSave+=dt;
   if(K.l||K.r||K.j)idleT=0;else if(P.og&&Math.abs(P.vx)<5){idleT+=dt;if(idleT>=60&&!s.idle){s.idle=1;achCheck();}}
   if(stSave>15){stSave=0;const h=new Date().getHours();if(h>=2&&h<5&&!s.ns){s.ns=1;achCheck();}store();}}
-function die(cause='any',src){if(state!=='play')return;if(src&&src.inv)src.shown=true;state='dead';tries++;runD++;if(RUN)RUN.deaths++;else{save.deaths++;save.tries=tries;}
+function die(cause='any',src){if(state!=='play')return;if(src&&src.inv)src.shown=true;if(src&&src.k==='sp'&&src.tx!=null){src.x=src.tx;src.y=src.ty;src.tx=null;src.vx=src.vy=0;}/* a spike that pops and kills is shown fully out, so you see what got you */state='dead';tries++;runD++;if(RUN)RUN.deaths++;else{save.deaths++;save.tries=tries;}
   {const s=save.st;s.n++;s.d[cause]=(s.d[cause]|0)+1;s.lv[idx]=(s.lv[idx]|0)+1;if(L.t<1)s.qd=1;crossNote(cause);}store();achCheck();shake=.3;punch=.45;
   if(RUN&&RUN.mode==='hard'){heroBurst(cpx(P),Math.min(P.y+P.h/2,H-10),18);duck();sfx.dieX(cause);sfx.sad();hcFail();return;}
   const g=L.goal,near=Math.abs(cpx(P)-(g.x+22))<110&&!L.fake;
@@ -1098,6 +1115,7 @@ function step(dt){
   for(const h of L.h){if(h.par){h.x=h.par.x+h.ox;h.y=h.par.y+h.oy;continue;}
     if(h.k==='sl'){h.x=h.c+h.amp*Math.sin(L.t*2*Math.PI/h.per+h.ph)-40;continue;}
     if(h.fire>0)h.fire-=dt;if(h.say>0)h.say-=dt;
+    if(h.chat&&!(h.say>0)&&P&&state==='play'){h.cn=(h.cn==null?1.4:h.cn)-dt;if(h.cn<=0&&Math.abs(h.x+h.w/2-cpx(P))<10*T){let m;do m=pick(h.chat);while(m===h.line&&h.chat.length>1);h.line=m.replace('{m}',heroName());h.say=2.2;h.cn=2.4+Math.random();}}
     if(h.jolt>0)h.jolt-=dt;if(h.wig>0){h.wig-=dt;h.x=h.x0+(h.wig>0?Math.sin(L.t*55)*2.5:0);}
     if((h.k==='rt'||h.k==='ct')&&!h.ay){const c=h.x+h.w/2;if(!L.b.some(b=>b.solid&&c>=b.x&&c<=b.x+b.w&&Math.abs(b.y-(h.y+h.h))<6)){if(L.wash&&h.k==='ct'&&!h.bn){h.bn=1;h.vx=-h.vx*.8;h.x+=h.vx*.06;h.jolt=.35;shake=Math.max(shake,.12);sfx.thud();burst(h.x+h.w/2,h.y+6,'#e6eaf0',8);}else{h.ay=1800;h.vx*=.4;}}}
     mv(h,dt);
@@ -2091,7 +2109,8 @@ function drawTitle(){const t=titleT;
   for(const[w,y,col] of [['ORANGE',-52,'#f1ede4'],['ESCAPE',50,'#e8493f']]){cx.font=TITLE.replace('58px','104px');cx.lineJoin='round';cx.lineWidth=14;cx.strokeStyle='#05070c';cx.strokeText(w,0,y+6);cx.strokeText(w,0,y);cx.fillStyle=col;cx.fillText(w,0,y);}
   cx.restore();cx.globalAlpha=1;
   if(t>.9){cx.textAlign='center';cx.textBaseline='middle';cx.globalAlpha=.6+.4*Math.sin(clock*4);cx.font=UI(26,700);cx.fillStyle='#ffd24a';cx.fillText(modeOpen()?(mqC.matches?'Tap a mode':'◀ ▶ to choose, Space to start'):mqC.matches?'Tap to start':'Press Space to start',W/2,508);
-    cx.globalAlpha=1;cx.font=UI(16);cx.fillStyle='#8f98a3';cx.fillText('20 levels · '+LEVELS.reduce((a,l)=>a+(l.rounds||1),0)+' rounds · zero mercy',W/2,540);}}
+    cx.globalAlpha=1;if(sound&&(!ac||ac.state!=='running')){cx.font=UI(15,700);cx.textAlign='left';cx.fillStyle='rgba(233,236,239,.55)';cx.fillText(mqC.matches?'♪ Tap for sound':'♪ Click for sound',18,540);cx.textAlign='center';}
+    cx.font=UI(16);cx.fillStyle='#8f98a3';cx.fillText('20 levels · '+LEVELS.reduce((a,l)=>a+(l.rounds||1),0)+' rounds · zero mercy',W/2,540);}}
 const INTRO_LEN=10.4,CAPS=[[.4,'Cell block A. 2:47 a.m.'],[3.2,'The guard? Asleep. As usual.'],[6.1,'Shhh...'],[8.2,'Time to leave.']];
 function introPrisoner(t){const sm=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
   if(t<1.6)return{x:240,f:1,p:'stand'};
@@ -2265,7 +2284,6 @@ function drawScene(){
   if(L&&idx>=7&&/^(play|dead|win|leap)$/.test(state)){const k=idx>=18?.2:idx>=13?.06:.12,a=k*(.5+.5*Math.sin(clock*4.2));if(a>.005){const g=cx.createLinearGradient(0,0,0,130);g.addColorStop(0,`rgba(230,40,35,${a})`);g.addColorStop(1,'rgba(230,40,35,0)');cx.fillStyle=g;cx.fillRect(FR()[0],0,FR()[2],130);}}
   if(state!=='title'&&state!=='end'&&state!=='runend'){hudW=pill(HL,50,`Level ${idx+1}/${LEVELS.length} · ${LEVELS[idx].name}${LEVELS[idx].rounds?` · ${round+1}/${LEVELS[idx].rounds}`:''}`,'l',true);if(RUN)runPill();else pill(HR,50,`Caught: ${save.deaths}`,'r');}
   storyDraw();
-  if(state==='dead'&&ko&&tries>1&&!ko.fast&&ko.t>.3){cx.globalAlpha=.75;cx.font=UI(18);const t='Jump  ▸▸  faster';pill(W/2-(cx.measureText(t).width+24)/2,H-46,t,'l');cx.globalAlpha=1;}
   if(msgT>0&&(state==='dead'||state==='win'||state==='play')){cx.globalAlpha=Math.min(1,msgT*2);cx.font=TITLE.replace('58px','50px');cx.textAlign='center';cx.textBaseline='middle';
     cx.lineWidth=8;cx.strokeStyle='rgba(16,20,26,.75)';cx.strokeText(msg,W/2,H/2-60);cx.fillStyle=msgGood?'#ffd24a':'#e8493f';cx.fillText(msg,W/2,H/2-60);cx.globalAlpha=1;}
   if(punch>0){const a=punch/.45,g=cx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);g.addColorStop(0,'rgba(200,30,30,0)');g.addColorStop(1,`rgba(200,30,30,${.35*a})`);cx.fillStyle=g;cx.fillRect(...FR());}
