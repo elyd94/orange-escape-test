@@ -295,7 +295,7 @@ const LEVELS=[
      drop(L,17,13.7);decoy(L,19.4,18);L.goal=goalAt(22);}
    else if(v===1){// the sleeping guard is not asleep: once you sneak past him he jumps up, and the door runs back behind him
      L.zz=[13];L.b.push(B(0,GY,6,2),B(8,GY,16,2));
-     L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.zz=null;const g=guard(12.6,150,8.1,23.9,GUARD1,{run:true,say:1.8,line:'Hey! I saw that!'});L.h.push(g);sfx.whistle();shake=.2;}});
+     L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.zz=null;const g=guard(12.6,150,8.1,23.9,SLEEPER,{run:true,say:1.8,line:'Hey! I saw that!'});L.h.push(g);sfx.whistle();shake=.2;}});
      L.goal=goalAt(22);L.trig.push({w:p=>cpx(p)>20.4*T,f:()=>goBack(L,2.6)});
      drop(L,10.2,8.6);}
    else{L.b.push(B(0,GY,8,2),B(16,GY,8,2));mhole(L,8,16,2,120,p=>cpx(p)>3*T);pop(L,18.6,1,16.9);
@@ -1082,6 +1082,8 @@ const GUARD3={...GUARD1,goatee:false,skin:'#7b4b2d',hair:'#141210',beard:false,f
 const WARDEN={legs:'#34373d',body:'#3d4148',arms:'#3d4148',shoe:'#121316',skin:'#e6bd9c',hair:'#b9bdc2',brow:'#a2a7ad',stache:true,beard:true,bald:true,sides:true,tie:true,tall:1.2,thin:.9};
 const APPLE={...GUARD1,goatee:false,skin:'#e9b993',hair:'#2e2620',brow:'#c9a24e',freck:false,fat:true,tall:1.2,bald:true,rank:true,stub:false,apple:true,armR:0,wisps:true,glasses:true,glc:'#8e959e'};
 const BUFF={...GUARD1,goatee:false,skin:'#d7a47c',hair:'#121010',beard:false,freck:false,fat:false,vt:true,grin:true,fade:true,lbeard:true,tall:1.08};
+// the old guard who sleeps on his chair (same man as sleeper()): shaved head, grey beard, V torso
+const SLEEPER={...GUARD1,goatee:false,freck:false,fat:false,vt:true,bald:true,gbeard:'#9a968f',skin:'#e2ad88',hair:'#9a968f',brow:'#8a857e',spread:.2};
 const CHIEF={...GUARD1,goatee:false,skin:'#ebc4a3',hair:'#a9adb3',beard:false,freck:false,fat:false,buzz:true,rank:true,tall:1.18,thin:.88,stache:'walrus',hold:'radio'};
 /* the prisoner's idle bob: its speed drifts at random between slow and a bit quicker */
 const lean={ph:0,v:7,to:7,next:0};
@@ -1333,6 +1335,8 @@ function person(x,b,face,t,pal,pose,sc=.85){
     cx.strokeStyle='rgba(255,255,255,.35)';cx.lineWidth=.45;cx.beginPath();cx.moveTo(2.4,-33);cx.quadraticCurveTo(5,-33.4,7.6,-33);cx.stroke();}
   else if(pal.stache){cx.fillStyle=pal.hair;cx.fillRect(1.5,-33.2,6,2);}
   if(pal.lbeard){cx.fillStyle=`rgba(22,18,16,${pal.lba||.45})`;cx.beginPath();cx.arc(0,-35.5,8.6,Math.PI*.02,Math.PI*.8);cx.lineTo(-2,-37);cx.fill();cx.fillRect(1.5,-33.4,6.5,1.4);}
+  if(pal.gbeard){cx.fillStyle=pal.gbeard;cx.beginPath();cx.moveTo(-7.4,-31.8);cx.quadraticCurveTo(-5.5,-25,3,-23);cx.quadraticCurveTo(10.5,-24.5,9.4,-31.4);cx.lineTo(8.2,-31.6);cx.quadraticCurveTo(6,-30,3,-30.4);cx.lineTo(-3.5,-30.6);cx.closePath();cx.fill();
+    cx.beginPath();cx.moveTo(1.5,-32.6);cx.quadraticCurveTo(5,-34.4,8.6,-32.4);cx.lineTo(8.4,-31.2);cx.quadraticCurveTo(5,-32.4,1.8,-31.2);cx.closePath();cx.fill();}
   if(pal.beard){cx.beginPath();cx.arc(0,-35,8.5,Math.PI*.08,Math.PI*.62);cx.lineTo(0,-35);cx.fill();cx.fillStyle=pal.skin;cx.fillRect(1.5,-32.4,5,1.6);}
   if(pal.goatee){cx.fillStyle=pal.hair;cx.beginPath();cx.moveTo(2.4,-30);cx.quadraticCurveTo(5.4,-29.2,8.2,-30.4);cx.quadraticCurveTo(8,-26.6,5.2,-25.4);cx.quadraticCurveTo(3,-26.6,2.4,-30);cx.closePath();cx.fill();}
   if(pal.wtf){// googly eyes that don't match: a big one staring up, a small one looking elsewhere
