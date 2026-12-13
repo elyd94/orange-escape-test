@@ -369,8 +369,8 @@ const LEVELS=[
      L.trig.push({w:p=>cpx(p)>7.4*T,f:()=>{f.ay=2400;sfx.trap();}});pop(L,15,1,14);
      const s1=syr(15.5);L.h.push(s1);L.trig.push({w:p=>L.back&&cpx(p)<18.2*T,f:()=>{s1.ay=3000;}});
      L.trig.push({w:p=>cpx(p)>18.6*T,f:()=>goBack(L,12.2)});}
-   else{const h=B(4.8,GY,1.6,2);L.b.push(B(0,GY,4.8,2),h,B(6.4,GY,.6,2),B(17,GY,7,2));mhole(L,7,17,2,100,p=>cpx(p)>3.5*T);
-     L.trig.push({w:p=>L.back&&cpx(p)<7.5*T,f:()=>{h.ay=2400;sfx.trap();}});
+   else{const h=B(4.6,GY,2.4,2);L.b.push(B(0,GY,4.6,2),h,B(17,GY,7,2));mhole(L,7,17,2,100,p=>cpx(p)>3.5*T);
+     L.trig.push({w:p=>L.back&&p.og&&p.gr===h,f:()=>{h.ay=2400;sfx.trap();}});/* on the way back, the floor before the door gives way under your feet: jump into the door from the far side */
      L.signs.push({x:3.4*T,t:'Exit this way'});L.goal=goalAt(21.5);pop(L,19,1,18);
      L.trig.push({w:p=>cpx(p)>19.5*T,f:()=>goBack(L,3.6)});}
    return L;}},
