@@ -497,7 +497,9 @@ const LEVELS=[
    const hb=B(bx,0,3,1,{st:'k',solid:false,vis:false,hid:true});hb.y=GY*T-120;L.b.push(hb);
    L.h.push(guard(gx,gv,ga,gb,GUARD3,{say:1e9,line:'Wesh les brozzers!',beam:true}));
    if(v===2){L.b.push(B(0,GY,16.5,2),B(21.5,GY,2.5,2));mhole(L,16.5,21.5,1.8,100,p=>cpx(p)>14.5*T);
-     L.goal=goalAt(22.6);L.trig.push({w:p=>cpx(p)>21.6*T,f:()=>goBack(L,15.9)});}
+     L.goal=goalAt(22.6);L.trig.push({w:p=>cpx(p)>21.6*T,f:()=>goBack(L,15.9)});
+     /* ...and the sleeping guard next to where it lands wakes up as you come back near him: he patrols right in front of the door */
+     L.trig.push({w:p=>L.back&&cpx(p)<19.6*T,f:()=>{L.zz=null;const w=guard(15,0,6,16.4,SLEEPER,{say:1.4,line:'Huh?! I wasn\'t sleeping!'});L.h.push(w);sfx.whistle();shake=.2;L.tm.push({t:.45,f:()=>{w.vx=150;w.run=true;}});}});}
    else{L.b.push(B(0,GY,24,2));const [sx,tx]=v===1?[17.5,16.7]:[16,15.2];pop(L,sx,1,tx);
      if(v===1){L.trig.push({w:p=>cpx(p)>15*T,f:()=>{L.goal.op=1.2;sfx.whistle();}});// feint: the door sound, but nobody comes out
        L.trig.push({w:p=>cpx(p)>18.3*T,f:()=>{L.goal.op=1.2;L.h.push(guard(22.9,-190,null,null,GUARD2,{run:1}));sfx.whistle();}});}
@@ -526,7 +528,10 @@ const LEVELS=[
    if(v===2){mhole(L,14,20,1.8,100,p=>cpx(p)>12.5*T);L.b.push(B(20,GY,10,2));}else L.b.push(B(14,GY,16,2));
    for(let i=30;i<42;i++)L.b.push(B(i,GY,1,2,{tile:i}));
    const [h0,h1,gx]=v===1?[45,48.9,49.3]:v===0?[0,0,49.5]:[45.5,47,48.6];
-   if(v===2){L.b.push(B(42,GY,9,2));L.h.push({k:'sp',dir:'down',x:44.2*T,y:392,w:4.2*T,h:20,vx:0,vy:0,ay:0,inv:true});}
+   if(v===2){const qf=B(44.2,GY,4.2,2);L.b.push(B(42,GY,2.2,2),qf,B(48.4,GY,2.6,2));L.h.push({k:'sp',dir:'down',x:44.2*T,y:392,w:4.2*T,h:20,vx:0,vy:0,ay:0,inv:true});
+     /* the floor before the door shakes and rumbles as if it were about to give way... it holds: jumping is what kills here */
+     L.trig.push({w:p=>cpx(p)>44.4*T,f:()=>{qf.trem=2.6;shake=.22;sfx.crumble();for(const d of [.35,.8,1.3,1.8])L.tm.push({t:d,f:()=>{if(qf.trem>0){sfx.crumble();shake=Math.max(shake,.12);}}});}});
+     let lt=0;L.trig.push({w:()=>{const dt=L.t-lt;lt=L.t;if(qf.trem>0){if(Math.random()<dt*40)parts.push({x:qf.x+Math.random()*qf.w,y:GY*T-2,vx:(Math.random()-.5)*70,vy:-90-Math.random()*190,l:.6,c:pick(['#7c776e','#5d646d','#a19b90']),s:3+Math.random()*3.5,rot:Math.random()*6,vr:(Math.random()-.5)*10});if(Math.random()<dt*9)dust(qf.x+Math.random()*qf.w,GY*T,3,45);}return false;},f:()=>{}});}
    else if(v===0){const lip=B(44.2,GY,.6,2),hole=B(44.8,GY,4,2);L.b.push(B(42,GY,2.2,2),lip,hole,B(48.8,GY,2.2,2));
      L.trig.push({w:p=>cpx(p)>44.2*T,f:()=>{hole.ay=3600;hole.solid=false;sfx.trap();L.tm.push({t:.13,f:()=>{lip.ay=3600;lip.solid=false;}});}});}
    else{const hole=B(h0,GY,h1-h0,2);L.b.push(B(42,GY,h0-42,2),hole,B(h1,GY,51-h1,2));
@@ -1670,6 +1675,9 @@ function night45(L,v){L.b.push(B(0,GY,24,2));L.goal=goalAt(22.8);L.signs.push({x
   if(v===3){// r4: his torch dies ('stupid battery')... and comes back on when you are right in front of him. Then: shh! land near the sleeping guard and he wakes up
     hbAt(8.5);L.trig.push({w:p=>cpx(p)>2.6*T,f:()=>{g.beam=false;g.line='*click* …stupid battery.';sfx.bonk();}});
     L.trig.push({w:p=>!g.beam&&Math.abs(g.x+g.w/2-cpx(p))<2.4*T,f:()=>{g.beam=true;g.line='Ha! There it is.';sfx.zap();shake=.15;L.tm.push({t:1.3,f:()=>{g.line='Wesh les brozzers!';}});}});
+    /* ...and once he is behind you (or you behind him), he stops: 'Hm?'... and turns round. Whoever lingers within reach of his torch is caught */
+    let turned=0;L.trig.push({w:p=>{if(!g.beam||turned||!p.og)return false;const d=cpx(p)-(g.x+g.w/2),f=Math.sign(g.vx)||1;return d*f<0&&Math.abs(d)>.9*T&&Math.abs(d)<2.6*T;},
+      f:()=>{turned=1;const sv=g.vx;g.vx=Math.sign(sv)*.01;g.line='Hm? Who\'s there?';g.say=1.3;sfx.rattle();L.tm.push({t:.55,f:()=>{g.vx=-sv;sfx.zap();}},{t:2.4,f:()=>{g.line='Wesh les brozzers!';}});}});
     pop(L,16,1,15.2);L.zz=[20.1];let pog=true;
     L.trig.push({w:p=>{const land=p.og&&!pog;pog=p.og;return !!L.zz&&land&&Math.abs(cpx(p)-20.1*T)<1.7*T;},f:()=>{L.zz=null;L.h.push(guard(20.1,cpx(P)<20.1*T?-150:150,6,23.6,SLEEPER,{run:true,say:2,line:'Huh?! I wasn\'t sleeping!'}));sfx.whistle();shake=.2;}});}
   else{// r5: the sleeping guard sleepwalks at you under a hidden block (a big jump bonks: back off, or hop low), then the door guard runs out
