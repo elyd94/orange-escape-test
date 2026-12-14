@@ -430,7 +430,7 @@ const LEVELS=[
    L.goal=goalAt(12);L.signs.push({x:4*T,t:'The door is right there…'});
    const gx=v===1?20.5:v===2?21.5:22.2;
    if(v===0)L.trig.push({w:p=>p.gr===top,f:()=>{top.trem=1.7;shake=.22;sfx.crumble();L.tm.push({t:.3,f:sfx.crumble},{t:.65,f:sfx.crumble},{t:1.05,f:sfx.crumble});}});if(v!==2)L.trig.push({w:p=>cpx(p)>9*T,f:()=>{to(L.goal,gx*T-2,6*T-40,v===1?800:520);sfx.trap();}});
-   if(v===1)L.trig.push({w:p=>p.gr===top||(L.on2&&p.gr!==st2&&cpx(p)>st2.x+st2.w-8),f:()=>{goBack(L,3,GY,1.6);L.erode=L.t+ERD;}});
+   if(v===1)L.trig.push({w:p=>p.gr===top||(L.on2&&p.gr!==st2&&cpx(p)>st2.x+st2.w-8),f:()=>{goBack(L,3,GY,1.6);L.erode=L.t+ERD+1;}});/* the floor starts eroding 1 s later than in the other levels */
    if(v===0)popT(L,21.2,.9,6);
    if(v===1)popT(L,12,.9,10,()=>L.back);
    if(v===2){// r3: the door stays one step ahead of you, hopping up the platforms; the floor goes from the far end as soon as the hole opens, and the first platform gives way after you land
