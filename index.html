@@ -330,7 +330,8 @@ const thrower=(L,n,pat,o={})=>{let i=0,nt=o.d||1.2,wd=null;const rng=(o.rng||8)*
     if(state!=='play'||!P)return false;const dx=cpx(P)-(n.x+n.w/2);
     if(wd==null&&L.t>nt&&Math.abs(dx)<rng&&Math.abs(dx)>1.2*T){wd=L.t;n.sv=n.vx||n.sv;n.vx=Math.sign(dx)*.01;n.wind=1;sfx.rattle();}
     if(wd!=null&&L.t-wd>.42){const q=pat[i++%pat.length],f=Math.sign(dx)||1;n.wind=0;
-      if(q!=='fake'){L.h.push(dart(f>0?n.x+n.w:n.x-30,q==='hi'?GY*T-78:GY*T-24,f*sp));sfx.needle();}else{n.line=o.fl||'…nah.';n.say=.8;}
+      if(q==='pill'){L.h.push({k:'pl',x:f>0?n.x+n.w:n.x-18,y:GY*T-24,w:18,h:12,vx:f*sp*.75,vy:0,ay:0,safe:true});sfx.needle();}/* a pill: no harm done... the controls swap */
+      else if(q!=='fake'){L.h.push(dart(f>0?n.x+n.w:n.x-30,q==='hi'?GY*T-78:GY*T-24,f*sp));sfx.needle();}else{n.line=o.fl||'…nah.';n.say=.8;}
       wd=null;nt=L.t+cd;L.tm.push({t:.3,f:()=>{n.vx=n.sv||n.vx;}});}
     return false;},f:()=>{}});return n;};
 /* a syringe that rattles like a harmless decoy... but drops on whoever reaches it without having stood still (0.4 s) in the last 1.6 s */
@@ -379,6 +380,145 @@ function workshop(L,v){
     L.trig.push({w:p=>cpx(p)>18.2*T,f:()=>{hole.trem=1.2;sfx.crumble();shake=.15;L.tm.push({t:.32,f:()=>{eg.ay=2400;sfx.trap();}});}});decoy(L,20.9,19.6);popT(L,19.35,.85);
     L.signs.push({x:3.4*T,t:'Just a tiny hole'},{x:11.8*T,t:'Wait for it'});}
   L.goal=goalAt(22);return L;}
+/* levels 10 to 20, rounds 4 and 5: compact rooms, one new surprise each */
+function meds45(L,v){L.w=24*T;L.props=[{k:'iv',x:19.5*T}];
+  if(v===3){// r4: compulsory meds: a wall of pills too tall to jump (controls swapped), then a trolley, a hole that widens as you come, and a late syringe
+    L.b.push(B(0,GY,14,2),B(17.6,GY,6.4,2));bhole(L,14,17.6,p=>[15.2-1.2*ss01(p?cpx(p)/T:0,10.8,13.4),17.4,10]);
+    for(const x of [5.4,6.05,6.7])for(const y of [16,60,104])L.h.push({k:'pl',x:x*T-9,y:GY*T-y,w:18,h:12,vx:0,vy:0,ay:0,safe:true});
+    const c=cart(12.4,0);L.h.push(c);L.trig.push({w:p=>cpx(p)>8.8*T,f:()=>{c.vx=-230;sfx.trap();}});
+    drop(L,20.2,18.6);L.goal=goalAt(21.6);L.signs.push({x:2.4*T,t:'Meds: compulsory'});}
+  else{// r5: the nurse at the door throws pills (controls swapped) and syringes at you; the natural landing after the hole hides a spike; the door runs back past her
+    L.b.push(B(0,GY,9.6,2),B(11.6,GY,12.4,2));decoy(L,6,4.4);popT(L,13,1.1);
+    const n=guard(20,-40,18.6,21.2,NURSE2,{syr:true,chat:NCHAT,cn:3});L.h.push(n);thrower(L,n,['pill','hi','pill','lo'],{rng:10,cd:1.35,d:1.4,fl:'Open wide.'});
+    L.goal=goalAt(22.6);L.trig.push({w:p=>cpx(p)>21.7*T,f:()=>goBack(L,16.8)});L.signs.push({x:2.4*T,t:'Free samples'});}
+  return L;}
+function pad45(L,v){L.w=26*T;const R=v===4;
+  /* a high padded wall to bounce over (r5: the pad is the reversed kind, so holding Jump is what fails), then a floor that looks like any other... but bounces you into the ceiling spikes */
+  L.b.push(B(0,GY,4,2),pad(4,4,R?{rev:true,bed:900}:{bed:560}),B(8.6,9,1,3,{st:'k'}),B(9.6,GY,R?4.4:5.4,2));
+  const bx=R?14:15;L.b.push(B(bx,GY,2.2,2,{bed:900}),B(bx+2.2,GY,26-bx-2.2,2));L.h.push({k:'sp',dir:'down',x:(bx-.4)*T,y:262,w:3.6*T,h:24,vx:0,vy:0,ay:0});
+  if(v===3)drop(L,20.4,18.8);else L.trig.push({w:p=>cpx(p)>21.8*T,f:()=>goBack(L,14.2)});/* r5: the door lands right on the bouncy floor: jump into it */
+  L.goal=goalAt(23);L.signs.push({x:1.2*T,t:'Hold Jump to bounce higher'});return L;}
+function dark45(L,v){L.w=26*T;
+  if(v===3){// r4: the lights flicker, a nurse throws syringes in the dark; then the light switch... and the light shows you the hole right in front of you
+    L.dark={on:1.3,off:1.5,ph:.2};const hf=B(20.8,GY,1.6,2);L.b.push(B(0,GY,9,2),B(11.2,GY,9.6,2),hf,B(22.4,GY,3.6,2));
+    const n=guard(16,-60,14,18.4,NURSE,{syr:true,chat:NCHAT,cn:2.5});L.h.push(n);thrower(L,n,['fake','lo','hi','lo'],{rng:7,cd:1.3,d:2.6,fl:'Boo.'});
+    L.trig.push({w:p=>cpx(p)>19.4*T,f:()=>{L.dark=null;hf.ay=2400;sfx.trap();msg='Lights on!';msgGood=true;msgT=.9;}});
+    L.goal=goalAt(23.6);L.signs.push({x:2.4*T,t:'Save electricity'},{x:18.6*T,t:'Light switch'});}
+  else{// r5: in the dark you can't see the guard's torch beam... it still catches you. Then a full blackout, a hidden spike, and the door runs back into his round, over the spike
+    L.dark={on:1,off:1.8,ph:.4};L.b.push(B(0,GY,7,2),B(8.8,GY,17.2,2));L.h.push(guard(15,-70,11.6,16.8,GUARD2,{beam:true}));
+    L.trig.push({w:p=>cpx(p)>17.4*T,f:()=>{L.black=true;sfx.bonk();}});popT(L,19.6,1);
+    L.goal=goalAt(23.2);L.trig.push({w:p=>cpx(p)>22.2*T,f:()=>goBack(L,15.2)});L.signs.push({x:2.4*T,t:'Save electricity'});}
+  return L;}
+function doc45(L,v){L.w=30*T;L.props=[{k:'wc',x:6*T},{k:'iv',x:25*T}];L.sx=3*T;
+  const doc=guard(.3,0,null,null,DOCTOR,{h:46,y:GY*T-46,boss:'doctor',line:'Time for your check-up!',chat:DCHAT,cn:1.2});L.h.push(doc);
+  L.trig.push({w:p=>cpx(p)>5*T,f:()=>{doc.say=2.2;sfx.whistle();L.tm.push({t:.35,f:()=>{if(!doc.lp){doc.vx=v===3?205:200;doc.run=1;}}});}});hopper(L,doc);
+  const crumble=(a,n)=>{let rn=0;for(let i=0;i<n;i++){const t=B(a+i,GY,1,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{t.trem=.2;sfx.crumble();if(!rn++){msg='Run!';msgGood=false;msgT=.8;}L.tm.push({t:.16,f:()=>{t.ay=2600;t.solid=false;}});}});}};
+  if(v===3){// r4: the floor crumbles behind you, then the travelator runs backwards as soon as you step on it (jump along it: the doctor is right behind); a syringe, a trolley at the door
+    const belt=B(15,GY,6,2,{st:'cv',conv:0});L.b.push(B(0,GY,11,2),belt,B(21,GY,9,2));crumble(11,4);
+    L.trig.push({w:p=>p.gr===belt,f:()=>{belt.conv=-320;sfx.trap();msg='Wrong way!';msgGood=false;msgT=.8;}});
+    drop(L,23.2,21.6);L.trig.push({w:p=>cpx(p)>22.4*T,f:()=>{L.h.push(cart(29.4,-250));sfx.trap();}});
+    L.goal=goalAt(28.6);L.signs.push({x:3*T,t:'Discharge this way'},{x:16*T,t:'Travelator'});}
+  else{// r5: the doctor takes a shortcut: one huge leap over your head, and he comes back at you from the front. Then the floor crumbles, and the door runs back over the hole
+    L.b.push(B(0,GY,17,2),B(21,GY,9,2));crumble(17,4);
+    L.trig.push({w:p=>cpx(p)>10*T,f:()=>{doc.lp=1;doc.line='Shortcut!';doc.say=1.2;doc.vx=0;sfx.whistle();const x=16.2*T,top=GY*T-46-230;to(doc,doc.x,top,1200);
+      L.tm.push({t:.2,f:()=>{to(doc,x,top,1300);}},{t:.62,f:()=>{to(doc,x,GY*T-46,1100);}},{t:.86,f:()=>{doc.vx=-190;doc.a=T;doc.b=29*T;doc.line='Say aah!';doc.say=1;}});}});
+    L.goal=goalAt(27.6);L.trig.push({w:p=>cpx(p)>26.6*T,f:()=>goBack(L,22)});L.signs.push({x:3*T,t:'Discharge this way'});}
+  return L;}
+function drain45(L,v){L.w=26*T;
+  if(v===3){// r4: an alligator in the first gap (wait for it), a rat from behind, then the grate gives way... with a second alligator under it
+    const g1=B(15.4,GY,2,2,{st:'grate'});L.b.push(B(0,GY,6,2),B(8.4,GY,7,2),g1,B(17.4,GY,8.6,2));
+    gator(L,7.2,4.8);L.trig.push({w:p=>cpx(p)>10.4*T,f:()=>{L.h.push(rat(camX/T-.8,280));sfx.trap();}});
+    L.trig.push({w:p=>cpx(p)>14.6*T,f:()=>{g1.ay=2400;sfx.trap();}});gator(L,16.4,14.7);
+    L.h.push(jet(20.5,330,48,150,'u',1.6,.7));L.goal=goalAt(24);L.signs.push({x:1.4*T,t:'Mind the gap'});}
+  else{// r5: a raft that sinks under you, a steam pipe, a grate that drops behind you... and the door runs back into the steam, rats on your heels
+    const rf=raft(6.2,1.6,{sink:45}),g1=B(15,GY,2,2,{st:'grate'});L.b.push(B(0,GY,5,2),rf,B(9,GY,6,2),g1,B(17,GY,9,2));
+    L.h.push(jet(10,410,3*T,66,'r',2.4,1.1));L.trig.push({w:p=>cpx(p)>15.3*T,f:()=>{g1.ay=2400;sfx.trap();}});
+    L.goal=goalAt(23.4);L.trig.push({w:p=>cpx(p)>22.4*T,f:()=>{goBack(L,11.4);for(const d of [.5,1.2])L.tm.push({t:d,f:()=>{L.h.push(rat(25.4,-260));sfx.trap();}});}});
+    L.signs.push({x:1.4*T,t:'All aboard'});}
+  return L;}
+function rat45(L,v){L.w=28*T;
+  if(v===3){// r4: a rat rides the raft (it blocks the way off), a hidden block caps your jump over the rats, then a raft that sinks
+    const rf=raft(5,2.2,{vx:90,a:5*T,b:12*T});L.b.push(B(0,GY,5,2),rf,B(12,GY,6,2),raft(18.6,1.6,{sink:34}),B(20.6,GY,7.4,2));
+    L.h.push(rat(0,0,{par:rf,ox:rf.w-26,oy:-14}));
+    const hb=B(13.4,0,2.6,1,{st:'k',solid:false,vis:false,hid:true});hb.y=GY*T-110;L.b.push(hb);
+    L.trig.push({w:p=>cpx(p)>12.6*T,f:()=>{for(const d of [.2,1.1,2])L.tm.push({t:d,f:()=>{L.h.push(rat(17.2,-250));sfx.trap();}});}});
+    L.goal=goalAt(25.8);L.signs.push({x:1.4*T,t:'All aboard'});}
+  else{// r5: three rafts that sink as soon as you touch them (no stopping), rats from behind, steam, an alligator... and the door runs back over its pool
+    L.b.push(B(0,GY,6,2),raft(6.8,1.4,{sink:50}),raft(9.4,1.4,{sink:50}),raft(12,1.4,{sink:50}),B(14.2,GY,6.4,2),B(22.4,GY,5.6,2));
+    L.trig.push({w:p=>cpx(p)>15.2*T,f:()=>{for(const d of [0,.8])L.tm.push({t:d,f:()=>{L.h.push(rat(13.6,300));sfx.trap();}});}});
+    L.h.push(jet(16.8,330,48,150,'u',1.6,.6,0),jet(18.6,330,48,150,'u',1.6,.6,.8));gator(L,21.5,18.1);
+    L.goal=goalAt(26.2);L.trig.push({w:p=>cpx(p)>25.3*T,f:()=>goBack(L,16)});L.trig.push({w:p=>L.back&&cpx(p)<23.6*T,f:()=>{gator(L,21.5,0);}});
+    L.signs.push({x:1.4*T,t:'All aboard'},{x:14.6*T,t:'Rats behind you'});}
+  return L;}
+function boil45(L,v){L.w=26*T;
+  if(v===3){// r4: the floor vent stays quiet if you walk over it and blows if you jump it (the sign says the opposite); then the vents speed up once you're among them
+    L.b.push(B(0,GY,26,2));
+    const fv=jet(8,330,48,150,'u',1,0,0,{broken:true});L.h.push(fv);L.trig.push({w:p=>{if(!p.og&&Math.abs(cpx(p)-8*T-24)<1.6*T&&!(fv.fire>0)){fv.fire=.5;sfx.zap();}return false;},f:()=>{}});
+    const js=[jet(12,330,48,150,'u',1.5,.6,0),jet(14.2,330,48,150,'u',1.5,.6,.5),jet(16.4,330,48,150,'u',1.5,.6,1)];L.h.push(...js);
+    L.trig.push({w:p=>cpx(p)>12.6*T,f:()=>{for(const j of js){j.per=.9;j.on=.36;}sfx.zap();msg='Pressure rising!';msgGood=false;msgT=.9;}});
+    L.trig.push({w:p=>cpx(p)>18*T,f:()=>{L.h.push(rat(24.6,-230));sfx.trap();}});drop(L,21.4,19.8);decoy(L,23,21.6);
+    L.goal=goalAt(24.4);L.signs.push({x:1.2*T,t:'Low pipes'},{x:5.4*T,t:'Don\'t step on the vents'});}
+  else{// r5: the grate drops, the vents keep time... the 'safe' pipe blasts twice, and the door runs back behind the vents with rats coming
+    const g1=B(10,GY,2,2,{st:'grate'});L.b.push(B(0,GY,10,2),g1,B(12,GY,14,2));L.trig.push({w:p=>cpx(p)>10.2*T,f:()=>{g1.ay=2400;sfx.trap();}});
+    L.h.push(jet(14.5,330,48,150,'u',1.2,.5,0),jet(16.5,330,48,150,'u',1.2,.5,.4),jet(18.5,330,48,150,'u',1.2,.5,.8));
+    const bj=jet(22,410,2.5*T,66,'l',1,0,0,{broken:true});L.h.push(bj);
+    L.trig.push({w:p=>cpx(p)>20.6*T,f:()=>{bj.fire=1.2;sfx.zap();}});
+    L.goal=goalAt(24.4);L.trig.push({w:p=>cpx(p)>23.5*T,f:()=>{goBack(L,13);L.tm.push({t:.75,f:()=>{bj.fire=1;sfx.zap();}});for(const d of [.6,1.5])L.tm.push({t:d,f:()=>{L.h.push(rat(25.4,-240));sfx.trap();}});}});
+    L.signs.push({x:1.2*T,t:'Low pipes'},{x:19.4*T,t:'This pipe is safe'});}
+  return L;}
+function sluice45(L,v){L.w=28*T;const lg=(x,w,o={})=>B(x,GY,w,.45,{st:'log',...o});
+  if(v===3){// r4: a log, a shell that bites, another log; the gate starts closing as you land (hurry)... and a syringe for whoever slows down after it
+    L.b.push(B(0,GY,4,2),lg(4,2,{vx:110,a:4*T,b:10.4*T}),B(10.8,GY,1.6,.5,{st:'gback',bite:.6}),lg(17.2,2,{vx:-110,a:12.8*T,b:19.2*T}),B(19.2,GY,8.8,2));
+    const gate=B(22.6,0,1,11,{st:'bars'});gate.y=-gate.h-14;L.b.push(gate);
+    L.trig.push({w:p=>cpx(p)>19.6*T,f:()=>{to(gate,gate.x,GY*T-gate.h,330);sfx.trap();msg='Gate closing!';msgGood=false;msgT=1;}});
+    drop(L,24.6,23.4);L.goal=goalAt(26.2);L.signs.push({x:1.2*T,t:'Hop on'},{x:19.4*T,t:'Sluice gate'});}
+  else{// r5: a rock with teeth, then the gate drops, rises, drops... in rhythm (whoever is under it is crushed), and an alligator in the last gap
+    L.b.push(B(0,GY,4,2),lg(4,2,{vx:110,a:4*T,b:9.6*T}),B(9.6,GY-.3,1.8,.7,{st:'rock',bite:.6}),B(13.4,GY,10.6,2),B(25.8,GY,2.2,2));
+    const gate=B(19,0,1,11,{st:'bars'});gate.y=-gate.h-14;L.b.push(gate);const up=-gate.h-14,dn=GY*T-gate.h;let on=0,gs=up;
+    L.trig.push({w:p=>cpx(p)>15.6*T,f:()=>{on=L.t;sfx.whistle();msg='Gate test in progress';msgGood=false;msgT=1.1;}});
+    L.trig.push({w:()=>{if(on){const c=(L.t-on)%2.4,want=c<1.1?dn:up;if(want!==gs){gs=want;to(gate,gate.x,want,want===dn?1100:700);if(want===dn)sfx.trap();}}return false;},f:()=>{}});
+    gator(L,24.9,23.2);L.goal=goalAt(26.4);L.signs.push({x:1.2*T,t:'Hop on'});}
+  return L;}
+function storm45(L,v){L.w=30*T;
+  const wave={k:'wv',x:-290,y:120,w:280,h:440,vx:0,vy:0,ay:0};L.h.push(wave);
+  L.trig.push({w:p=>cpx(p)>3*T,f:()=>{wave.vx=v===3?185:165;sfx.whistle();msg='RUN!';msgGood=false;msgT=1;}});
+  if(v===3){// r4: the raft only casts off once you are on it (slower than you: wait at its front), rats ahead, steam, then the grate gives way at the foot of the ledge
+    const rf=raft(7.4,1.6,{vx:0,a:7.4*T,b:12.2*T}),g1=B(21.4,GY,1.6,2,{st:'grate'});L.b.push(B(0,GY,7,2),rf,B(12.6,GY,8.8,2),g1,B(23,10,7,4));
+    L.trig.push({w:p=>p.gr===rf,f:()=>{rf.vx=150;msg='Cast off!';msgGood=true;msgT=.7;}});
+    L.trig.push({w:p=>cpx(p)>13.2*T,f:()=>{L.h.push(rat(20.6,-240));sfx.trap();}});L.h.push(jet(17,330,48,150,'u',1.3,.5,.3));
+    L.trig.push({w:p=>cpx(p)>21.5*T,f:()=>{g1.ay=2400;sfx.trap();}});L.goal=goalAt(28,10);L.signs.push({x:2.4*T,t:'Manhole ahead'});}
+  else{// r5: a sinking raft, steam... and the door climbs to the top of the steps as you reach it, the wave speeds up and rats come running down the steps
+    L.b.push(B(0,GY,7,2),raft(8.2,1.6,{sink:40}),B(11,GY,11,2),B(22,10,2,4),B(24.4,8,5.6,6));
+        L.h.push(jet(14.6,330,48,150,'u',1.2,.45,0),jet(17.4,330,48,150,'u',1.2,.45,.6));
+    L.goal=goalAt(19.8);L.trig.push({w:p=>cpx(p)>18.6*T,f:()=>{to(L.goal,27.4*T-2,8*T-40,520);sfx.trap();msg='Up here!';msgGood=false;msgT=1;wave.vx=240;for(const d of [0,2])L.tm.push({t:d,f:()=>{L.h.push(rat(28.4,-230,{y:8*T-14}));sfx.trap();}});}});
+    L.signs.push({x:2.4*T,t:'Manhole ahead'});}
+  return L;}
+function yard45(L,v){L.w=28*T;
+  const late=(tx,k=.62)=>L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{brick(L,cpx(P)+P.vx*k);sfx.trap();}});/* a brick aimed where you are going to be: change pace */
+  if(v===3){// r4: a searchlight that locks on and follows you (keep moving), bricks that fall where you will be, a tile that gives way
+    const t=B(20,GY,1,2);L.b.push(B(0,GY,9,2),B(11,GY,9,2),t,B(21,GY,7,2));
+    const sl=spot(-2,0,1);L.h.push(sl);let lt=0;L.trig.push({w:p=>{const dt=L.t-lt;lt=L.t;if(L.t>1.2&&state==='play'){const d=cpx(p)-sl.c;sl.c+=Math.sign(d)*Math.min(Math.abs(d),165*dt);}return false;},f:()=>{}});
+    L.trig.push({w:p=>cpx(p)>2*T,f:()=>{msg='Searchlight: locked on';msgGood=false;msgT=1;}});
+    late(4);late(13);late(17.4);L.trig.push({w:p=>p.gr===t,f:()=>{L.tm.push({t:.08,f:()=>{t.ay=2400;sfx.trap();}});}});
+    L.goal=goalAt(25.6);L.signs.push({x:3*T,t:'Fresh air!'});}
+  else{// r5: a sliding hole, bricks where you will be, a guard on patrol (jump him)... and the door runs back past him
+    L.b.push(B(0,GY,7,2),B(16,GY,12,2));mhole(L,7,16,2,110,p=>cpx(p)>5*T);
+    late(10.5);late(14.2);L.h.push(guard(21,-80,19,23.4,GUARD1,{chat:['Lovely evening.','Nobody out here. Nobody.'],cn:2.4}));
+    L.goal=goalAt(26.2);L.trig.push({w:p=>cpx(p)>25.3*T,f:()=>goBack(L,17.4)});L.signs.push({x:3*T,t:'Fresh air!'},{x:9*T,t:'Falling bricks'});}
+  return L;}
+function wall45(L,v){L.w=30*T;
+  const fence=B(8,8,1,4,{st:'fence'});L.b.push(B(0,GY,30,2),B(5,11.5,2,.5,{st:'bed',bed:1000}),fence);L.h.push({k:'bw',x:0,y:0,w:T+6,h:19,vx:0,vy:0,ay:0,par:fence,ox:-3,oy:-17});
+  const p1=B(17,10,2.2,.5,{st:'w'}),p2=B(19.6,8,2.2,.5,{st:'w'}),p3=B(22.2,6,2.2,.5,{st:'w'});L.b.push(p1,p2,p3);
+  L.trig.push({w:p=>cpx(p)>11.6*T,f:()=>{L.h.push(guard(9.2,175,null,null,WARDEN,{h:50,y:GY*T-50,boss:'warden',line:'Going somewhere?',run:1,say:2}));sfx.whistle();}});/* the warden steps out from behind the fence once you are past it */
+  const fall=(q,d)=>L.trig.push({w:p=>p.gr===q,f:()=>{q.trem=d;sfx.crumble();L.tm.push({t:d,f:()=>{q.ay=2400;sfx.trap();}});}});
+  if(v===3){// r4: every plank of the scaffold gives way under you, and on the top one a brick comes for you
+    fall(p1,.5);fall(p2,.5);fall(p3,.6);L.trig.push({w:p=>p.gr===p3,f:()=>{L.tm.push({t:.2,f:()=>{brick(L,cpx(P));sfx.trap();}});}});L.goal=goalAt(23.4,6);}
+  else{// r5: the fence grows as you come near (bounce anyway); up top, the door climbs one more plank... and the one you stand on goes
+    const p4=B(24.8,4,2.2,.5,{st:'w'});L.b.push(p4);
+    L.trig.push({w:p=>cpx(p)>4.2*T,f:()=>{fence.h=5.4*T;to(fence,fence.x,6.6*T,260);sfx.trap();msg='Fence upgrade.';msgGood=false;msgT=1;}});
+    fall(p1,.45);fall(p2,.45);L.h.push(spot(18.6,1.6,2.4));L.goal=goalAt(23.2,6);
+    L.trig.push({w:p=>!p.og&&cpx(p)>21.2*T&&p.y<8*T,f:()=>{to(L.goal,25.8*T-2,4*T-40,600);sfx.trap();msg='Up here!';msgGood=false;msgT=.9;}});fall(p3,.5);}
+  L.signs.push({x:2.4*T,t:'Over the fence'},{x:14*T,t:'Over the wall'});return L;}
 const LEVELS=[
  {name:'Cell block A',tease:'Easy. Probably.',rounds:5,make(v=0){const L=base();L.cell=true;
    if(v===3){// the floor shakes but holds (walk on); jumping over it opens the pit where you land; after the spike the landing spot gives way
@@ -567,7 +707,7 @@ const LEVELS=[
    if(v===2){L.trig.push({w:p=>cpx(p)>28.4*T,f:()=>goBack(L,18.4)});const s2=syr(21);L.h.push(s2);L.trig.push({w:p=>L.back&&cpx(p)<24.25*T,f:()=>{s2.ay=3000;}});}
    if(v===1)L.apples=[[2.4,1]];
    L.signs.push({x:1.6*T,t:'Welcome! Form 27B first'},{x:8.2*T,t:v===1?'Floor is dry. Promise.':'Caution: wet floor'});L.goal=goalAt(30.5);return L;}},
- {name:'Meds round',tease:'Take your meds. Trust us.',rounds:3,make(v=0){const L=base('hosp',38);
+ {name:'Meds round',tease:'Take your meds. Trust us.',rounds:5,make(v=0){const L=base('hosp',38);if(v>=3)return meds45(L,v);
    if(v===1){const f=B(17,GY,2,2);L.b.push(B(0,GY,11,2),B(13.4,GY,3.6,2),f,B(19,GY,19,2));L.trig.push({w:p=>cpx(p)>16.4*T,f:()=>{f.ay=2400;sfx.trap();}});}
    else if(v===0){L.b.push(B(13.4,GY,24.6,2));bhole(L,0,13.4,p=>[11.4-2*ss01(p?cpx(p)/T:0,7.6,9.6),13.4,14]);}
    else{L.b.push(B(15.5,GY,22.5,2));bhole(L,0,15.5,p=>[11,13.4+1.6*ss01(p?cpx(p)/T:0,10.6,12.6),14]);}
@@ -582,7 +722,7 @@ const LEVELS=[
    L.h.push(guard(33,v===1?-120:-85,v===2?31.2:30.5,35,NURSE2,{chat:NCHAT}));
    if(v===1)L.apples=[[34.3,-1]];
    L.signs.push({x:2.4*T,t:'Meds round'},{x:(v===2?26.2:16)*T,t:v===2?'Dessert!':'Free samples'});L.goal=goalAt(36);return L;}},
- {name:'Padded cell',tease:'Soft walls. Hard level.',rounds:3,make(v=0){const L=base('hosp',34);
+ {name:'Padded cell',tease:'Soft walls. Hard level.',rounds:5,make(v=0){const L=base('hosp',34);if(v>=3)return pad45(L,v);
    // r1 hold Jump on the big pad and on the landing pad; r2 holding Jump makes you bounce LOWER; r3 the landing pad gives way, jump off it at once
    const R=v===1,lp=v===2?B(20,GY,3,2,{st:'pad',bed:0,pad:true}):pad(20,3,{rev:R,bed:R?520:560});
    const ft=B(26.2,GY,1,2);L.b.push(B(0,GY,5,2),pad(5,8,{rev:R}),pad(13,1,{y:(R?10.5:10)*T,h:(R?1.5:2)*T,bed:R?1120:700,rev:R}),lp,pad(23,2.2,{bed:1250,rev:R}),B(25.2,GY,1,2),ft,B(27.2,GY,6.8,2));
@@ -594,7 +734,7 @@ const LEVELS=[
    // r3: the door runs back to the edge of the trampoline; just as you reach for it, the floor in front of it gives way (jump onto the door, not onto the pad)
    if(v===2){L.trig.push({w:p=>cpx(p)>30.6*T,f:()=>goBack(L,25.3)});L.trig.push({w:p=>L.back&&cpx(p)<28.4*T,f:()=>{ft.trem=.3;sfx.crumble();L.tm.push({t:.12,f:()=>{ft.ay=2400;sfx.trap();}});}});}
    L.signs.push({x:2.4*T,t:'Hold Jump to bounce higher'});L.goal=goalAt(32);return L;}},
- {name:'Lights out',tease:'Don\'t be scared of the dark.',rounds:3,make(v=0){const L=base('hosp',40);L.dark=v===1?{on:1.6,off:1.8,ph:.2}:{on:1.3,off:1.7,ph:.2};
+ {name:'Lights out',tease:'Don\'t be scared of the dark.',rounds:5,make(v=0){const L=base('hosp',40);if(v>=3)return dark45(L,v);L.dark=v===1?{on:1.6,off:1.8,ph:.2}:{on:1.3,off:1.7,ph:.2};
    const [h0,h1,ht,bk]=v===1?[34.6,36.4,34.4,33.4]:[35.6,37.1,35.4,v===2?30:34.2];
    const hole=B(h0,GY,h1-h0,2);
    // r1: the shy hole closes as you walk up to it; any jump near it (going, coming back, half-way across) throws it wide open at once
@@ -612,7 +752,7 @@ const LEVELS=[
    L.trig.push({w:p=>cpx(p)>bk*T,f:()=>{L.black=true;sfx.bonk();}});
    L.trig.push({w:p=>cpx(p)>ht*T,f:()=>{hole.ay=2400;sfx.trap();}});
    L.signs.push({x:2.4*T,t:'Save electricity'});L.goal=goalAt(38.3);return L;}},
- {name:'The head doctor',tease:'Discharge day. If you can run.',win:'Discharged! …Wait. Through the drain?',rounds:3,make(v=0){const L=base('hosp',56);
+ {name:'The head doctor',tease:'Discharge day. If you can run.',win:'Discharged! …Wait. Through the drain?',rounds:5,make(v=0){const L=base('hosp',56);if(v>=3)return doc45(L,v);
    const be=v===2?46:44,belt=B(34,GY,be-34,2,{st:'cv',conv:0});L.b.push(B(0,GY,26.6,2),B(30.6,GY,3.4,2),belt,B(be,GY,56-be,2));
    /* all rounds: the floor gives way under your feet, tile by tile, right where the nurse makes you jump (the doctor hops the gap) */
    let rn=0;for(let i=0;i<4;i++){const t=B(26.6+i,GY,1,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{t.trem=.2;sfx.crumble();if(!rn++){msg='Run!';msgGood=false;msgT=.8;}L.tm.push({t:.16,f:()=>{t.ay=2600;t.solid=false;}});}});}L.props=[{k:'wc',x:11*T},{k:'iv',x:47*T}];
@@ -632,7 +772,7 @@ const LEVELS=[
    else L.trig.push({w:p=>cpx(p)>51.2*T,f:()=>goBack(L,45.6)});/* r2: the door runs back past the warden */
    L.signs.push({x:3*T,t:'Discharge this way'},{x:31*T,t:'Travelator'});L.goal=goalAt(53.5);return L;}},
  /* sector E: underground, the sewers under the prison */
- {name:'The drain',tease:'It smells like freedom. Sort of.',rounds:3,make(v=0){const L=base('sewer',46);
+ {name:'The drain',tease:'It smells like freedom. Sort of.',rounds:5,make(v=0){const L=base('sewer',46);if(v>=3)return drain45(L,v);
    const g1=B(30,GY,2,2,{st:'grate'});L.b.push(B(0,GY,8,2),B(10.5,GY,8.5,2),B(21.5,GY,8.5,2),g1,B(32,GY,14,2));
    L.h.push(jet(13,410,3*T,66,'r',2.4,1.1));
    L.trig.push({w:p=>cpx(p)>11.5*T,f:()=>{L.h.push(rat(18.2,-260));sfx.trap();}});
@@ -645,7 +785,7 @@ const LEVELS=[
    if(v===2)L.trig.push({w:p=>cpx(p)>43.6*T,f:()=>goBack(L,35)});
    else L.trig.push({w:p=>cpx(p)>40.8*T,f:()=>{L.goal.op=1.2;L.h.push(rat(45.4,-300));sfx.trap();}});
    L.signs.push({x:2.6*T,t:'Welcome to the sewers'},{x:34*T,t:'Rat crossing'});L.goal=goalAt(45);return L;}},
- {name:'Rat run',tease:'Rafts, rats and a lot of water.',rounds:3,make(v=0){const L=base('sewer',52);
+ {name:'Rat run',tease:'Rafts, rats and a lot of water.',rounds:5,make(v=0){const L=base('sewer',52);if(v>=3)return rat45(L,v);
    const hb=B(19.6,0,2.6,1,{st:'k',solid:false,vis:false,hid:true});hb.y=GY*T-110;
    const g1=B(48,GY,1.6,2,{st:'grate'});
    L.b.push(B(0,GY,6,2),raft(6,2.2,{vx:90,a:6*T,b:13*T}),raft(14,2,{sink:32}),raft(16.4,2.2,{vx:-80,a:16*T,b:22*T}),B(22,GY,12,2),B(36.5,GY,11.5,2),g1,B(49.6,GY,2.4,2),hb);
@@ -657,7 +797,7 @@ const LEVELS=[
    L.h.push(jet(40,330,48,150,'u',1.8,.75,jp[0]),jet(43,330,48,150,'u',1.8,.75,jp[1]),jet(46,330,48,150,'u',1.8,.75,jp[2]));
    if(v===2)L.trig.push({w:p=>cpx(p)>49.9*T,f:()=>goBack(L,44.4)});else L.trig.push({w:p=>cpx(p)>48.1*T,f:()=>{g1.ay=2400;sfx.trap();}});
    L.signs.push({x:1.4*T,t:'All aboard'},{x:25*T,t:v===1?'Rats ahead':'Rats behind you'});L.goal=goalAt(50.3);return L;}},
- {name:'Boiler room',tease:'Hot pipes. Hotter tempers.',rounds:3,make(v=0){const L=base('sewer',50);
+ {name:'Boiler room',tease:'Hot pipes. Hotter tempers.',rounds:5,make(v=0){const L=base('sewer',50);if(v>=3)return boil45(L,v);
    const gx=v===1?25:27,g1=B(gx,GY,2,2,{st:'grate'});L.b.push(B(0,GY,12,2),B(14.4,GY,gx-14.4,2),g1,B(gx+2,GY,48-gx,2),B(4,.9,6,8.6,{st:'k'}));
    L.h.push(jet(6,380,48,100,'u',1.6,.7,0),jet(8.2,380,48,100,'u',1.6,.7,.8));
    L.h.push(jet(16,410,3.5*T,66,'r',2,.9));
@@ -672,7 +812,7 @@ const LEVELS=[
    L.trig.push({w:p=>cpx(p)>46.2*T,f:()=>{fj.fire=1.1;sfx.zap();if(v===2)L.tm.push({t:1.25,f:()=>{fj.fire=1;sfx.zap();}});}});
    if(v===1)L.apples=[[30.6,-1]];
    L.signs.push({x:1.2*T,t:'Low pipes'},{x:19.6*T,t:'This pipe is safe'});L.goal=goalAt(48.6);return L;}},
- {name:'The sluice',tease:'Mind the gap. And the teeth.',rounds:3,make(v=0){const L=base('sewer',54);
+ {name:'The sluice',tease:'Mind the gap. And the teeth.',rounds:5,make(v=0){const L=base('sewer',54);if(v>=3)return sluice45(L,v);
    const lg=(x,w,o={})=>B(x,GY,w,.45,{st:'log',...o});
    const mid=v===0?lg(12.8,1.8,{sink:50}):v===1?B(12.8,GY-.3,1.8,.7,{st:'rock',bite:.6}):B(12.8,GY,1.8,.5,{st:'gback',bite:.6});
    L.b.push(B(0,GY,5,2),lg(5,2,{vx:110,a:5*T,b:12*T}),mid,lg(15.2,2,{vx:100,a:15.2*T,b:21*T}),lg(22.6,2,{vx:-90,a:22.6*T,b:27*T}),B(27,GY,9,2),B(36,GY,4.5,2),B(42.2,GY-.3,1.2,.7,{st:'rock'}),B(45,GY,9,2));
@@ -686,7 +826,7 @@ const LEVELS=[
    drop(L,51.7,49.3,0,v!==2);decoy(L,31,30);
    if(v===2)drop(L,50.3,49.3,.25);
    L.signs.push({x:1.2*T,t:'Hop on'},{x:28.5*T,t:v===1?'Gate: closing soon':'Sluice gate'});L.goal=goalAt(51.5);return L;}},
- {name:'The storm drain',tease:'A way up! And a very big wave.',win:'Daylight! …Wait. Still inside the walls.',rounds:3,make(v=0){const L=base('sewer',64);
+ {name:'The storm drain',tease:'A way up! And a very big wave.',win:'Daylight! …Wait. Still inside the walls.',rounds:5,make(v=0){const L=base('sewer',64);if(v>=3)return storm45(L,v);
    const g1=B(44,GY,2,2,{st:'grate'});L.b.push(B(0,GY,10,2),B(12.5,GY,9.5,2),v===1?raft(27,1.6,{vx:0,mv:1,a:23*T,b:28.6*T}):raft(25,1.6),B(30,GY,14,2),g1,B(46,GY,12.5,2),B(58.5,10,5.5,4));
    const wave={k:'wv',x:-290,y:120,w:280,h:440,vx:0,vy:0,ay:0};L.h.push(wave);
    L.trig.push({w:p=>cpx(p)>4*T,f:()=>{wave.vx=v===1?200:196;sfx.whistle();msg='RUN!';msgGood=false;msgT=1;}});
@@ -700,7 +840,7 @@ const LEVELS=[
    if(v===2){L.trig.push({w:p=>p.og&&p.y<10*T&&cpx(p)>60.7*T,f:()=>{to(L.goal,62.9*T-2,10*T-146,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});}
    L.signs.push({x:2.4*T,t:'Manhole ahead'});return L;}},
  /* sector F: the yard and the outer wall, the last stretch */
- {name:'The yard',tease:'Fresh air at last. Relax.',rounds:3,make(v=0){const L=base('out',40);L.gate=1;if(v===2)L.zzTower=1;
+ {name:'The yard',tease:'Fresh air at last. Relax.',rounds:5,make(v=0){const L=base('out',40);L.gate=1;if(v===2)L.zzTower=1;if(v>=3)return yard45(L,v);
    const crumble=(x,w=1)=>{const t=B(x,GY,w,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{L.tm.push({t:.08,f:()=>{t.ay=2400;sfx.trap();}});}});};
    const late=(tx,d=.45)=>L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{L.tm.push({t:d,f:()=>{brick(L,cpx(P));sfx.trap();}});}});
    if(v===0){const f=B(19,GY,2,2),ff=B(15,GY,4,2);L.b.push(B(0,GY,6.4,2),B(8.4,GY,6.6,2),ff,f,B(21,GY,8,2),B(31,GY,9,2));crumble(6.4,2);pop(L,11.4,1,10.3);
@@ -725,7 +865,7 @@ const LEVELS=[
      L.trig.push({w:p=>cpx(p)>12*T,f:()=>{brick(L,12*T+135);sfx.trap();}});
      L.h.push(spot(24,1.8,1.9),guard(35.4,-90,33.6,36.8,GUARD1,{beam:true}));}
    L.signs.push({x:3*T,t:'Fresh air!'},{x:(v===1?8.6:11)*T,t:'Falling bricks'},{x:(v===2?22.4:22)*T,t:'Searchlights on'});L.goal=goalAt(38.4);return L;}},
- {name:'The outer wall',tease:'Almost free. Almost.',rounds:3,make(v=0){const L=base('out',66);L.noLight=true;L.dawn=1;L.climb=1;L.noTower=[2];if(v===1)L.zzTower=1;
+ {name:'The outer wall',tease:'Almost free. Almost.',rounds:5,make(v=0){const L=base('out',66);L.noLight=true;L.dawn=1;L.climb=1;L.noTower=[2];if(v===1)L.zzTower=1;if(v>=3)return wall45(L,v);
    const [f0,f1,ft]=v===1?[53,55,53.4]:[55,57,55.4];const f=B(f0,GY,f1-f0,2);
    L.b.push(B(0,GY,12,2),f,B(f1,GY,66-f1,2));
    if(v===2){L.b.push(B(14,GY,18.5,2),B(39.5,GY,f0-39.5,2));mhole(L,32.5,39.5,2,110,p=>cpx(p)>31*T);}else L.b.push(B(14,GY,f0-14,2));
