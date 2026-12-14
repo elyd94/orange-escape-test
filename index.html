@@ -20,8 +20,8 @@
    PICTURE: the game itself, as large as the screen allows
    COLOUR and TYPE: concrete greys, prison red accent, guard navy; Black Ops One stencil for titles, Fredoka for the rest
    LAYOUT: modest title on top, game in the middle, help and buttons below; full screen in landscape on phones */
-:root{color-scheme:light dark;--bg:light-dark(#e6e4df,#13161a);--ink:light-dark(#1d232b,#e9ecef);--muted:light-dark(#555d66,#a3abb4);--frame:light-dark(#3d444d,#2a3037);--frame2:light-dark(#5b646f,#47505a);--accent:#d6332f;--btn:light-dark(#fff,#1d2228)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#e6e4df,#13161a);--ink:light-dark(#1d232b,#e9ecef);--muted:light-dark(#555d66,#a3abb4);--frame:light-dark(#3d444d,#2a3037);--frame2:light-dark(#5b646f,#47505a);--accent:#d6332f;--btn:light-dark(#fff,#1d2228)}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{width:min(1100px,100%);padding:18px 16px 10px;display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline;justify-content:space-between}
@@ -484,7 +484,7 @@ const LEVELS=[
  {name:'The infirmary',tease:'The doctor will see you now.',rounds:5,make(v=0){const L=base('hosp');if(v>=3)return infirm45(L,v);
    const bed=B(6,11.5,2,.5,{st:'bed',bed:v===2?0:980});L.b.push(bed,B(10,7,2,5,{st:'k'}));
    if(v===2){// r3: the bed is a fake, spikes come out of the mattress; the real one (a gurney) only rolls out after a moment
-     const fk={k:'sp',dir:'up',x:bed.x+4,y:bed.y+2,w:bed.w-8,h:24,vx:0,vy:0,ay:0};L.h.push(fk);L.trig.push({w:p=>p.gr===bed,f:()=>{bed.sq=.4;to(fk,fk.x,bed.y-22,1400);sfx.trap();}});
+     const fk={k:'sp',dir:'up',x:bed.x+4,y:bed.y+2,w:bed.w-8,h:24,vx:0,vy:0,ay:0,inv:true,fg:true};L.h.push(fk);L.trig.push({w:p=>p.gr===bed,f:()=>{bed.sq=.4;to(fk,fk.x,bed.y-22,1400);sfx.trap();}});
      const gu=B(8.1,11.5,1.6,.5,{st:'bed',bed:1150});gu.y=H+20;L.b.push(gu);
      L.trig.push({w:p=>cpx(p)>4*T,f:()=>{L.tm.push({t:1.1,f:()=>{to(gu,gu.x,11.5*T,560);sfx.trap();}});}});}
    const [a0,a1,b0,b1,c0,c1,gx]=v===1?[13,14.5,16,17.6,20.6,24,22]:v===2?[13.2,15.2,16.7,18.7,20.1,22,22.6]:[13.2,15.2,16.7,18.7,20.8,24,22];
@@ -526,13 +526,15 @@ const LEVELS=[
    L.signs.push({x:3*T,t:'Mind the lasers'},{x:(zx-3.4)*T,t:'This one is broken'},{x:31.5*T,t:'Keep running!'});L.goal=goalAt(gx);return L;}},
  /* sector D: the psych ward (hiding there during the lockdown) */
  {name:'Admissions',tease:'Lockdown outside. Welcome to the ward.',rounds:5,make(v=0){const L=base('hosp',33);if(v>=3)return adm45(L,v);
-   if(v===1)L.b.push(B(0,GY,14.6,2),B(16.8,GY,5.8,2,{ice:true}),B(22.6,GY,10.4,2));
+   if(v===1){const lip=B(13.4,GY,1.2,2);L.b.push(B(0,GY,13.4,2),lip,B(16.8,GY,5.8,2,{ice:true}),B(22.6,GY,10.4,2));L.trig.push({w:p=>p.gr===lip,f:()=>{lip.ay=2400;lip.solid=false;sfx.crumble();}});wetSign(L,21.2,16.8);}/* r2: the edge of the hole gives way under your feet; then the wet floor sign slides at you on the ice, just before the parked trolley */
    else{const e=B(13.4,GY,1.2,2,{ice:true});L.b.push(B(0,GY,10,2),B(10,GY,3.4,2,{ice:true}),e,B(16.8,GY,16.2,2));L.trig.push({w:p=>cpx(p)>13.2*T,f:()=>{e.ay=2400;e.solid=false;sfx.trap();}});}
    L.props=[{k:'wet',x:9.2*T},{k:'iv',x:20*T}];
    if(v===2){const s1=syr(5.5,1);L.h.push(s1);L.trig.push({w:p=>cpx(p)>2.24*T,f:()=>{s1.ay=3000;sfx.trap();}});}else decoy(L,5.5,3.8);
    if(v!==1)drop(L,9.2,5.9);
    else L.trig.push({w:p=>p.og&&Math.abs(p.vx)<60&&cpx(p)>2.6*T&&cpx(p)<10.5*T,f:()=>{const s=syr(0);s.x=cpx(P)-s.w/2;s.ay=3000;L.h.push(s);sfx.trap();}});
    const c1=cart(22.6,0);L.h.push(c1);if(v===2)L.trig.push({w:p=>cpx(p)>18*T,f:()=>{c1.vx=-230;sfx.trap();}});
+   if(v===2){wetSign(L,12.8,10,p=>cpx(p)>6.6*T);/* r3: the sign slides across the first wet patch and parks at its edge, right where you step on; the trolley you jumped bounces off the edge of the hole and comes back at you from behind */
+     L.trig.push({w:()=>{if(c1.vx<0&&c1.x<17*T){c1.vx=265;c1.jolt=.35;sfx.thud();shake=Math.max(shake,.12);}return false;},f:()=>{}});}
    if(v===0)L.trig.push({w:p=>cpx(p)>23.8*T,f:()=>{L.goal.op=1.4;sfx.whistle();L.tm.push({t:.45,f:()=>{const n=nurseTalk(L,guard(0,520,null,null,NURSE,{run:1}));n.x=camX-40;L.h.push(n);sfx.trap();}});}});
    else L.trig.push({w:p=>cpx(p)>(v===2?24.6:25.2)*T,f:()=>{L.goal.op=1.4;L.h.push(nurseTalk(L,guard(30.6,v===2?-165:-200,null,null,NURSE,{run:1})));sfx.whistle();}});
    if(v===2){L.trig.push({w:p=>cpx(p)>28.4*T,f:()=>goBack(L,18.4)});const s2=syr(21);L.h.push(s2);L.trig.push({w:p=>L.back&&cpx(p)<24.25*T,f:()=>{s2.ay=3000;}});}
@@ -1571,7 +1573,7 @@ function infirm45(L,v){L.b.push(B(10,7,2,5,{st:'k'}));L.signs.push({x:3.2*T,t:'D
     L.h.push({k:'sp',dir:'down',x:20.4*T,y:392,w:3.6*T,h:20,vx:0,vy:0,ay:0,inv:true});L.goal=goalAt(22);}
   else{// r5: the bed is a fake again and the gurney rolls out late; both rows rise; at the door a nurse throws syringes flat along the floor
     const bed=B(6,11.5,2,.5,{st:'bed',bed:0});L.b.push(bed,B(0,GY,24,2));
-    const fk={k:'sp',dir:'up',x:bed.x+4,y:bed.y+2,w:bed.w-8,h:24,vx:0,vy:0,ay:0};L.h.push(fk);L.trig.push({w:p=>p.gr===bed,f:()=>{bed.sq=.4;to(fk,fk.x,bed.y-22,1400);sfx.trap();}});
+    const fk={k:'sp',dir:'up',x:bed.x+4,y:bed.y+2,w:bed.w-8,h:24,vx:0,vy:0,ay:0,inv:true,fg:true};L.h.push(fk);L.trig.push({w:p=>p.gr===bed,f:()=>{bed.sq=.4;to(fk,fk.x,bed.y-22,1400);sfx.trap();}});
     const gu=B(8.1,11.5,1.6,.5,{st:'bed',bed:1150});gu.y=H+20;L.b.push(gu);L.trig.push({w:p=>cpx(p)>4*T,f:()=>{L.tm.push({t:1.1,f:()=>{to(gu,gu.x,11.5*T,560);sfx.trap();}});}});
     const A=sp(13.2,15.2),Bq=sp(16.7,18.7);L.trig.push({w:p=>!p.og&&cpx(p)>12*T,f:()=>{to(A,A.x,GY*T-A.h,900);to(Bq,Bq.x,GY*T-Bq.h,900);sfx.trap();}});
     const n=guard(23.5,-20,23.2,23.8,NURSE,{syr:true,chat:NCHAT,cn:3});L.h.push(n);thrower(L,n,['lo','hi','lo','fake'],{rng:6,cd:1.3,d:.6,fl:'Made you jump.'});L.goal=goalAt(21.4);}
@@ -1579,13 +1581,15 @@ function infirm45(L,v){L.b.push(B(10,7,2,5,{st:'k'}));L.signs.push({x:3.2*T,t:'D
 /* motion sensor: a laser that only fires when it sees you. 'walk': it sees you moving on the floor in front of it (jump through it). 'jump': it only sees you in the air (walk through it) */
 const sensor=(L,x,mode,r=1.8)=>{const s=lz(x,1,0,0,{broken:true,sens:mode});L.h.push(s);
   L.trig.push({w:p=>{const d=x*T-cpx(p);if(state==='play'&&d>-.3*T&&d<r*T&&(mode==='walk'?p.og&&Math.abs(p.vx)>20:!p.og)){if(!(s.fire>0))sfx.zap();s.fire=.12;}return false;},f:()=>{}});return s;};
+/* the yellow 'wet floor' sign: it slides at you along the wet floor as soon as you set foot on it, and stops at the edge of the wet patch */
+const wetSign=(L,x,stop,go)=>{const wf={k:'wf',x:x*T,y:GY*T-40,w:22,h:40,vx:0,vy:0,ay:0};L.h.push(wf);
+  L.trig.push({w:go||(p=>p.og&&p.gr&&p.gr.ice),f:()=>{wf.vx=-165;sfx.trap();msg='Careful, it\'s slippery!';msgGood=false;msgT=.9;}});
+  L.trig.push({w:()=>{if(wf.x<stop*T){wf.x=stop*T;wf.vx=0;}return false;},f:()=>{}});return wf;};
 /* level 9, rounds 4 and 5 */
 function adm45(L,v){L.w=24*T;
   if(v===3){// r4: the 'wet floor' sign slides at you on the wet floor. Then: take a number. Skip the queue and the door shuts and a nurse comes out; wait for your number... with a trolley on its way
     L.b.push(B(0,GY,4,2),B(4,GY,5.5,2,{ice:true}),B(9.5,GY,16.5,2));L.props=[{k:'iv',x:16*T}];
-    const wf={k:'wf',x:8.4*T,y:GY*T-40,w:22,h:40,vx:0,vy:0,ay:0};L.h.push(wf);
-    L.trig.push({w:p=>p.og&&p.gr&&p.gr.ice,f:()=>{wf.vx=-165;sfx.trap();msg='Careful, it\'s slippery!';msgGood=false;msgT=.9;}});
-    L.trig.push({w:()=>{if(wf.x<4*T){wf.x=4*T;wf.vx=0;}return false;},f:()=>{}});
+    wetSign(L,8.4,4);
     L.serve='41';let tk=0,still=0,lt=0,served=false,shut=false;L.tick=12.4;
     L.trig.push({w:p=>{const dt=L.t-lt;lt=L.t;if(tk||state!=='play')return false;if(p.og&&Math.abs(p.vx)<25&&Math.abs(cpx(p)-12.4*T)<.9*T)still+=dt;else still=0;
       if(still>.35){tk=1;L.tk=42;sfx.bonk();msg='Ticket #42. Please wait.';msgGood=true;msgT=1.3;L.h.push(cart((camX+W)/T+.4,-190));sfx.trap();
@@ -1669,7 +1673,7 @@ function star(x,y,r){cx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Ma
 
 /* scenery */
 const mq=matchMedia('(prefers-color-scheme: dark)');
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':mq.matches;};
+const isDark=()=>false;/* always the day look, whatever the phone's light/dark setting */
 const STARS=Array.from({length:50},(_,i)=>[(i*157)%W,(i*89)%180,(i%3)+1]);
 function bars(x,y,w,h,col,gap=12){cx.fillStyle=col;for(let i=x+gap/2;i<x+w;i+=gap)cx.fillRect(i-1.5,y,3,h);cx.fillRect(x,y+h*.45,w,3);cx.fillRect(x,y,w,3);}
 function camera(x,y,a,dk){cx.fillStyle='#4a5058';cx.fillRect(x-3,y-14,6,14);cx.save();cx.translate(x,y);cx.rotate(a);
@@ -2002,7 +2006,7 @@ function block(b,dk,out){if(!b.vis)return;let{x,y,w,h}=b;if(b.wob&&L){y+=Math.si
     if(b.press){const yy=y+h-18;cx.save();cx.beginPath();cx.rect(x,yy,w,18);cx.clip();cx.fillStyle='#f2c230';cx.fillRect(x,yy,w,18);cx.fillStyle='#1c1d20';
       for(let i=x-20;i<x+w;i+=20){cx.beginPath();cx.moveTo(i,yy+18);cx.lineTo(i+10,yy+18);cx.lineTo(i+28,yy);cx.lineTo(i+18,yy);cx.closePath();cx.fill();}cx.restore();
       cx.fillStyle=dk?'#4a525c':'#9aa3ad';cx.fillRect(x+w/2-10,y-200,20,200);}}}
-function hazard(h,dk){if(h.hide||(h.inv&&!h.shown)||h.k==='bw')return;
+function hazard(h,dk){if(h.hide||(h.inv&&!h.shown)||h.k==='bw'||h.fg&&!h.fgp)return;
   if(ZM&&h.k==='ic'&&!h.zc){if(h.y0==null)h.y0=h.y;const top=VY+4;if(h.y0>=0&&h.y<top){const y=h.y,x=h.x;h.y=top;if(h.ay)h.x+=Math.sin(L.t*60)*2;h.zc=1;hazard(h,dk);h.zc=0;h.y=y;h.x=x;return;}}
   if(h.k==='lz'){const c=h.x+3,top=36,bot=GY*T,on=lzOn(h),soon=!h.broken&&!on&&(h.seq?lzAt(h,L.t+.3):((L.t+h.ph)%h.per)>h.per-.3);
     cx.fillStyle='#3a4048';cx.fillRect(c-8,top,16,12);cx.fillRect(c-8,bot-10,16,10);cx.fillStyle=on?'#ff3b30':'#6b1a16';cx.fillRect(c-3,top+10,6,3);cx.fillRect(c-3,bot-12,6,3);
@@ -2408,7 +2412,7 @@ function drawScene(){
   if(punch>0&&ko){const z=1+.09*Math.sin(Math.min(1,punch/.45)*Math.PI*.5)*(punch/.45),px=ko.sx-cam,py=Math.min(ko.sy-20,H-60);BS=PS*z;cx.setTransform(BS,0,0,BS,Math.round(gx0+ssx+(px-(cam+px)*z)*PS),Math.round(gy0+ssy+(py-py*z)*PS));}else{BS=PS;cx.setTransform(PS,0,0,PS,gx0+ssx-cam*PS,gy0+ssy);}
   if(L&&L.night){cx.save();GS();cx.fillStyle=dk?'rgba(5,8,20,.35)':'rgba(10,16,40,.38)';cx.fillRect(0,0,W,480);cx.restore();}
   if(L){for(const s of L.signs)sign(s,out);if(L.keeper)for(const[kx,kf] of L.keeper)keeperGuy(kx*T,kf);if(L.tick)ticketBox(L.tick*T);if(L.zz)for(const z of L.zz)sleeper(z*T,dk);if(L.apples)for(const[ax,af] of L.apples)appleGuy(ax*T,af);if(L.buff)for(const[bx,bf] of L.buff)buffGuy(bx*T,bf);if(L.gate){const g=L.goal,hx=g.x-22,hy=g.y+g.h;cx.fillStyle='#3a3f46';cx.fillRect(hx,hy-112,90,112);cx.fillStyle='#2a2f36';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle='#1b2a3a';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);}
-    if(L.climb)climbDeco(dk);if(!out||L.gate)door(L.goal,state==='win'||L.goal.op>0,dk);if(L.fake){const g=L.fake.g,hx=g.x-22,hy=g.y+g.h;cx.fillStyle=dk?'#3a3f46':'#7b838c';cx.fillRect(hx,hy-112,90,112);cx.fillStyle=dk?'#2a2f36':'#454b53';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle=dk?'#1b2a3a':'#9ccbe8';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);door(g,L.fake.done,dk);}for(const h of L.h)hazard(h,dk);for(const b of L.b){if(b.trem>0){const k=Math.min(1,b.trem/.4);cx.save();cx.translate((Math.random()-.5)*5*k,(Math.random()-.5)*2.5*k);block(b,dk,out);cx.restore();}else block(b,dk,out);}extFloor();
+    if(L.climb)climbDeco(dk);if(!out||L.gate)door(L.goal,state==='win'||L.goal.op>0,dk);if(L.fake){const g=L.fake.g,hx=g.x-22,hy=g.y+g.h;cx.fillStyle=dk?'#3a3f46':'#7b838c';cx.fillRect(hx,hy-112,90,112);cx.fillStyle=dk?'#2a2f36':'#454b53';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle=dk?'#1b2a3a':'#9ccbe8';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);door(g,L.fake.done,dk);}for(const h of L.h)hazard(h,dk);for(const b of L.b){if(b.trem>0){const k=Math.min(1,b.trem/.4);cx.save();cx.translate((Math.random()-.5)*5*k,(Math.random()-.5)*2.5*k);block(b,dk,out);cx.restore();}else block(b,dk,out);}for(const h of L.h)if(h.fg){h.fgp=1;hazard(h,dk);h.fgp=0;}/* hidden mattress spikes: shown over the bed once they get you */extFloor();
     if(state==='play'||state==='title'){const k=Math.max(-.3,Math.min(.32,P.sk||0)),fx=cpx(P),fy=P.y+P.h;cx.save();cx.translate(fx,fy);cx.scale(1+k*.7,1-k);cx.translate(-fx,-fy);
       person(fx,fy,P.face,P.t,heroNow(),!P.og?'air':Math.abs(P.vx)>20?'walk':'stand');cx.restore();}
     if(state==='win'){cx.globalAlpha=Math.max(0,Math.min(1,(timer-(L.clear?L.clearT-1.1:0))/1.1));person(cpx(P),P.y+P.h,1,P.t,heroNow(),'walk');cx.globalAlpha=1;}
