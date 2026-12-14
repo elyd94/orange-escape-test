@@ -503,7 +503,7 @@ const LEVELS=[
    L.b.push(B(0,GY,12,2));
    if(v===2){mhole(L,14,20,1.8,100,p=>cpx(p)>12.5*T);L.b.push(B(20,GY,10,2));}else L.b.push(B(14,GY,16,2));
    for(let i=30;i<42;i++)L.b.push(B(i,GY,1,2,{tile:i}));
-   const [h0,h1,gx]=v===1?[45,47.5,49.3]:v===0?[0,0,49.5]:[45.5,47,48.6];
+   const [h0,h1,gx]=v===1?[45,48.9,49.3]:v===0?[0,0,49.5]:[45.5,47,48.6];
    if(v===2){L.b.push(B(42,GY,9,2));L.h.push({k:'sp',dir:'down',x:44.2*T,y:392,w:4.2*T,h:20,vx:0,vy:0,ay:0,inv:true});}
    else if(v===0){const lip=B(44.2,GY,.6,2),hole=B(44.8,GY,4,2);L.b.push(B(42,GY,2.2,2),lip,hole,B(48.8,GY,2.2,2));
      L.trig.push({w:p=>cpx(p)>44.2*T,f:()=>{hole.ay=3600;hole.solid=false;sfx.trap();L.tm.push({t:.13,f:()=>{lip.ay=3600;lip.solid=false;}});}});}
