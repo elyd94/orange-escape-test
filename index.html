@@ -1619,8 +1619,8 @@ function adm45(L,v){L.w=24*T;
     L.signs.push({x:1.4*T,t:'Floor is dry. Promise.'},{x:10.6*T,t:'Take a number'},{x:17.6*T,t:'Please wait to be called'});L.goal=goalAt(21.6);}
   else{// r5: the whole reception is wet. A fake needle makes you brake (you can't), the real one punishes braking. Then the door runs back... and the parked trolley comes rolling at you just as it lands
     L.b.push(B(0,GY,6,2),B(6,GY,11,2,{ice:true}),B(17,GY,7,2));L.props=[{k:'wet',x:4.4*T},{k:'iv',x:19*T}];
-    decoy(L,8.6,6.6);const c=cart(11.4,0);L.h.push(c);drop(L,15,12.8);L.goal=goalAt(21.6);
-    L.trig.push({w:p=>cpx(p)>19.6*T,f:()=>{goBack(L,17.6);c.vx=230;sfx.cart();}});
+    decoy(L,8.6,6.6);popT(L,9.4,1);const c=cart(12.5,0);L.h.push(c);drop(L,15,12.8);L.goal=goalAt(21.6);/* the fake needle makes you brake... onto a hidden spike under the ice; jump it, then the trolley parked just after */
+    L.trig.push({w:p=>cpx(p)>19.6*T,f:()=>{goBack(L,17.6);c.vx=230;sfx.cart();L.tm.push({t:.55,f:()=>{L.h.push(nurseTalk(L,guard(24.6,-185,null,null,NURSE,{run:1})));sfx.whistle();}});}});/* ...and a nurse comes out after you from behind */
     L.signs.push({x:1.4*T,t:'Welcome! Form 27B first'},{x:18*T,t:'Reception'});}
   return L;}
 function ticketBox(x){const y=GY*T;cx.fillStyle='#59616b';cx.fillRect(x-2,y-64,4,64);cx.fillStyle='#d8322d';cx.fillRect(x-11,y-86,22,26);cx.fillStyle='#f3efe6';cx.fillRect(x-7,y-62,14,6+(L.tk?0:Math.abs(Math.sin(L.t*3))*3));
