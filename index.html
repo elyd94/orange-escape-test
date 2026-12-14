@@ -462,7 +462,7 @@ const LEVELS=[
    if(v===2){L.b.push(B(18,GY,2,2),B(31,GY,3,2));mhole(L,20,31,2,120,p=>cpx(p)>18.4*T);}else L.b.push(B(19.6,GY,14.4,2));
    L.trig.push({w:p=>p.gr===belt&&cpx(p)>11*T,f:()=>{belt.conv=v===1?300:-300;sfx.trap();}});
    const carts=()=>{for(let i=L.h.length-1;i>=0;i--)if(L.h[i].k==='ct'&&(L.h[i].x<camX-200||L.h[i].y>H))L.h.splice(i,1);
-     const fast=Math.random()<.3,back=(v===1||v===4)&&L.back;const q=back?cart(camX/T-1.6,175+Math.random()*50):cart((camX+W)/T+.5,-(fast?270:165+Math.random()*70));q.snk=Math.floor(Math.random()*3);L.h.push(q);sfx.trap();L.tm.push({t:(back?1.15:.82)+Math.random()*.5,f:carts});};
+     const fast=Math.random()<.3,back=(v===1||v===4)&&L.back;const q=back?cart(camX/T-1.6,175+Math.random()*50):cart((camX+W)/T+.5,-(fast?270:165+Math.random()*70));q.snk=Math.floor(Math.random()*3);q.hop=back;L.h.push(q);sfx.trap();L.tm.push({t:(back?1.15:.82)+Math.random()*.5,f:carts});};
    L.trig.push({w:p=>cpx(p)>17.5*T,f:carts});
    const [x1,t1,x2,t2]=v===1?[18.9,17.3,26,23.5]:v===2?[24,21,28.6,27.4]:[24,21,28.6,25.6];
    if(v===2){decoy(L,x1,t1);const s2=syr(x2,1);L.h.push(s2);L.trig.push({w:p=>cpx(p)>t2*T,f:()=>{s2.ay=3000;sfx.trap();}});}
@@ -1148,8 +1148,9 @@ function step(dt){
     if(h.fire>0)h.fire-=dt;if(h.say>0)h.say-=dt;
     if(h.chat&&!(h.say>0)&&P&&state==='play'){h.cn=(h.cn==null?1.4:h.cn)-dt;if(h.cn<=0&&Math.abs(h.x+h.w/2-cpx(P))<10*T){let m;do m=pick(h.chat);while(m===h.line&&h.chat.length>1);h.line=m.replace('{m}',heroName());h.say=2.2;h.cn=2.4+Math.random();}}
     if(h.jolt>0)h.jolt-=dt;if(h.wig>0){h.wig-=dt;h.x=h.x0+(h.wig>0?Math.sin(L.t*55)*2.5:0);}
-    if((h.k==='rt'||h.k==='ct')&&!h.ay){const c=h.x+h.w/2;if(!L.b.some(b=>b.solid&&c>=b.x&&c<=b.x+b.w&&Math.abs(b.y-(h.y+h.h))<6)){if(L.wash&&h.k==='ct'&&!h.bn){h.bn=1;h.vx=-h.vx*.8;h.x+=h.vx*.06;h.jolt=.35;shake=Math.max(shake,.12);sfx.thud();burst(h.x+h.w/2,h.y+6,'#e6eaf0',8);}else{h.ay=1800;h.vx*=.4;}}}
+    if((h.k==='rt'||h.k==='ct')&&!h.ay){const c=h.x+h.w/2;if(!L.b.some(b=>b.solid&&c>=b.x&&c<=b.x+b.w&&Math.abs(b.y-(h.y+h.h))<6)){if(h.hop&&h.vx>0){h.vy=-430;h.ay=1800;h.air=1;}else if(L.wash&&h.k==='ct'&&!h.bn){h.bn=1;h.vx=-h.vx*.8;h.x+=h.vx*.06;h.jolt=.35;shake=Math.max(shake,.12);sfx.thud();burst(h.x+h.w/2,h.y+6,'#e6eaf0',8);}else{h.ay=1800;h.vx*=.4;}}}
     mv(h,dt);
+    if(h.air&&h.vy>0){const c=h.x+h.w/2,gb=L.b.find(b=>b.solid&&c>=b.x&&c<=b.x+b.w&&h.y+h.h>=b.y&&h.y+h.h-h.vy*dt<=b.y+8);if(gb){h.y=gb.y-h.h;h.vy=h.ay=0;h.air=0;h.jolt=.25;sfx.thud();}}/* a snack trolley that hops over the hole */
     if(h.a!=null){if(h.x<h.a){h.x=h.a;h.vx=Math.abs(h.vx);}if(h.x+h.w>h.b){h.x=h.b-h.w;h.vx=-Math.abs(h.vx);}}
     if(h.fl!=null&&h.y+h.h>=h.fl&&h.ay){h.y=h.fl-h.h;h.vy=h.ay=0;
       if(h.k==='ic'){h.gone=true;burst(h.x+h.w/2,h.fl-4,'#d5dade',12);}else{h.safe=true;shake=Math.max(shake,.18);burst(h.x+h.w/2,h.fl-4,'#a3a6aa',10);}sfx.thud();}}
