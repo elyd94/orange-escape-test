@@ -380,7 +380,7 @@ const LEVELS=[
      const s1=syr(15.5);L.h.push(s1);L.trig.push({w:p=>L.back&&cpx(p)<18.2*T,f:()=>{s1.ay=3000;}});
      L.trig.push({w:p=>cpx(p)>18.6*T,f:()=>goBack(L,12.2)});}
    else{const h=B(4.6,GY,2.4,2);L.b.push(B(0,GY,4.6,2),h,B(17,GY,7,2));mhole(L,7,17,2,100,p=>cpx(p)>3.5*T);
-     L.trig.push({w:p=>L.back&&p.og&&p.gr===h,f:()=>{h.ay=2400;sfx.trap();}});/* on the way back, the floor before the door gives way under your feet: jump into the door from the far side */
+     L.trig.push({w:p=>L.back&&(p.og&&p.gr===h||!p.og&&cpx(p)<7.2*T),f:()=>{h.ay=2400;sfx.trap();}});/* on the way back, the floor before the door gives way under your feet: jump into the door from the far side (it drops under a jump too, so you see what you dodged) */
      L.signs.push({x:3.4*T,t:'Exit this way'});L.goal=goalAt(21.5);pop(L,19,1,18);
      L.trig.push({w:p=>cpx(p)>19.5*T,f:()=>goBack(L,3.6)});}
    return L;}},
@@ -586,9 +586,12 @@ const LEVELS=[
    L.trig.push({w:p=>cpx(p)>ht*T,f:()=>{hole.ay=2400;sfx.trap();}});
    L.signs.push({x:2.4*T,t:'Save electricity'});L.goal=goalAt(38.3);return L;}},
  {name:'The head doctor',tease:'Discharge day. If you can run.',win:'Discharged! …Wait. Through the drain?',rounds:3,make(v=0){const L=base('hosp',56);
-   const be=v===2?46:44,belt=B(34,GY,be-34,2,{st:'cv',conv:0});L.b.push(B(0,GY,34,2),belt,B(be,GY,56-be,2));L.props=[{k:'wc',x:11*T},{k:'iv',x:47*T}];
+   const be=v===2?46:44,belt=B(34,GY,be-34,2,{st:'cv',conv:0});L.b.push(B(0,GY,26.6,2),B(30.6,GY,3.4,2),belt,B(be,GY,56-be,2));
+   /* all rounds: the floor gives way under your feet, tile by tile, right where the nurse makes you jump (the doctor hops the gap) */
+   let rn=0;for(let i=0;i<4;i++){const t=B(26.6+i,GY,1,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{t.trem=.2;sfx.crumble();if(!rn++){msg='Run!';msgGood=false;msgT=.8;}L.tm.push({t:.16,f:()=>{t.ay=2600;t.solid=false;}});}});}L.props=[{k:'wc',x:11*T},{k:'iv',x:47*T}];
    L.sx=3*T;const doc=guard(.3,0,null,null,DOCTOR,{h:46,y:GY*T-46,boss:'doctor',line:'Time for your check-up!',chat:DCHAT,cn:1.2});L.h.push(doc);
-   L.trig.push({w:p=>cpx(p)>5*T,f:()=>{doc.say=2.2;sfx.whistle();L.tm.push({t:.35,f:()=>{doc.vx=v===2?204:198;doc.run=1;}});}});
+   L.trig.push({w:p=>cpx(p)>5*T,f:()=>{doc.say=2.2;sfx.whistle();L.tm.push({t:.35,f:()=>{doc.vx=v===2?204:198;doc.run=1;}});}});hopper(L,doc);
+   if(v>0)L.trig.push({w:p=>cpx(p)>9.5*T,f:()=>{doc.line='Open wide!';doc.say=1.2;thrower(L,doc,v===1?['lo','lo','fake','hi']:['lo','hi','lo','fake','lo'],{rng:9,cd:v===1?1.6:1.25,d:L.t+.9,fl:'Just checking your reflexes.'});}});/* r2, r3: he throws syringes at you from behind while chasing */
    const c1=cart(12,0);L.h.push(c1);L.trig.push({w:p=>cpx(p)>7.6*T,f:()=>{c1.vx=-230;sfx.trap();}});
    const [px,pt]=v===1?[16.2,14.8]:[15,13.6];
    const sp={k:'sp',dir:'up',x:px*T,y:GY*T+2,w:T,h:24,vx:0,vy:0,ay:0,safe:v===2};L.h.push(sp);L.trig.push({w:p=>cpx(p)>pt*T,f:()=>{to(sp,sp.x,v===2?GY*T-9:GY*T-sp.h,700);sfx.trap();}});
@@ -598,6 +601,8 @@ const LEVELS=[
    if(v===2)L.trig.push({w:p=>cpx(p)>32.4*T,f:()=>{belt.conv=-300;sfx.trap();}});
    else L.trig.push({w:p=>p.gr===belt,f:()=>{belt.conv=v===1?320:-300;sfx.trap();if(v===1){msg='Wheee!';msgGood=false;msgT=1;}}});
    const wt=v===1?44.6:47.5;L.trig.push({w:p=>cpx(p)>wt*T,f:()=>{L.goal.op=1.4;L.h.push(guard(53.4,-120,null,null,WARDEN,{h:50,y:GY*T-50,boss:'warden',run:1,say:1.6,line:'Going somewhere?'}));sfx.whistle();}});
+   if(v!==1)popT(L,52.1,1.05);/* r1, r3: a hidden spike right in front of the door: jump the warden straight into it */
+   else L.trig.push({w:p=>cpx(p)>51.2*T,f:()=>goBack(L,45.6)});/* r2: the door runs back past the warden */
    L.signs.push({x:3*T,t:'Discharge this way'},{x:31*T,t:'Travelator'});L.goal=goalAt(53.5);return L;}},
  /* sector E: underground, the sewers under the prison */
  {name:'The drain',tease:'It smells like freedom. Sort of.',rounds:3,make(v=0){const L=base('sewer',46);
@@ -1585,6 +1590,11 @@ const sensor=(L,x,mode,r=1.8)=>{const s=lz(x,1,0,0,{broken:true,sens:mode});L.h.
 const wetSign=(L,x,stop,go)=>{const wf={k:'wf',x:x*T,y:GY*T-40,w:22,h:40,vx:0,vy:0,ay:0};L.h.push(wf);
   L.trig.push({w:go||(p=>p.og&&p.gr&&p.gr.ice),f:()=>{wf.vx=-165;sfx.trap();msg='Careful, it\'s slippery!';msgGood=false;msgT=.9;}});
   L.trig.push({w:()=>{if(wf.x<stop*T){wf.x=stop*T;wf.vx=0;}return false;},f:()=>{}});return wf;};
+/* a running guard who hops over the holes in his way instead of walking on air */
+const hopper=(L,g)=>{let h0=null,len=0;const fl=x=>L.b.some(b=>b.solid&&x>=b.x&&x<=b.x+b.w&&Math.abs(b.y-GY*T)<4);
+  L.trig.push({w:()=>{const c=g.x+g.w/2;
+    if(h0==null&&g.vx>1&&!fl(c+18)){let e=c+18;while(e<L.w&&!fl(e))e+=8;h0=c;len=e+22-c;g.line='Hup!';g.say=.7;}
+    if(h0!=null){const t=Math.min(1,(c-h0)/len);g.y=GY*T-g.h-4*Math.max(46,len*.4)*t*(1-t);if(t>=1){h0=null;g.y=GY*T-g.h;}}return false;},f:()=>{}});};
 /* level 9, rounds 4 and 5 */
 function adm45(L,v){L.w=24*T;
   if(v===3){// r4: the 'wet floor' sign slides at you on the wet floor. Then: take a number. Skip the queue and the door shuts and a nurse comes out; wait for your number... with a trolley on its way
