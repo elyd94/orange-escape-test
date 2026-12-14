@@ -354,7 +354,7 @@ const LEVELS=[
      L.signs.push({x:4.2*T,t:'Exit this way'},{x:8.2*T,t:'Solid floor, promise'});L.goal=goalAt(22.6);
      L.trig.push({w:p=>cpx(p)>9.4*T,f:()=>{a.trem=1.2;shake=.22;sfx.crumble();L.tm.push({t:.35,f:sfx.crumble});}});
      L.trig.push({w:p=>!p.og&&cpx(p)>11*T&&cpx(p)<16*T,f:()=>{pit.ay=2400;sfx.trap();}});
-     rushSyr(L,17.6,13.6);pop(L,19,1,18);L.trig.push({w:p=>p.gr===ld,f:()=>{ld.ay=2600;sfx.trap();}});return L;}
+     rushSyr(L,17.6,13.6);pop(L,19.2,1,18.2);L.trig.push({w:p=>p.gr===ld,f:()=>{ld.ay=2600;sfx.trap();}});return L;}
    if(v===4){// this time the shaking floor does fall; the long jump over it lands on spikes, a short one is fine; the syringe only rattles
      const a=B(10,GY,2.4,2);L.b.push(B(0,GY,10,2),a,B(12.4,GY,11.6,2));
      L.signs.push({x:4.2*T,t:'Exit this way'},{x:8.2*T,t:'Solid floor, promise'});L.goal=goalAt(21);
