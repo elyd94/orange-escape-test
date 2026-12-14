@@ -275,7 +275,7 @@ cv.addEventListener('pointerdown',e=>{unlock();goFull();const r=LR(cv.getBoundin
 /* level building */
 const B=(x,y,w,h,o={})=>{const r={x:x*T,y:y*T,w:w*T,h:h*T,vx:0,vy:0,ay:0,solid:true,vis:true,st:'g',...o};r.ow=r.st==='w'||r.st==='bed'||r.st==='raft'||r.st==='log'||r.st==='gback';return r;};
 const base=(env='in',w=24)=>({env,w:w*T,t:0,dado:0,b:[],h:[],trig:[],tm:[],signs:[],goal:null,sx:T,sy:GY*T-30});
-/* new hazards: laser tripwire, patrolling guard, laundry cart (snacks in the shop), searchlight */
+/* new hazards: laser tripwire, patrolling guard, trolley (snacks in the shop), searchlight */
 const lz=(x,per,on,ph=0,o={})=>({k:'lz',x:x*T-3,y:36,w:6,h:GY*T-36,vx:0,vy:0,ay:0,per,on,ph,fire:0,...o});
 const guard=(x,vx,a,b,pal,o={})=>({k:'gd',x:x*T,y:GY*T-40,w:22,h:40,vx,vy:0,ay:0,a:a==null?null:a*T,b:b==null?null:b*T,pal,...o});
 const cart=(x,vx)=>({k:'ct',x:x*T,y:GY*T-34,w:46,h:34,vx,vy:0,ay:0});
@@ -906,7 +906,7 @@ const TAUNTS={wf:['Caution: you.','Slippery customer.','Told you it was wet.'],t
   lz:['Zapped!','Lasers 1, you 0.','Bzzzt!'],
   gd:['Hello, officer.','Walked right into him.','He saw that.'],
   beam:['Spotted!','Caught in the light.','Lights on you, brozzer.','He saw you. Obviously.'],
-  ct:['Run over by laundry.','Clean defeat.','Washed out!'],
+  ct:['Run over by a trolley.','Trolley 1, you 0.','Wheels win.'],
   ctshop:['Snack attack!','Sugar rush.','Best before: now.','Crunched.'],
   icshop:['Chocolate rain.','Sweet tooth.','Free sample!'],
   warden:['The Warden says no.','Not on my watch.','Nice try. Back to the start.'],
@@ -1182,7 +1182,7 @@ const ACH=[
   ['grav','Gravity enthusiast','Fall 30 times.',s=>dc(s,'fall')>=30],
   ['pan','Pancake','Get squashed 10 times.',s=>dc(s,'crush')>=10],
   ['bonk','Hard-headed','Catch 10 bricks.',s=>dc(s,'rk')>=10],
-  ['laundry','Laundry day','Run over by 15 trolleys.',s=>dc(s,'ct')>=15],
+  ['laundry','Clean-up in aisle 5','Run over by 15 trolleys or snacks.',s=>dc(s,'ct')>=15],
   ['spot','In the spotlight','Spotted 10 times.',s=>dc(s,'beam')+dc(s,'sl')>=10],
   ['well','Well done','Zapped or steamed 10 times.',s=>dc(s,'lz')+dc(s,'jt')>=10],
   ['hello','Hello, officer','Walk into 10 guards.',s=>dc(s,'gd')>=10],
