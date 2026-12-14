@@ -539,8 +539,8 @@ const LEVELS=[
      if(v===1){/* r2: whoever runs straight at the hole gets a hidden syringe right in the jump; stop a moment before it, then go */
        let st=null;L.calm=-9;L.trig.push({w:p=>{if(cpx(p)>41*T&&p.og&&Math.abs(p.vx)<20){if(st==null)st=L.t;if(L.t-st>.35)L.calm=L.t;}else st=null;return false;},f:()=>{}});
        L.trig.push({w:p=>cpx(p)>43.3*T,f:()=>{if(L.t-L.calm<1.6)return;const q=syr(Math.max(44.4,Math.min(46.6,(cpx(P)+Math.abs(P.vx)*.6)/T)));q.ay=3000;L.h.push(q);}});}}
-   if(v===1)L.trig.push({w:p=>cpx(p)>11.6*T,f:()=>{L.h.push(guard(Math.max(.2,camX/T-1.5),200,0,29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:true,say:2.2}));sfx.whistle();}});// r2: the chief comes from behind, no time to wait for the laser
-   else{const chief=guard(v===2?27:26,-70,v===2?22.5:21.5,v===2?29.5:29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:v>0});L.h.push(chief);
+   if(v===1)L.trig.push({w:p=>cpx(p)>11.6*T,f:()=>{L.h.push(guard(Math.max(.2,camX/T-1.5),200,0,29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',chat:CCHAT,cn:2.6,beam:true,say:2.2}));sfx.whistle();}});// r2: the chief comes from behind, no time to wait for the laser
+   else{const chief=guard(v===2?27:26,-70,v===2?22.5:21.5,v===2?29.5:29,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',chat:CCHAT,cn:2.6,beam:v>0});L.h.push(chief);
      L.trig.push({w:p=>cpx(p)>20.5*T,f:()=>{chief.say=2.2;}});}
    const sps=v===1?[[31.2,33.4,0],[33.9,36.1,1],[36.4,38.6,0],[38.9,41.1,1]]:v===2?[[30.8,33,0],[33.3,35.5,1],[35.8,38,0],[38.3,40.5,1]]:[[30.8,33,1],[33.3,35.5,0],[35.8,38,1],[38.3,40.5,0]];
    for(const[a,c,m] of sps){const ic=syr(c,m);L.h.push(ic);L.trig.push({w:p=>cpx(p)>a*T,f:()=>{ic.ay=3000;sfx.trap();}});}
@@ -792,6 +792,9 @@ const HSAY=['Time for your meds.','Back to bed, sweetie.','Doctor\'s orders.','O
 /* staff small talk while they patrol or chase (nurses: overly sweet room service; the head doctor: a shrink who never stops the session) */
 const NCHAT=['Good morning, Mr {m}! Did you sleep well?','Would you like a coffee?','A little snack, maybe?','What can I do for you, dear?','Biscuit with your pills?','Extra pillow? Extra pudding?','Tea? Herbal? Sedative?','You look tired. Nap time?','Have you taken your medicine?','Did we take our pills today?','Don\'t forget your meds, sweetie!','Pills first, escape after.'];
 const DCHAT=['Hello, Mr {m}. How are we feeling today?','Our session is at four. I\'ll be waiting.','And how does that make you feel?','Tell me about your mother.','Let\'s talk about all this… running.','Interesting. Very interesting.','The couch is free. Lie down.','Same time next week?','Have you been taking your medicine?','Any side effects? Running, maybe?'];
+/* the grey-haired chief, on lockdown day */
+const CCHAT=['Everybody back in your cells!','Headcount! Nobody moves.','Site lockdown. Nobody in, nobody out.','This is not a drill!','I said: this is NOT a drill.',
+  'Counting... 312, 313... who moved?','All units: lock it down!','Count them again. Twice.','Doors shut. Lights on. Mouths closed.','Radio check. Anyone? ...Anyone?'];
 const WINS=[['Too easy? Wait for it.','Beginner\'s luck.','Suspiciously easy.'],['Next sector!','Not bad.','Lucky.'],['Finally!','About time.','Took you long enough.'],['Only {n} tries!','The guards are relieved.','Miracle!']];
 /* music: an original sneaky loop in A minor, generated live (no audio files) */
 let music=save.music!==false,mg=null,mNext=0,mStep=0,mKey='',nbuf=null;
@@ -1663,7 +1666,7 @@ function lock45(L,v){L.w=24*T;L.b.push(B(0,GY,24,2));
     popT(L,18.9,1.05,GY,()=>down);L.goal=goalAt(22.4);
     L.signs.push({x:3*T,t:'Mind the lasers'},{x:7.6*T,t:'Motion sensor'},{x:12.6*T,t:'Sensor v2.0'});}
   else{// r5: the chief walks in behind you (slower than you, but he never stops), so no time to dither at the lasers. Then a walk sensor... and the door runs back towards him
-    L.trig.push({w:p=>cpx(p)>3.6*T,f:()=>{L.h.push(guard(Math.max(.2,camX/T-1.2),110,0,24,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',beam:true,say:2.2}));sfx.whistle();}});
+    L.trig.push({w:p=>cpx(p)>3.6*T,f:()=>{L.h.push(guard(Math.max(.2,camX/T-1.2),110,0,24,CHIEF,{h:50,y:GY*T-50,boss:'chief',line:'Lockdown means lockdown.',chat:CCHAT,cn:2.6,beam:true,say:2.2}));sfx.whistle();}});
     L.h.push(lz(8.5,1.6,.8),lzs(12.5,[.7,.5,.35,.9],.3));sensor(L,16,'walk');L.goal=goalAt(21.6);
     L.trig.push({w:p=>cpx(p)>19.7*T,f:()=>goBack(L,17.6)});
     L.signs.push({x:3*T,t:'Do not stop'},{x:14*T,t:'Motion sensor'});}
