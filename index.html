@@ -1550,6 +1550,9 @@ function person(x,b,face,t,pal,pose,sc=.85){
   cx.restore();}
 /* things held in the right hand (drawn in the arm's own frame, the hand at 0,13) */
 const HOLD={
+  choco:pal=>{// a big chocolate bar, red wrapper in the fist, bitten down a little more each time
+    const l=pal.chL||11;cx.fillStyle='#5b3321';cx.fillRect(-3.4,15.5,6.8,l);cx.strokeStyle='#3b1e11';cx.lineWidth=.6;for(let y=18.5;y<15.5+l-.6;y+=3){cx.beginPath();cx.moveTo(-3.4,y);cx.lineTo(3.4,y);cx.stroke();}
+    cx.beginPath();cx.moveTo(0,15.5);cx.lineTo(0,15.5+l);cx.stroke();cx.fillStyle='#d8322d';cx.fillRect(-3.8,9.6,7.6,6.8);cx.fillStyle='#ffd24a';cx.fillRect(-3.8,12.4,7.6,1.3);},
   spoon:()=>{cx.fillStyle='#c5ccd3';cx.fillRect(-.5,8,1,9);cx.beginPath();cx.ellipse(0,18.6,1.7,2.4,0,0,7);cx.fill();},
   boom:()=>{cx.strokeStyle='#a8692b';cx.lineWidth=2;cx.lineCap='round';cx.beginPath();cx.moveTo(-5,19);cx.lineTo(0,13.5);cx.lineTo(5.5,18.5);cx.stroke();cx.lineCap='butt';},
   radio:pal=>{// a walkie-talkie: black body, antenna up toward the shoulder, small speaker grille and a green light
@@ -1657,7 +1660,13 @@ function shop(L,v,belt){L.b.push(B(19.6,GY,14.4,2));
     soda(L,24.4,'rkt');drop(L,27.6,25.4);L.goal=goalAt(32.8);L.trig.push({w:p=>cpx(p)>30.4*T,f:()=>goBack(L,21.4)});}
   L.keeper=[[2.4,1]];L.signs.push({x:3*T,t:'Checkout'},{x:20*T,t:v===3?'Shake well':'Today: snacks'});return L;}
 const KSAY=['Cash only!','No credit, my friend!','Mind the belt, boss!','Everything must go!','Buy one, run for free!','Best prices in the block!'];
-function keeperGuy(x,face){const c=((L?L.t:clock)+x*.003)%6.5;person(x,GY*T,face,0,KEEPER,'stand',.95);if(c>3.6&&c<5.8&&x>camX+10&&x<camX+W-10)bubble(x+4,GY*T-84,KSAY[Math.floor(((L?L.t:clock)+x*.003)/6.5)%KSAY.length]);}
+function keeperGuy(x,face){const t=(L?L.t:clock)+x*.003,c=t%6.5,n=Math.floor(t/6.5),e=k=>k*k*(3-2*k);let a=0;if(c<.4)a=e(c/.4);else if(c<1.2)a=1;else if(c<1.6)a=1-e((c-1.2)/.4);
+  /* he munches chocolate bars all day: a bite every few seconds, a fresh bar every fourth bite */
+  const chL=11.5-(n%4)*2.4-(c>.8?2.4:0),k=.95*(KEEPER.tall||1);KEEPER.armR=2.25*a;KEEPER.hold=a>.7?null:'choco';KEEPER.chL=chL;person(x,GY*T,face,0,KEEPER,'stand',.95);
+  if(a>.7){const mx=x+face*k*8.5,my=GY*T-k*31,s=.95;cx.save();cx.translate(mx,my);cx.scale(face*s,s);/* the bar at his mouth, chocolate end in */
+    cx.fillStyle='#8a4f2c';cx.fillRect(-1,-3.4,chL*.8+2,6.8);cx.fillStyle='#5b3321';for(let i=2;i<chL*.8;i+=3)cx.fillRect(i,-3.4,.7,6.8);cx.fillStyle='#d8322d';cx.fillRect(chL*.8+1,-3.8,6.8,7.6);cx.fillStyle='#ffd24a';cx.fillRect(chL*.8+3.5,-3.8,1.3,7.6);
+    cx.fillStyle=KEEPER.skin;cx.beginPath();cx.arc(chL*.8+8.5,1.5,2.6,0,7);cx.fill();cx.restore();}
+  if(c>.8&&c<1.3&&Math.sin(clock*22)>0){cx.fillStyle='#5b3321';cx.fillRect(x+face*6,GY*T-48+((c-.8)*30),1.6,1.6);cx.fillRect(x+face*3,GY*T-45+((c-.8)*40),1.4,1.4);}if(c>3.6&&c<5.8&&x>camX+10&&x<camX+W-10)bubble(x+4,GY*T-84,KSAY[Math.floor(((L?L.t:clock)+x*.003)/6.5)%KSAY.length]);}
 function snack(h){const x=h.x,w=h.w,b=h.y+h.h,k=h.snk|0,j=h.jolt>0?Math.abs(Math.sin(h.jolt*12))*7:0,f=h.vx<0?-1:1;cx.save();
   if(k===0){// a giant chocolate bar sliding on its edge, half unwrapped
     const y=b-27-j;cx.fillStyle='#5b3321';cx.beginPath();cx.roundRect?cx.roundRect(x+2,y,w-4,25,3):cx.rect(x+2,y,w-4,25);cx.fill();cx.strokeStyle='#3b1e11';cx.lineWidth=1.4;
