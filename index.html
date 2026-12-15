@@ -991,6 +991,15 @@ const unlocked=()=>save.won?LEVELS.length-1:save.top;
 const STAR2=10,STAR3=3,starsFor=n=>1+(n<=STAR2)+(n<=STAR3),starTotal=()=>Object.values(save.stars).reduce((a,b)=>a+(b|0),0);
 const bestSum=()=>{const v=Object.values(save.best).filter(Number.isFinite);return{n:v.length,sum:v.reduce((a,b)=>a+b,0)};};
 function openMap(sel=idx,from=sel){if(RUN){runAbandon();return;}ko=null;statsOpen=false;pickOpen=false;iris={t:0,o:0};msgT=0;K.l=K.r=0;state='map';mapSel=Math.min(sel,unlocked());skinCheck();const[x,y]=MAPXY[from];tok={x,y,f:1};}
+/* testing aid (temporary): pick the round of a level already played; rounds you have not reached on your current level stay locked */
+const RDY=452;
+function rdAvail(i){const n=LEVELS[i].rounds||1;if(save.won||i<save.top)return n;if(i===save.lvl)return Math.min(n,(save.round|0)+1);return 1;}
+function rdChip(i){return{x:Math.max(40,HL+4)+78+i*42,y:RDY,w:36,h:34};}
+function rdRow(){const n=LEVELS[mapSel].rounds||1;if(n<2)return;const av=rdAvail(mapSel),cur=mapSel===save.lvl?Math.min(save.round|0,n-1):0;
+  cx.textAlign='left';cx.textBaseline='middle';cx.font=UI(16,700);cx.fillStyle='#c9d8ea';cx.fillText('Round',Math.max(40,HL+4),RDY+17);
+  for(let i=0;i<n;i++){const c=rdChip(i),ok=i<av,on=i===cur;cx.fillStyle=on?'#ffd24a':ok?'rgba(16,20,26,.7)':'rgba(16,20,26,.35)';cx.beginPath();cx.roundRect?cx.roundRect(c.x,c.y,c.w,c.h,9):cx.rect(c.x,c.y,c.w,c.h);cx.fill();
+    cx.strokeStyle=ok?'rgba(255,210,74,.8)':'rgba(160,176,196,.35)';cx.lineWidth=1.5;cx.stroke();cx.textAlign='center';cx.font=UI(17,700);cx.fillStyle=on?'#1a1206':ok?'#fff':'rgba(160,176,196,.5)';cx.fillText(String(i+1),c.x+c.w/2,c.y+c.h/2+1);}}
+function rdTap(mx,my){const n=LEVELS[mapSel].rounds||1;if(n<2)return false;for(let i=0;i<n;i++){const c=rdChip(i);if(mx>c.x-3&&mx<c.x+c.w+3&&my>c.y-4&&my<c.y+c.h+4){if(i<rdAvail(mapSel))startLevel(mapSel,i);else sfx.bonk();return true;}}return false;}
 function mapMove(d){const n=Math.max(0,Math.min(unlocked(),mapSel+d));if(n!==mapSel){mapSel=n;sfx.bonk();}}
 const RADIO={0:'Block A, lights out. All quiet.',2:'Headcount at six. As usual.',3:'Workshop is locked. Nobody in there.',5:'Wing C, night shift. All quiet.',6:'Doc, your keycard is on the desk again.',
   7:'Cell A-12 is empty! Lock it all down!',8:'New admission? Put him in room 3.',12:'He is in the psych ward. Get the doctor!',13:'Code red. He went down the drain.',15:'Who turned the boiler up?',
@@ -1004,7 +1013,7 @@ function storyDraw(){const q=story[0];if(!q||state!=='play')return;const e=q.d-q
     cx.fillStyle='#1d2126';cx.fillRect(x+14,y+9,11,17);cx.fillRect(x+21,y+3,2,7);cx.fillStyle=Math.sin(clock*12)>0?'#5fe07a':'#2f6b3c';cx.fillRect(x+16,y+11,3,2);cx.fillStyle='#5d6570';cx.fillRect(x+16,y+17,7,1);cx.fillRect(x+16,y+20,7,1);
     cx.textAlign='left';cx.fillStyle='#e9ecef';cx.fillText(q.txt,x+36,y+18);}
   cx.restore();}
-function startLevel(i){if(i!==idx)tries=0;save.tries=tries;runD=0;round=i===save.lvl&&LEVELS[i].rounds?Math.min(save.round|0,LEVELS[i].rounds-1):0;idx=i;save.lvl=i;save.round=round;run0=round===0;store();load(i);state='play';iris={t:0,o:1};storyStart(i);}
+function startLevel(i,r){if(i!==idx)tries=0;save.tries=tries;runD=0;round=r!=null&&LEVELS[i].rounds?Math.min(r,LEVELS[i].rounds-1):i===save.lvl&&LEVELS[i].rounds?Math.min(save.round|0,LEVELS[i].rounds-1):0;idx=i;save.lvl=i;save.round=round;run0=round===0;store();load(i);state='play';iris={t:0,o:1};storyStart(i);}
 function heroIdx(){return Math.max(0,HEROES.findIndex(h=>h.pal===HERO));}
 function pickToggle(){pickOpen=!pickOpen;pickSel=heroIdx();sfx.bonk();}
 function pickHero(i){const h=HEROES[i];if(!h||!h.pal||heroLocked(h)){sfx.bonk();return;}HERO=h.pal;save.hero=h.id;store();pickOpen=false;sfx.jump();}
@@ -1141,7 +1150,7 @@ const silhouette=pal=>({...Object.fromEntries(Object.entries(pal).map(([k,v])=>[
 function mapTap(mx,my){if(pickOpen){const qx=(mx-PKT.x)/PKT.s,qy=(my-PKT.y)/PKT.s,inR=c=>qx>c.x&&qx<c.x+c.w&&qy>c.y&&qy<c.y+c.h;
     for(let i=0;i<HEROES.length;i++)if(inR(PKC(i))){if(i!==pickSel){pickSel=i;sfx.bonk();}else pickHero(i);return;}
     if(inR(PKV)){pickHero(pickSel);return;}pickOpen=false;sfx.bonk();return;}
-  if(statsOpen){statsOpen=false;sfx.bonk();return;}if(mx>HR-CHB.w&&mx<HR+8&&my>CHB.y&&my<CHB.y+34){pickToggle();return;}if(mx>HR-STB.w&&mx<HR+8&&my>STB.y&&my<STB.y+34){statsOpen=true;sfx.bonk();return;}if(mx>HR-HMB.w&&mx<HR+8&&my>HMB.y-4&&my<HMB.y+38){goHome();return;}for(let i=0;i<LEVELS.length;i++){const[x,y]=MAPXY[i];if(Math.hypot(mx-x,my-y)<30){if(i<=unlocked())startLevel(i);else sfx.bonk();return;}}startLevel(mapSel);}
+  if(statsOpen){statsOpen=false;sfx.bonk();return;}if(mx>HR-CHB.w&&mx<HR+8&&my>CHB.y&&my<CHB.y+34){pickToggle();return;}if(mx>HR-STB.w&&mx<HR+8&&my>STB.y&&my<STB.y+34){statsOpen=true;sfx.bonk();return;}if(mx>HR-HMB.w&&mx<HR+8&&my>HMB.y-4&&my<HMB.y+38){goHome();return;}if(rdTap(mx,my))return;for(let i=0;i<LEVELS.length;i++){const[x,y]=MAPXY[i];if(Math.hypot(mx-x,my-y)<30){if(i<=unlocked()){if(i===mapSel)startLevel(i);else{mapSel=i;sfx.bonk();}}else sfx.bonk();return;}}startLevel(mapSel);}
 function press(){
   if(state==='title'){if(titleT<.5)return;if(modeOpen()&&UIB[uiSel])uiPress();else titleStart();}
   else if(state==='mode'||state==='runend')uiPress();
@@ -2357,7 +2366,8 @@ function drawMap(dk){
   {const b=save.best[mapSel];if(Number.isFinite(b)){cx.font=UI(20,700);const tw=cx.measureText(`Level ${mapSel+1} · ${LEVELS[mapSel].name}`).width;cx.textAlign='left';cx.font=UI(15);cx.fillStyle='#9fb2c8';cx.fillText(`· best run: caught ${b}`,ML+tw+10,99);}}
   statsBtn();heroBtn();homeBtn();
   if(statsOpen){statsPanel();return;}if(pickOpen){pickPanel();return;}
-  cx.textAlign='center';cx.font=UI(17);cx.fillStyle='#c9d8ea';cx.fillText(save.won?'You are free! Replay any level you like.':'Tap a level, or use ◀ ▶ and Jump to play',W/2+90,540);}
+  rdRow();cx.textBaseline='middle';
+  cx.textAlign='center';cx.font=UI(17);cx.fillStyle='#c9d8ea';cx.fillText(save.won?'You are free! Replay any level you like.':'Tap a level, then tap it again or pick a round',W/2+90,540);}
 const STB={y:80,w:0},CHB={y:122,w:0},HMB={y:H-50,w:0};
 /* back to the title screen (and its modes) */
 function homeBtn(){const t='Home';cx.font=UI(16,700);const w=cx.measureText(t).width+50,X=HR-w,y=HMB.y;HMB.w=w;
