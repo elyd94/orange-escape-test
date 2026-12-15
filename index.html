@@ -595,12 +595,14 @@ const LEVELS=[
    if(v===1)L.trig.push({w:p=>p.gr===top||(L.on2&&p.gr!==st2&&cpx(p)>st2.x+st2.w-8),f:()=>{goBack(L,3,GY,1.6);L.erode=L.t+ERD+1;}});/* the floor starts eroding 1 s later than in the other levels */
    if(v===0)popT(L,21.2,.9,6);
    if(v===1)popT(L,12,.9,10,()=>L.back);
-   if(v===2){// r3: the door stays one step ahead of you, hopping up the platforms; the floor goes from the far end as soon as the hole opens, and the first platform gives way after you land
+   if(v===2){// r3: the door stays one step ahead of you, hopping up the platforms (it barely touches down on the first one); the floor goes from the far end as soon as the hole opens, and the first platform gives way after you land
      L.b.push(B(21.5,3.5,2.5,.5,{st:'w'}));popT(L,21.5,.8,3.5);const g=L.goal;
      const hop=(x,y,sp=760)=>{to(g,g.x,g.y-56,sp);sfx.jump();L.tm.push({t:.09,f:()=>to(g,x*T-2,y*T-40,sp)});};
-     L.trig.push({w:p=>cpx(p)>9*T,f:()=>{hop(14.7,10);msg='Hop!';msgGood=false;msgT=.6;}});
+     let up=0;const goUp=()=>{if(up)return;up=1;hop(gx,6,900);};/* the door only touches down on the first platform: it is off to the top before you can reach it */
+     L.trig.push({w:p=>cpx(p)>9*T,f:()=>{hop(14.7,10);msg='Hop!';msgGood=false;msgT=.6;L.tm.push({t:.5,f:goUp});}});
+     L.trig.push({w:p=>!p.og&&cpx(p)>11.2*T,f:goUp});
      L.trig.push({w:p=>cpx(p)>11.7*T,f:()=>{shake=.28;fl3.slice().reverse().forEach((t,i)=>L.tm.push({t:.04+i*.03,f:()=>{t.ay=2400;if(i%3===0)sfx.crumble();}}));}});
-     L.trig.push({w:p=>p.gr===p1,f:()=>{hop(gx,6,900);p1.trem=.5;sfx.crumble();L.tm.push({t:.5,f:()=>{p1.ay=2400;sfx.trap();}});}});
+     L.trig.push({w:p=>p.gr===p1,f:()=>{goUp();p1.trem=.5;sfx.crumble();L.tm.push({t:.5,f:()=>{p1.ay=2400;sfx.trap();}});}});
      L.trig.push({w:p=>p.gr===top||(cpx(p)>20.1*T&&p.y<8*T&&!p.og),f:()=>{hop(22.6,3.5,700);msg='Up here!';msgGood=false;msgT=1;}});}
    return L;}},
  {name:'The workshop',tease:'Mind the gap. And the ceiling.',rounds:5,make(v=0){const L=base();L.dado=1;if(v===0)L.zz=[6];
