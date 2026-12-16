@@ -1760,6 +1760,11 @@ const HOLD={
   torch:pal=>{// a flashlight held out in front, lens forward
     cx.fillStyle='#2b3036';cx.fillRect(-1.9,10.5,3.8,8.5);cx.fillStyle='#454b53';cx.fillRect(-2.9,18.4,5.8,3.4);cx.fillStyle='#fff7c2';cx.fillRect(-2.3,21.6,4.6,1.1);
     cx.fillStyle=pal.skin;cx.beginPath();cx.arc(0,13.4,2.5,0,7);cx.fill();},
+  syr:pal=>{// a syringe gripped in the fist, needle forward, thumb on the plunger behind
+    cx.fillStyle='#8fa0ae';cx.fillRect(-.8,5.5,1.6,8);cx.fillRect(-3,5,6,1.6);cx.fillRect(-4.2,15.2,8.4,1.6);
+    cx.fillStyle='rgba(235,245,252,.97)';cx.fillRect(-2.7,16.8,5.4,19);cx.fillStyle='#e8493f';cx.fillRect(-1.9,24,3.8,11.2);
+    cx.strokeStyle='#5d6b78';cx.lineWidth=.9;cx.strokeRect(-2.7,16.8,5.4,19);cx.fillStyle='#5d6b78';cx.fillRect(-1.2,35.8,2.4,2.2);cx.fillStyle='#cfd6dc';cx.fillRect(-.5,38,1,10);
+    cx.fillStyle=pal.skin;cx.beginPath();cx.arc(0,14.2,2.7,0,7);cx.fill();},
   choco:pal=>{// a big chocolate bar, red wrapper in the fist, bitten down a little more each time
     const l=pal.chL||11;cx.fillStyle='#5b3321';cx.fillRect(-3.4,15.5,6.8,l);cx.strokeStyle='#3b1e11';cx.lineWidth=.6;for(let y=18.5;y<15.5+l-.6;y+=3){cx.beginPath();cx.moveTo(-3.4,y);cx.lineTo(3.4,y);cx.stroke();}
     cx.beginPath();cx.moveTo(0,15.5);cx.lineTo(0,15.5+l);cx.stroke();cx.fillStyle='#d8322d';cx.fillRect(-3.8,9.6,7.6,6.8);cx.fillStyle='#ffd24a';cx.fillRect(-3.8,12.4,7.6,1.3);},
@@ -2338,12 +2343,8 @@ function hazard(h,dk){if(h.hide||h.pend||(h.inv&&!h.shown)||h.k==='bw'||h.fg&&!h
     if(h.sens){cx.fillStyle='#22272d';cx.beginPath();cx.arc(c,top+12,8,0,Math.PI);cx.fill();cx.fillStyle=on?'#ff3b30':(Math.sin(L.t*5)>0?'#3ad46a':'#1d6b36');cx.fillRect(c-2,top+15,4,3);}
     if(h.broken&&!h.sens&&!on&&Math.random()<.25){cx.fillStyle='#ffd24a';for(let i=0;i<3;i++)cx.fillRect(c-6+Math.random()*12,top+12+Math.random()*10,2,2);}
     return;}
-  if(h.k==='gd'){const lit=!h.run&&!h.pal.coat&&!(h.boss&&!h.beam);person(h.x+h.w/2,h.y+h.h,h.vx>=0?1:-1,clock*(h.run?1.3:1),lit?torchPal(h.pal):h.pal,h.run?'run':'walk',.92);
+  if(h.k==='gd'){const lit=!h.run&&!h.pal.coat&&!(h.boss&&!h.beam);person(h.x+h.w/2,h.y+h.h,h.vx>=0?1:-1,clock*(h.run?1.3:1),h.syr?{...h.pal,armFix:-1.52,hold:'syr'}:lit?torchPal(h.pal):h.pal,h.run?'run':'walk',.92);
     if(h.say>0)bubble(h.x+h.w/2,h.y-14,h.line);
-    if(h.syr){const f=h.vx>=0?1:-1;cx.save();cx.translate(h.x+h.w/2+f*8,h.y+21);cx.scale(f,1);
-      cx.fillStyle='#8fa0ae';cx.fillRect(-4,-5,3,10);cx.fillRect(-4,-1,8,2);cx.fillStyle='rgba(235,245,252,.95)';cx.fillRect(4,-4,26,8);
-      cx.fillStyle='#e8493f';cx.fillRect(14,-2.5,15,5);cx.strokeStyle='#5d6b78';cx.lineWidth=1.2;cx.strokeRect(4,-4,26,8);
-      cx.fillStyle='#5d6b78';cx.fillRect(30,-1.5,3,3);cx.fillStyle='#cfd6dc';cx.fillRect(33,-.6,14,1.4);cx.restore();}
     if(h.pal.coat||(h.boss&&!h.beam))return;
     if(!h.run){const[[ax,ay],[bx,by],[qx,qy]]=beamTri(h);cx.fillStyle=h.beam?(dk?'rgba(255,236,140,.42)':'rgba(255,236,140,.55)'):dk?'rgba(255,240,170,.22)':'rgba(255,240,170,.35)';cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(bx,by);cx.lineTo(qx,qy);cx.closePath();cx.fill();}
     return;}
@@ -2714,7 +2715,10 @@ function drawSleep(t){const sm=(a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),SC=2.4
   // the doctor, then the nurse
   let dx,dp='stand';if(t<1.8)dx=900;else if(t<3)dx=900-260*sm(1.8,3),dp='walk';else if(t<4.35)dx=640;else if(t<4.72)dx=640-170*sm(4.35,4.72),dp='run';else dx=470+Math.min(40,(t-4.72)*90);
   const nx=t<3.4?-80:-80+300*sm(3.4,4.3);
-  if(dx<880){person(dx,FY,-1,t,DOCTOR,dp,SC);const poke=t>4.4&&t<5.3,sy=FY-50*SC;bigSyr(dx-20*SC,sy,Math.PI+(poke?0:-.35),poke?2.1:1.9);}
+  if(dx<880){/* the giant syringe is gripped in his outstretched hand (not floating at his chest) */
+    const poke=t>4.4&&t<5.3,r=poke?-1.571:-1.224,a=Math.PI+(poke?0:-.35),ss=poke?2.1:1.9,tl=DOCTOR.tall||1;
+    person(dx,FY,-1,t,{...DOCTOR,armFix:r},dp,SC);const hx=dx-SC*(14-13*Math.sin(r)),hy=FY+SC*tl*(-26+13*Math.cos(r));
+    bigSyr(hx+8*ss*Math.cos(a),hy+8*ss*Math.sin(a),a,ss);cx.fillStyle=DOCTOR.skin;cx.beginPath();cx.arc(hx,hy,2.6*SC,0,7);cx.fill();}
   person(nx,FY,1,t,NURSE,t<4.3&&t>3.4?'walk':'stand',SC);
   lieRot(px,FY-hop,rot,()=>person(px,FY-hop,pf,t,hero,hop?'air':pp,SC));
   if(t>2.4&&t<3.4){cx.font=UI(30,700);cx.textAlign='center';cx.fillStyle='#e8493f';cx.fillText('!',px,FY-170);}
