@@ -107,7 +107,7 @@ html.rot.zm .cab{width:100dvh!important;height:100vw}
 <div class="tb r"><button id="mapt" type="button" aria-label="Map">☰</button><button id="sndt" type="button" aria-label="Sound">♪</button><button id="must" type="button" aria-label="Music">♫</button></div>
 <div class="bar">
   <p><span class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move, <kbd>Space</kbd> to jump (hold to jump higher), <kbd>R</kbd> to restart the level, <kbd>M</kbd> for the map. </span>Reach the exit door of each sector.</p>
-  <div class="acts"><button id="snd" type="button">Sound: on</button><button id="mus" type="button">Music: on</button><button id="mapb" type="button">Map</button><button id="rst" type="button">Reset progress</button></div>
+  <div class="acts"><button id="snd" type="button">Sound: on</button><button id="mus" type="button">Music: on</button><button id="mapb" type="button">Map</button></div>
 </div>
 <script>
 {
@@ -684,7 +684,7 @@ const LEVELS=[
    if(v===2){L.b.push(B(18,GY,2,2),B(31,GY,3,2));mhole(L,20,31,2,120,p=>cpx(p)>18.4*T);}else L.b.push(B(19.6,GY,14.4,2));
    L.trig.push({w:p=>p.gr===belt&&cpx(p)>11*T,f:()=>{belt.conv=v===1?300:-300;sfx.trap();}});
    const carts=()=>{for(let i=L.h.length-1;i>=0;i--)if(L.h[i].k==='ct'&&(L.h[i].x<camX-200||L.h[i].y>H))L.h.splice(i,1);
-     const fast=Math.random()<.3,back=(v===1||v===4)&&L.back;const q=back?cart(camX/T-1.6,175+Math.random()*50):cart((camX+W)/T+.5,-(fast?270:165+Math.random()*70));q.snk=Math.floor(Math.random()*3);q.hop=back||v===2||v===0;L.h.push(q);sfx.trap();L.tm.push({t:(back?1.15:.82)+Math.random()*.5,f:carts});};
+     const fast=Math.random()<.3,back=(v===1||v===4)&&L.back;const q=back?cart(camX/T-1.6,175+Math.random()*50):cart((camX+W)/T+.5,-(fast?270:165+Math.random()*70));q.snk=Math.floor(Math.random()*3);q.hop=1;L.h.push(q);sfx.trap();L.tm.push({t:(back?1.15:.82)+Math.random()*.5,f:carts});};
    L.trig.push({w:p=>cpx(p)>17.5*T,f:carts});
    const [x1,t1,x2,t2]=v===1?[18.9,17.3,26,23.5]:v===2?[24,21,28.6,27.4]:[24,21,28.6,25.6];
    if(v===2){decoy(L,x1,t1);const s2=syr(x2,1);L.h.push(s2);L.trig.push({w:p=>cpx(p)>t2*T,f:()=>{s2.ay=3000;sfx.trap();}});}
@@ -1247,7 +1247,7 @@ function win(){state='win';timer=1.1;duck(.25,1200);sfx.win();const nr=(LEVELS[i
   L.clear=1;timer=3.2;confetti(90,true);if(!runD&&run0){save.st.cl++;}
   {const n=starsFor(tries),old=save.stars[idx]|0,ob=save.best[idx];save.stars[idx]=Math.max(old,n);save.best[idx]=Number.isFinite(ob)?Math.min(ob,tries):tries;L.st={n,old,nb:Number.isFinite(ob)&&tries<ob,p:[0,0,0]};}if(last)save.won=true;store();achCheck();
   msg=last?'Freedom!':LEVELS[idx].win||say(WINS[tries===0?0:tries<=3?1:tries<=9?2:3]);msgT=LEVELS[idx].win?2.4:2;if(LEVELS[idx].win)timer=3;L.clearT=timer;burst(L.goal.x+22,L.goal.y,'#ffd24a',24);}
-document.getElementById('rst').addEventListener('click',e=>{unlock();save={lvl:0,deaths:0,top:0,won:false,round:0,ord:2,st:save.st,ach:save.ach,music:save.music,hero:save.hero,skins:save.skins,sr:save.sr,hc:save.hc};stFix();round=0;store();idx=0;load(0);openMap(0);e.currentTarget.blur();});
+
 document.getElementById('mapb').addEventListener('click',e=>{unlock();if(state!=='map')openMap(idx);e.currentTarget.blur();});
 const sb=document.getElementById('snd');
 sb.addEventListener('click',e=>{sound=!sound;sb.textContent='Sound: '+(sound?'on':'off');sndt.classList.toggle('off',!sound);if(sound)unlock();if(mg&&ac)mg.gain.setValueAtTime(sound&&music?.9:0,ac.currentTime);e.currentTarget.blur();});
