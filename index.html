@@ -1854,8 +1854,17 @@ function night45(L,v){L.b.push(B(0,GY,24,2));L.goal=goalAt(22.8);L.signs.push({x
     /* ...and once he is behind you (or you behind him), he stops: 'Hm?'... and turns round. Whoever lingers within reach of his torch is caught */
     let turned=0;L.trig.push({w:p=>{if(!g.beam||turned||!p.og)return false;const d=cpx(p)-(g.x+g.w/2),f=Math.sign(g.vx)||1;return d*f<0&&Math.abs(d)>.9*T&&Math.abs(d)<2.6*T;},
       f:()=>{turned=1;const sv=g.vx;g.vx=Math.sign(sv)*.01;g.line='Hm? Who\'s there?';g.say=1.3;sfx.rattle();L.tm.push({t:.55,f:()=>{g.vx=-sv;sfx.zap();}},{t:2.4,f:()=>{g.line='Wesh les brozzers!';}});}});
-    pop(L,16,1,15.2);L.zz=[20.1];let pog=true;
-    L.trig.push({w:p=>{const land=p.og&&!pog;pog=p.og;return !!L.zz&&land&&Math.abs(cpx(p)-20.1*T)<1.7*T;},f:()=>{L.zz=null;L.h.push(guard(20.1,cpx(P)<20.1*T?-150:150,6,23.6,SLEEPER,{run:true,say:2,line:'Huh?! I wasn\'t sleeping!'}));sfx.whistle();shake=.2;}});}
+    /* ...then a light sleeper guards the door: any jump or landing near him wakes him (no jumping over him), and every so often he half-opens
+       an eye (the snoring stops first): move near him then and he is up. Waking him locks the door and he charges. The spike before him wants a short hop */
+    pop(L,15.6,1,14.8);const SX=20.4;L.zz=[SX];L.zzEye=0;let pog=true,nx=3.4,ring=0,seen=0;
+    const wake=()=>{if(!L.zz)return;L.zz=null;L.zzEye=0;L.goal.lock=1;msg='Locked!';msgGood=false;msgT=1;
+      L.h.push(guard(SX,cpx(P)<SX*T?-290:290,6,23.6,SLEEPER,{run:true,say:2,line:'Huh?! I wasn\'t sleeping!'}));sfx.whistle();shake=.25;};
+    L.trig.push({w:p=>{if(!L.zz)return false;if(!seen&&Math.abs(cpx(p)-SX*T)<4.9*T){seen=1;nx=L.t+.75;}/* he always stirs as you come in */
+      if(L.t>nx+1.35)nx=L.t+1.5+Math.random()*1.1;const ph=L.t-nx;L.zzEye=ph<-.5?0:ph<0?1:ph<.85?2:0;/* 1: snoring stops, 2: one eye open */
+      if(L.zzEye===2&&!ring){ring=1;sfx.rattle();}else if(L.zzEye!==2)ring=0;
+      const d=Math.abs(cpx(p)-SX*T),land=p.og&&!pog,jump=!p.og&&pog;pog=p.og;
+      return (land||jump)&&d<2.6*T||L.zzEye===2&&d<4.4*T&&(Math.abs(p.vx)>20||!p.og);},f:wake});
+    L.signs.push({x:17.6*T,t:'Shh! Light sleeper'});}
   else{// r5: the sleeping guard sleepwalks at you under a hidden block (a big jump bonks: back off, or hop low), then the door guard runs out
     hbAt(16.6);L.zz=[19.6];
     L.trig.push({w:p=>cpx(p)>16.2*T,f:()=>{L.zz=null;L.h.push(guard(19.6,-55,6.5,23.6,SLEEPER,{say:2.2,line:'Zzz… five more minutes…'}));sfx.bonk();}});
@@ -2090,7 +2099,7 @@ function sleeper(x,dk){const b=GY*T,br=Math.sin(clock*2.4),sk='#e2ad88',vn='rgba
   cx.fillStyle='rgba(255,255,255,.42)';cx.beginPath();cx.ellipse(-1,-5.5,3.4,1.7,-.3,0,7);cx.fill();
   cx.fillStyle='rgba(90,80,70,.12)';cx.beginPath();cx.arc(0,0,8.6,Math.PI*1.05,Math.PI*1.95);cx.fill();
   cx.fillStyle=bd;cx.beginPath();cx.moveTo(-7.4,3.2);cx.quadraticCurveTo(-5.5,10,3,12);cx.quadraticCurveTo(10.5,10.5,9.4,3.6);cx.lineTo(8.2,3.4);cx.quadraticCurveTo(6,5,3,4.6);cx.lineTo(-3.5,4.4);cx.closePath();cx.fill();
-  cx.strokeStyle='#4a3a32';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(2.5,-1.5);cx.lineTo(5.5,-1);cx.stroke();
+  if(L&&L.zzEye===2){cx.fillStyle='#fff';cx.beginPath();cx.ellipse(4,-1.6,3.2,2.6,0,0,7);cx.fill();cx.fillStyle='#22262e';cx.beginPath();cx.arc(3,-1.3,1.6,0,7);cx.fill();}else{cx.strokeStyle='#4a3a32';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(2.5,-1.5);cx.lineTo(5.5,-1);cx.stroke();}
   cx.fillStyle=sk;cx.beginPath();cx.arc(8.2,.4,1.5,0,7);cx.fill();
   cx.fillStyle='#3a2420';cx.beginPath();cx.ellipse(6,6.4,1.6,.8+Math.max(0,br)*1.2,0,0,7);cx.fill();
   cx.fillStyle=bd;cx.beginPath();cx.ellipse(6,4.3,3.4,1.2,-.1,0,7);cx.fill();cx.restore();
@@ -2100,7 +2109,7 @@ function sleeper(x,dk){const b=GY*T,br=Math.sin(clock*2.4),sk='#e2ad88',vn='rgba
   cx.save();cx.translate(-11,-22);cx.fillStyle=G.arms;cx.beginPath();cx.ellipse(0,-1,6.6,5,0,0,7);cx.fill();cx.restore();
   cx.fillStyle=sk;rr(-9,-14+br*.4,24,8,4);cx.beginPath();cx.ellipse(-9,-10+br*.4,4.2,4.2,0,0,7);cx.fill();
   cx.strokeStyle=vn;cx.lineWidth=.8;cx.beginPath();cx.moveTo(11,-17);cx.quadraticCurveTo(14,-13,13,-9);cx.moveTo(-4,-10+br*.4);cx.quadraticCurveTo(3,-12+br*.4,9,-9.5+br*.4);cx.moveTo(1,-11+br*.4);cx.lineTo(4,-8.5+br*.4);cx.stroke();
-  cx.restore();cx.restore();zzz(x+4,b-66,dk);}
+  cx.restore();cx.restore();if(L&&L.zzEye){cx.font=UI(18,900);cx.textAlign='center';cx.fillStyle=L.zzEye===2?'#e8493f':'#f1ede4';cx.fillText(L.zzEye===2?'!':'?',x+6,b-62);}else zzz(x+4,b-66,dk);}
 /* ---- inside your head: a pastel dream, always daylight ---- */
 function bgHead(cam){const top=-60,bot=H+260;
   const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#b9a6ef');g.addColorStop(.55,'#f3c6e4');g.addColorStop(1,'#ffe2c4');cx.fillStyle=g;cx.fillRect(-40,top,W+80,bot-top);
