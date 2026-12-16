@@ -2493,9 +2493,15 @@ function drawTitle(){const t=titleT;
   cx.save();cx.globalCompositeOperation='lighter';g=cx.createRadialGradient(lx,ly,10,lx,ly,len);g.addColorStop(0,'rgba(255,236,160,.42)');g.addColorStop(1,'rgba(255,236,160,0)');cx.fillStyle=g;
   cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(lx+Math.cos(a-sp)*len,ly+Math.sin(a-sp)*len);cx.lineTo(lx+Math.cos(a+sp)*len,ly+Math.sin(a+sp)*len);cx.closePath();cx.fill();cx.restore();
   cx.fillStyle='#14171d';cx.fillRect(0,470,W,90);cx.fillStyle='#232832';cx.fillRect(0,470,W,5);
-  const c=clock%8.5;if(c<7){const px=-50+c*215,gx=px-190,hop=c>3.1&&c<3.6?Math.sin((c-3.1)/.5*Math.PI)*46:0;
-    person(px,470-hop,1,clock,PRISONER,hop?'air':'run',1.5);/* the title always shows the first prisoner, whoever is picked */if(gx>-60)person(gx,470,1,clock+.3,GUARD1,'run',1.5);
-    if(gx>-60&&gx<W){cx.font=UI(20,700);cx.fillStyle='#e9ecef';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(c%2<1?'Hey!':'Stop!',gx+10,400);}}
+  const c=clock%8.5;/* a spike pops up and a trapdoor opens in front of him: he jumps both, and so does the guard behind him */
+  if(c>3.02&&c<8){const e=Math.min(1,(c-3.02)/.16,(8-c)/.2),th=e*1.4,co=Math.cos(th),sn=Math.sin(th);
+    const hg=cx.createLinearGradient(0,471,0,497);hg.addColorStop(0,'#000');hg.addColorStop(1,'#0b0d11');cx.fillStyle=hg;cx.fillRect(680,471,88,26);cx.fillStyle='#3a404c';cx.fillRect(678,469,92,3);
+    cx.fillStyle='#4a505b';cx.strokeStyle='#0b0d11';cx.lineWidth=2;cx.beginPath();cx.moveTo(680,472);cx.lineTo(680+88*co,472+60*sn);cx.lineTo(680+88*co-10*sn,482+60*sn);cx.lineTo(680,482);cx.closePath();cx.fill();cx.stroke();}
+  if(c>1.16&&c<8){const hh=30*Math.min(1,(c-1.16)/.07,(8-c)/.2);cx.fillStyle='#e6eaf0';cx.strokeStyle='#4a5563';cx.lineWidth=2;
+    for(let i=0;i<2;i++){const x=298+i*23;cx.beginPath();cx.moveTo(x,472);cx.lineTo(x+11.5,472-hh);cx.lineTo(x+23,472);cx.closePath();cx.fill();cx.stroke();}}
+  if(c<7){const px=-50+c*215,gx=px-190,hp=x=>{for(const[a,b,h]of[[250,392,54],[634,814,64]])if(x>a&&x<b)return Math.sin((x-a)/(b-a)*Math.PI)*h;return 0;},hop=hp(px),gh=hp(gx);
+    person(px,470-hop,1,clock,PRISONER,hop?'air':'run',1.5);/* the title always shows the first prisoner, whoever is picked */if(gx>-60)person(gx,470-gh,1,clock+.3,GUARD1,gh?'air':'run',1.5);
+    if(gx>-60&&gx<W){cx.font=UI(20,700);cx.fillStyle='#e9ecef';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText(c%2<1?'Hey!':'Stop!',gx+10,400-gh);}}
   cx.save();cx.translate(W/2,300);cx.rotate(-.035);cx.fillStyle='#f2c230';cx.fillRect(-W,-17,2*W,34);cx.fillStyle='#16181d';cx.fillRect(-W,-17,2*W,4);cx.fillRect(-W,13,2*W,4);
   cx.font=UI(17,700);cx.textAlign='left';cx.textBaseline='middle';const tw=cx.measureText('DO NOT ESCAPE  ✕  ').width,off=-(clock*45%tw);for(let x=-W+off;x<W;x+=tw)cx.fillText('DO NOT ESCAPE  ✕  ',x,1);cx.restore();
   const e=Math.min(1,t/.8),bk=1-Math.pow(1-e,3),sc=e<1?2.2-1.2*bk:1;
@@ -2505,9 +2511,9 @@ function drawTitle(){const t=titleT;
   if(t>.9){cx.textAlign='center';cx.textBaseline='middle';cx.globalAlpha=.6+.4*Math.sin(clock*4);cx.font=UI(26,700);cx.fillStyle='#ffd24a';cx.fillText(modeOpen()?(mqC.matches?'Tap a mode':'◀ ▶ to choose, Space to start'):mqC.matches?'Tap to start':'Press Space to start',W/2,508);
     cx.globalAlpha=1;if(sound&&(!ac||ac.state!=='running')){cx.font=UI(15,700);cx.textAlign='left';cx.fillStyle='rgba(233,236,239,.55)';cx.fillText(mqC.matches?'♪ Tap for sound':'♪ Click for sound',18,540);cx.textAlign='center';}
     cx.font=UI(16);cx.fillStyle='#8f98a3';cx.fillText('20 levels · '+LEVELS.reduce((a,l)=>a+(l.rounds||1),0)+' rounds · zero mercy',W/2,540);}}
-const INTRO_LEN=12.3,CAPS=[[.4,'Cell block A. 2:47 a.m.'],[3.2,'The guard? Asleep. As usual.'],[6.1,'Shhh...'],[8.2,'Time to leave.'],[9.7,'Nothing in here is safe.'],[10.68,'Not even the door.']];
-/* the corridor run at the end of the intro: a teaser of the game. A spike pops up, a trapdoor opens, the door runs off; he dodges them all */
-const IRV=360,IX=t=>585+IRV*(t-8.2),IT=x=>8.2+(x-585)/IRV,IJ=[[925,1075,70],[1185,1345,80]],ISP=IT(880),ITD=IT(1140),IDH=IT(1470),IDIN=IT(1700);
+const INTRO_LEN=11.9,CAPS=[[.4,'Cell block A. 2:47 a.m.'],[3.2,'The guard? Asleep. As usual.'],[6.1,'Shhh...'],[8.2,'Time to leave.'],[9.7,'Nothing in here is safe.']];
+/* the corridor run at the end of the intro: a teaser of the game. A spike pops up, a trapdoor opens; he jumps both and leaves by the door */
+const IRV=360,IX=t=>585+IRV*(t-8.2),IT=x=>8.2+(x-585)/IRV,IJ=[[925,1075,70],[1185,1345,80]],ISP=IT(880),ITD=IT(1140),IDIN=IT(1560);
 function introPrisoner(t){const sm=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
   if(t<1.6)return{x:240,f:1,p:'stand'};
   if(t<3.2)return{x:240+158*sm(1.6,3.2),f:1,p:'walk'};
@@ -2516,7 +2522,7 @@ function introPrisoner(t){const sm=(a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
   if(t<6.0){const e=sm(5.4,6);return{x:398+22*e,f:1,p:'walk',y:12*e,s:.85+.12*e,out:e>.5};}
   if(t<7.4)return{x:420+165*sm(6,7.4),f:1,p:'walk',y:12,s:.97,out:1,slow:1};
   if(t<8.2)return{x:585,f:t<7.7?1:-1,p:'stand',y:12,s:.97,out:1,alarm:1};
-  const x=Math.min(1712,IX(t));let y=12,p='run';for(const[a,b,hh]of IJ)if(x>a&&x<b){y=12-hh*Math.sin(Math.PI*(x-a)/(b-a));p='air';}
+  const x=Math.min(1572,IX(t));let y=12,p='run';for(const[a,b,hh]of IJ)if(x>a&&x<b){y=12-hh*Math.sin(Math.PI*(x-a)/(b-a));p='air';}
   return{x,f:1,p,y,s:.97,out:1,gone:t>IDIN+.12,fadeIn:t>IDIN?Math.max(0,1-(t-IDIN)/.12):1};}
 function introCorr(t){/* corridor past the cell, with its traps */
   cx.fillStyle='#454c59';cx.fillRect(900,120,1300,360);cx.fillStyle='#3a404c';cx.fillRect(900,400,1300,80);
@@ -2529,10 +2535,8 @@ function introCorr(t){/* corridor past the cell, with its traps */
     cx.fillStyle='#7a818d';cx.fillRect(1226,482,92,3);cx.fillStyle='#6b7280';cx.strokeStyle='#1c1f25';cx.lineWidth=2;cx.beginPath();cx.moveTo(1228,484);cx.lineTo(1228+88*c,484+60*sn);cx.lineTo(1228+88*c-10*sn,494+60*sn);cx.lineTo(1228,494);cx.closePath();cx.fill();cx.stroke();}
   if(t>ISP){const e=Math.min(1,(t-ISP)/.07),hh=28*e;cx.fillStyle='#e6eaf0';cx.strokeStyle='#4a5563';cx.lineWidth=2;
     for(let i=0;i<2;i++){const x=992+i*22;cx.beginPath();cx.moveTo(x,494);cx.lineTo(x+11,494-hh);cx.lineTo(x+22,494);cx.closePath();cx.fill();cx.stroke();}}
-  let dx=1560,dy=0;if(t>IDH){const e=Math.min(1,(t-IDH)/.32);dx=1560+140*e;dy=-70*Math.sin(Math.PI*e);}
-  door({x:dx,y:440+dy,w:44,h:40},t>IDIN-.06,false);
-  if(t>IDH&&t<IDH+1.1){cx.font=UI(18,700);cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillStyle='#ffd24a';cx.strokeStyle='#14171d';cx.lineWidth=4;cx.strokeText('Over here!',dx+22,350+dy);cx.fillText('Over here!',dx+22,350+dy);}}
-function drawIntro(){const t=introT,Z=1.5,X0=150+Math.max(0,Math.min(1712,introPrisoner(introT).x)-560),sh=ishake>0?(Math.random()-.5)*10*ishake/.3:0;
+  door({x:1560,y:440,w:44,h:40},t>IDIN-.06,false);}
+function drawIntro(){const t=introT,Z=1.5,X0=150+Math.max(0,Math.min(1572,introPrisoner(introT).x)-560),sh=ishake>0?(Math.random()-.5)*10*ishake/.3:0;
   cx.save();cx.setTransform(S*Z,0,0,S*Z,OX+(-X0*Z+sh)*S,OY+(500-480*Z)*S);
   cx.fillStyle='#454c59';cx.fillRect(100,120,800,360);cx.fillStyle='#3a404c';cx.fillRect(100,400,800,80);
   let g=cx.createRadialGradient(650,150,10,650,150,260);g.addColorStop(0,'rgba(255,230,160,.28)');g.addColorStop(1,'rgba(255,230,160,0)');cx.fillStyle=g;cx.fillRect(390,120,520,360);
@@ -2568,7 +2572,6 @@ function stepIntro(dt){introT+=dt;const t=introT,ev=k=>{if(introEv[k])return fal
   if(t>IT(IJ[0][0])&&ev('j1'))sfx.jump();
   if(t>ITD&&ev('td'))sfx.trap0();
   if(t>IT(IJ[1][0])&&ev('j2'))sfx.jump();
-  if(t>IDH&&ev('dh'))sfx.boing();
   if(t>IDIN-.06&&ev('din'))sfx.door();
   for(const p of iparts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.l-=dt;p.r+=dt*3;}iparts=iparts.filter(p=>p.l>0);
   if(t>=INTRO_LEN)endIntro();}
