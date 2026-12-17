@@ -1916,7 +1916,7 @@ function stock3(L){L.w=34*T;L.b.push(B(0,GY,24,2),B(26.6,GY,7.4,2));shelfSp(L,5,
   L.keeper=[[2.4,1]];L.signs.push({x:3*T,t:'Checkout'},{x:6.4*T,t:'Closing in 5 min'});return L;}
 /* round 4: crates that move along the floor. Ride one across the spike field (don't jump under the low shelf, and get off before it sinks),
    two crates sliding to and fro over a spike shove you about, then a staircase of crates up to the door: each step drops away just after you use it */
-function stock4(L){L.w=34*T;L.b.push(B(0,GY,34,2));floorSp(L,5.2,8.8);shelfSp(L,8,3,9.1);
+function stock4(L){L.w=34*T;L.b.push(B(0,GY,34,2));floorSp(L,5.2,8.8);shelfSp(L,8,3,9.6);/* low enough that riding the crate under it gets you spiked: hop over it */
   const r=crate(L,3.6,1.6,1);L.trig.push({w:p=>cpx(p)>2.6*T,f:()=>crUp(r,500)});
   onCr(L,r,()=>L.tm.push({t:.3,f:()=>{to(r,12.4*T,r.top,150);sfx.trap();L.trig.push({w:()=>r.tx==null,f:()=>{crDown(r,500);sfx.trap();}});}}));
   floorSp(L,18.6,.8);[[15.4,170],[21.4,-170]].forEach(([x,v])=>{const b=crate(L,x,1,1);L.trig.push({w:p=>cpx(p)>13.4*T,f:()=>{crUp(b,800);L.tm.push({t:.2,f:()=>{b.vx=v;b.a=15.2*T;b.b=22.8*T;}});}});});
