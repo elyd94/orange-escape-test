@@ -1892,7 +1892,7 @@ function stock1(L){L.w=34*T;
 function stock2(L){L.w=34*T;L.b.push(B(0,GY,5,2),B(9.8,GY,6.2,2),B(16,GY,10,2),B(32.2,GY,1.8,2));
   const st=crate(L,6.6,1.2,3,{rest:H+20,top:GY*T}),wl=crate(L,9.8,1,2);
   L.trig.push({w:p=>cpx(p)>3.4*T,f:()=>crUp(st,700)});
-  onCr(L,st,()=>{crUp(wl,1000);msg='Mind the gap!';msgGood=false;msgT=.9;L.tm.push({t:.5,f:()=>crDown(st,520)});});
+  L.trig.push({w:p=>p.gr===st,f:()=>{crUp(wl,1000);msg='Mind the gap!';msgGood=false;msgT=.9;L.tm.push({t:.5,f:()=>crDown(st,520)});}});/* any touch, even a quick hop off its edge */
   /* the lift: the ledge is too high to jump to, the crate takes you up... and keeps going, right into the shelf */
   floorSp(L,16,8);L.b.push(B(18.2,8.5,5.8,1,{st:'w'}));shelfSp(L,13.2,4,5.2);
   const lift=crate(L,14.4,1.4,6,{top:6.4*T});onCr(L,lift,()=>{to(lift,lift.x,lift.top,105);sfx.trap();msg='Going up!';msgGood=false;msgT=.9;});
