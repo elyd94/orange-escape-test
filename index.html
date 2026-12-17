@@ -561,32 +561,54 @@ function tiny(v=0){const L=base('head',66);L.zoom=.72;L.sx=2*T;
   if(v===4)bombAt(L,40.6,8,p=>cpx(p)>38*T&&p.y<9*T,{y:8*T-300});/* round 5: an alarm clock lands under the eye: run from it, freeze for the eye */
   L.signs.push({x:3*T,t:'Mind the vent'});L.goal=goalAt(63,9.5);return L;}
 /* level 18, the wave: a dream about water, the end of the dream. The big wave chases you all the way */
+/* level 18, the wave: a wall of water chases you from the left in every round (tall enough now to catch you on the ceiling too),
+   but each round has its own traps and its own way of handing you the door.
+   r1: the classic run (hidden spike, a syringe, the floating platform, lasers, sheep, the floor that drops, the door jumps up a step)
+   r2: sheep at the start, the taxi that drives off ('Off duty!'), a small wave the other way, and the door rides off on a raft
+   r3: the eye: freeze while it is open, wave or no wave. At the end the door is locked... and the key is behind you
+   r4: two portals (the one on the floor sends you back to the wave), platforms that swap with every jump, and a door that runs away
+   r5: alarm clocks rain down, the ceiling route, and the door goes and hangs from the ceiling */
 function dreamWave(v=0){const L=base('head',64);L.zoom=.82;
-  const g1=B(44,GY,2,2);L.b.push(B(0,GY,10,2),B(12.5,GY,9.5,2),B(46,GY,12.5,2),B(58.5,10,5.5,4));
-  const wave={k:'wv',x:-290,y:120,w:280,h:440,vx:0,vy:0,ay:0};L.h.push(wave);
-  L.trig.push({w:p=>cpx(p)>4*T,f:()=>{wave.vx=v===1?162:196;sfx.wave();msg='RUN!';msgGood=false;msgT=1;}});
-  const taxi=v===1?B(27,GY,1.6,.5,{st:'w',vx:0,mv:1,a:23*T,b:28.6*T}):B(25,GY,1.6,.5,{st:'w'});L.b.push(taxi);
-  if(v===1){L.trig.push({w:p=>cpx(p)>19.5*T,f:()=>{taxi.vx=-175;msg='Taxi!';msgGood=true;msgT=.8;}});
-    /* round 2: the taxi pulls up at the edge... and drives off ('Off duty!') just as you would jump on. It comes back a moment later */
-    L.trig.push({w:p=>taxi.vx<0&&taxi.x<23.7*T&&cpx(p)>20.4*T,f:()=>{taxi.vx=320;sfx.trap();msg='Off duty!';msgGood=false;msgT=1;
-      L.tm.push({t:.28,f:()=>{taxi.vx=-175;msg='…fine.';msgGood=true;msgT=.7;}});}});}
-  popT(L,v===2?15.2:16.4,1.1);drop(L,20.6,17.4,0,v!==2);
-  if(v===3){/* round 4: over the void on platforms that swap with every jump */
-    L.blinkOn=1;L.blk=0;[[30,2.6,0],[34.4,2.2,1],[38.4,2.2,0],[42.2,1.8,1]].forEach(([x,w,k])=>L.b.push(B(x,GY,w,.5,{st:'w',blink:k})));blinkSet(L);L.b.push(g1);}
-  else if(v===4){/* round 5: up onto the ceiling, out of the wave's reach, then back down */
-    L.b.push(B(30,GY,4,2),B(29,1,19,1),g1);L.h.push(gfz(32.6,true),gfz(47,false,{y:-400,h:7*T+400}));
-    L.h.push({k:'sp',dir:'down',x:37.4*T,y:2*T,w:1.1*T,h:22,vx:0,vy:0,ay:0});popC(L,41.6,1.1,2*T);}
-  else{L.b.push(B(30,GY,14,2),g1);decoy(L,40,38.5);if(v===2)drop(L,40.9,38.9);
-    if(v===1){/* round 2: a smaller wave comes the other way: jump it, with the big one still behind you */
-      const cw={k:'wv',x:50*T,y:GY*T-94,w:90,h:94,vx:0,vy:0,ay:0,fl:1};L.h.push(cw);
-      L.trig.push({w:p=>cpx(p)>31*T,f:()=>{cw.vx=-235;sfx.wave();msg='Double trouble!';msgGood=false;msgT=1;}});
-      L.trig.push({w:()=>cw.vx&&cw.x<wave.x+wave.w-40,f:()=>{cw.vx=0;cw.x=-99*T;}});}/* the two waves meet: the small one is swallowed */
-    else sheepGun(L,47,GY,-150,v===2?.75:.95,0,p=>cpx(p)>27.6*T,v===2?3:2);/* sheep stampede against the flow */
-    L.h.push(lz(33,1.2,.5,0,{h:GY*T-36}),lz(36.5,1.2,.5,.6,{h:GY*T-36}));}
-  L.trig.push({w:p=>cpx(p)>44.2*T&&p.og,f:()=>{g1.ay=2400;g1.solid=false;sfx.trap();}});
-  popT(L,v===3?49.4:51.2,1.1);
-  L.goal=goalAt(57.3);L.trig.push({w:p=>cpx(p)>56.6*T,f:()=>{to(L.goal,61.5*T-2,10*T-40,520);wave.vx=300;sfx.trap();}});
-  if(v===2||v===4)L.trig.push({w:p=>p.og&&p.y<10*T&&cpx(p)>60.7*T,f:()=>{to(L.goal,62.9*T-2,10*T-146,420);sfx.trap();msg='Up here!';msgGood=false;msgT=1;}});
+  const wave={k:'wv',x:-290,y:-170,w:280,h:730,vx:0,vy:0,ay:0};L.h.push(wave);
+  L.trig.push({w:p=>cpx(p)>4*T,f:()=>{wave.vx=[196,162,118,190,190][v];sfx.wave();msg='RUN!';msgGood=false;msgT=1;}});
+  L.b.push(B(0,GY,10,2),B(12.5,GY,9.5,2));
+  const g1=B(44,GY,2,2),drops=()=>L.trig.push({w:p=>cpx(p)>44.2*T&&p.og,f:()=>{g1.ay=2400;g1.solid=false;sfx.trap();}});
+  if(v===0){
+    L.b.push(B(25,GY,1.6,.5,{st:'w'}),B(30,GY,14,2),g1,B(46,GY,12.5,2),B(58.5,10,5.5,4));popT(L,16.4,1.1);drop(L,20.6,17.4,0,true);
+    decoy(L,40,38.5);sheepGun(L,47,GY,-150,.95,0,p=>cpx(p)>27.6*T,2);L.h.push(lz(33,1.2,.5,0,{h:GY*T-36}),lz(36.5,1.2,.5,.6,{h:GY*T-36}));drops();
+    popT(L,51.2,1.1);L.goal=goalAt(57.3);L.trig.push({w:p=>cpx(p)>56.6*T,f:()=>{to(L.goal,61.5*T-2,10*T-40,520);wave.vx=300;sfx.trap();}});return L;}
+  if(v===1){/* sheep first (jump them), then the taxi that drives off, the small counter-wave, and the door on a raft over the void */
+    sheepGun(L,22.6,GY,-165,.8,0,p=>cpx(p)>12.8*T&&cpx(p)<20.5*T,2);
+    const taxi=B(27,GY,1.6,.5,{st:'w',vx:0,mv:1,a:23*T,b:28.6*T});L.b.push(taxi,B(30,GY,20,2));
+    L.trig.push({w:p=>cpx(p)>19.5*T,f:()=>{taxi.vx=-175;msg='Taxi!';msgGood=true;msgT=.8;}});
+    L.trig.push({w:p=>taxi.vx<0&&taxi.x<23.7*T&&cpx(p)>20.4*T,f:()=>{taxi.vx=320;sfx.trap();msg='Off duty!';msgGood=false;msgT=1;L.tm.push({t:.28,f:()=>{taxi.vx=-175;msg='…fine.';msgGood=true;msgT=.7;}});}});
+    const cw={k:'wv',x:50*T,y:GY*T-94,w:90,h:94,vx:0,vy:0,ay:0,fl:1};L.h.push(cw);
+    L.trig.push({w:p=>cpx(p)>31*T,f:()=>{cw.vx=-235;sfx.wave();msg='Double trouble!';msgGood=false;msgT=1;}});
+    L.trig.push({w:()=>cw.vx&&cw.x<wave.x+wave.w-40,f:()=>{cw.vx=0;cw.x=-99*T;}});
+    L.h.push(lz(36.5,1.2,.5,.6,{h:GY*T-36}));decoy(L,41,39.5);
+    const raft=B(50.6,GY,2.6,.5,{st:'w',vx:0,mv:1,a:50.6*T,b:61*T});L.b.push(raft);L.goal=goalAt(51.4);
+    L.trig.push({w:()=>{L.goal.x=raft.x+raft.w/2-22;L.goal.y=raft.y-L.goal.h;return false;},f:()=>{}});
+    L.trig.push({w:p=>cpx(p)>47.6*T,f:()=>{raft.vx=135;wave.vx=250;sfx.trap();msg='Last boat!';msgGood=false;msgT=1;}});return L;}
+  if(v===2){/* the eye: it sees whoever moves (or jumps) while it is open. The wave does not care */
+    L.b.push(B(25,GY,1.6,.5,{st:'w'}),B(30,GY,14,2),g1,B(46,GY,18,2));
+    L.h.push(eye(16.5,4.6,2.5,.85,2.4,{r:6*T}),eye(37,4.6,2.3,.8,1.3,{r:5.5*T}));L.signs.push({x:8*T,t:'Freeze when it looks'});
+    drop(L,33.4,31,0,true);drops();popT(L,49.2,1.1);
+    /* the door is locked... and the key turns up behind you */
+    L.goal=goalAt(60);L.goal.lock=1;const k=keyAt(52.6,GY);k.y=H+150;L.h.push(k);
+    L.trig.push({w:p=>cpx(p)>56*T,f:()=>{k.y=GY*T-40;burst(k.x+16,k.y+15,'#ffd24a',14);msg='Locked! The key?';msgGood=false;msgT=1.2;sfx.trap();}});
+    k.f=()=>{wave.vx=250;msg='Hurry!';msgGood=false;msgT=.9;};return L;}
+  if(v===3){/* portals: the one on the floor is a trap (straight back towards the wave), the one up in the air takes you over the void.
+       Then platforms that swap with every jump, and a door that runs off ahead of you */
+    portal(L,19.6,GY,6,GY,'120,170,255',{noOut:1,f:()=>{msg='Wrong way!';msgGood=false;msgT=1;}});portal(L,21.2,10,31.4,GY,'255,150,80');
+    L.blinkOn=1;L.blk=0;L.b.push(B(30,GY,3,2));[[34.4,2.2,1],[38.4,2.2,0],[42.2,1.8,1]].forEach(([x,w,k])=>L.b.push(B(x,GY,w,.5,{st:'w',blink:k})));blinkSet(L);
+    L.b.push(B(45.6,GY,18.4,2));popT(L,55.6,1.1);L.goal=goalAt(52);
+    L.trig.push({w:p=>cpx(p)>48.4*T,f:()=>{to(L.goal,61.6*T,L.goal.y,190);msg='Catch me!';msgGood=false;msgT=1;sfx.trap();wave.vx=260;}});return L;}
+  /* round 5: alarm clocks, the ceiling, and the door goes up to the ceiling too */
+  L.b.push(B(25,GY,1.6,.5,{st:'w'}),B(30,GY,4,2),B(29,1,19,1),B(46,GY,18,2),B(53,1,11,1));
+  bombAt(L,17.2,GY,p=>cpx(p)>13.2*T);bombAt(L,27.6,GY,p=>cpx(p)>22.4*T,{fz:.5});
+  L.h.push(gfz(32.6,true),gfz(47,false,{y:-400,h:7*T+400}));
+  L.h.push({k:'sp',dir:'down',x:37.4*T,y:2*T,w:1.1*T,h:22,vx:0,vy:0,ay:0});popC(L,41.6,1.1,2*T);popT(L,51.2,1.1);
+  L.goal=goalAt(57.3);L.trig.push({w:p=>cpx(p)>55.4*T,f:()=>{to(L.goal,61.6*T,2*T,560);L.goal.flip=1;L.h.push(gfz(57.4,true));wave.vx=280;msg='Up here!';msgGood=false;msgT=1;sfx.trap();}});
   return L;}
 const LEVELS=[
  {name:'Cell block A',tease:'Easy. Probably.',rounds:5,make(v=0){const L=base();L.cell=true;
@@ -1282,7 +1304,7 @@ function hit(h){const i=6;
   if(h.k==='jt')return{x:h.x+4,y:h.y+4,w:h.w-8,h:h.h-8};
   if(h.k==='rt')return{x:h.x+3,y:h.y+2,w:h.w-6,h:h.h-2};
   if(h.k==='gt')return{x:h.x+8,y:h.y+4,w:h.w-16,h:h.h-4};
-  if(h.k==='wv')return{x:h.x,y:h.y+30,w:h.w-6,h:H};
+  if(h.k==='wv')return{x:h.x,y:h.y+30,w:h.w-6,h:h.h+H};
   if(h.k==='sheep')return{x:h.x+5,y:h.y+4,w:h.w-10,h:h.h-6};
   if(h.k==='bomb')return{x:h.x+4,y:h.y+4,w:h.w-8,h:h.h-6};
   if(h.k==='lz')return h;
