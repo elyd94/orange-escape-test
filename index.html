@@ -1326,6 +1326,7 @@ function step(dt){
     if(b.sens&&P&&P.og&&state==='play'&&b.tx==null&&b.y>=b.rest-1&&Math.abs(P.y+P.h-b.y)<2&&cpx(P)>b.x+6&&cpx(P)<b.x+b.w-6){crUp(b,1100);L.tm.push({t:.6,f:()=>crDown(b,280)});}/* sens: comes up as soon as you set foot on it */
     if(b.carry&&P&&state==='play'&&b.y!==y0){const fb=P.y+P.h,over=P.x+P.w>b.x+4&&P.x<b.x+b.w-4;
       if(b.y<y0?over&&fb>=b.y-1&&fb<=y0+4:P.gr===b){P.y=b.y-P.h;if(P.vy>0)P.vy=0;P.gr=b;if(b.kick&&b.y<y0&&b.tx==null){P.vy=-b.kick;P.bnc=true;P.og=false;P.gr=null;sfx.boing();}}}
+    if(b.carry&&b.solid&&b.y>GY*T+44&&!(b.tx!=null&&b.ty<b.y))b.solid=false;/* a crate sunk out of sight is gone: nobody stands on it down in the hole */
     if(b.a!=null){if(b.x<b.a){b.x=b.a;b.vx=Math.abs(b.vx);}if(b.x+b.w>b.b){b.x=b.b-b.w;b.vx=-Math.abs(b.vx);}}if(b.sq>0)b.sq-=dt;if(b.gate&&b.gT>0){b.gT-=dt;if(b.gT<=0){b.solid=true;sfx.thud();shake=Math.max(shake,.15);}}}
   for(const m of L.bh||[])bhSet(m,dt);
   for(const b of L.b)if(b.trem>0){b.trem-=dt;if(Math.random()<dt*16)parts.push({x:b.x+Math.random()*b.w,y:b.y+b.h,vx:(Math.random()-.5)*30,vy:30+Math.random()*60,l:.7,c:pick(['#8f8a80','#6b737d','#b3ada2']),s:2+Math.random()*3,rot:Math.random()*6,vr:(Math.random()-.5)*8});}
@@ -1873,7 +1874,7 @@ function stock1(L){L.w=34*T;
   /* 2: a spike pit. Hang about at its edge and a crate comes up behind you and shoves you in; a 'helpful' crate pops up in the pit as you jump:
      land on it and it sinks straight back into the spikes */
   floorSp(L,12,3);const c=crate(L,9.2,1,1),d=crate(L,13.3,1.2,1,{solid:false});
-  L.trig.push({w:p=>cpx(p)>10.4*T,f:()=>{crUp(c,700);L.tm.push({t:.35,f:()=>to(c,11.05*T,c.y,150)});}});
+  L.trig.push({w:p=>cpx(p)>10.4*T,f:()=>{crUp(c,700);L.tm.push({t:.35,f:()=>to(c,11.05*T,c.y,215)});}});
   L.trig.push({w:p=>!p.og&&cpx(p)>10.6*T&&cpx(p)<12.4*T,f:()=>crUp(d,800)});
   L.trig.push({w:p=>p.gr===d,f:()=>L.tm.push({t:.18,f:()=>{crDown(d,600);sfx.trap();}})});
   /* 3: the spiky shelf above, and three crates pumping up and down in turn under it: ride one up and it throws you into the spikes */
@@ -1883,7 +1884,7 @@ function stock1(L){L.w=34*T;
   L.trig.push({w:p=>cpx(p)>13.4*T,f:()=>{L.pt0=L.t;ps.forEach((b,i)=>{const cyc=()=>{crUp(b,1100);L.tm.push({t:.75,f:()=>crDown(b,260)},{t:2.4,f:cyc});};L.tm.push({t:[0,1.6,.8][i],f:cyc});});}});
   /* 4: spikes before the door, and a crate pops up at the door and slides at you, shoving you back onto them: jump it */
   floorSp(L,27,1.2);const f=crate(L,31.4,1,1);
-  L.trig.push({w:p=>cpx(p)>29.2*T,f:()=>{crUp(f,1000);L.tm.push({t:.2,f:()=>to(f,28.25*T,GY*T-T,190)});}});
+  L.trig.push({w:p=>cpx(p)>29.2*T,f:()=>{crUp(f,1000);L.tm.push({t:.2,f:()=>to(f,28.25*T,GY*T-T,270)});}});
   L.b.push(B(0,GY,34,2));L.keeper=[[2.4,1]];L.goal=goalAt(32.8);
   L.signs.push({x:3*T,t:'Checkout'},{x:15.2*T,t:'Today: restocking'});return L;}
 /* round 2: mind the gaps. A crate comes up out of the hole as a stepping stone... and the far side walls up as soon as you are on it.
@@ -1907,10 +1908,11 @@ function stock3(L){L.w=34*T;L.b.push(B(0,GY,24,2),B(26.6,GY,7.4,2));shelfSp(L,5,
   floorSp(L,8.6,.9);floorSp(L,14.6,.9);const wl=crate(L,11.4,1,1.5);wl.y=wl.top;
   const pm=crate(L,18.4,1.4,1.5,{kick:1000});
   L.trig.push({w:p=>cpx(p)>12*T,f:()=>{const cyc=()=>{crUp(pm,1100);L.tm.push({t:.6,f:()=>crDown(pm,280)},{t:1.6,f:cyc});};cyc();}});
-  const ch=[];for(let x=.2;x<32;x+=1){if(x>11.2&&x<12.5||x>18.2&&x<19.9||x>23.6&&x<26.7)continue;ch.push(crate(L,x,1,1.5,{kick:1000}));}
+  const ch=[];for(let x=.2;x<32;x+=1){if(x>11.2&&x<12.5||x>18.2&&x<19.9||x>23.6&&x<26.7||x>30&&x<30.5)continue;ch.push(crate(L,x,1,1.5,x<31?{kick:1000}:{}));}/* the last one before the door is no springboard */
   L.trig.push({w:p=>cpx(p)>4.4*T,f:()=>{msg='Closing time!';msgGood=false;msgT=1.1;sfx.whistle();ch.forEach(b=>L.tm.push({t:b.x/T/4.6,f:()=>crUp(b,1000)}));}});
-  const dc=crate(L,32.4,1.6,2);L.goal=goalAt(32.8);
-  L.trig.push({w:p=>cpx(p)>28.6*T,f:()=>{crUp(dc,420);to(L.goal,L.goal.x,L.goal.y-2*T,420);msg='Up here!';msgGood=false;msgT=.9;}});
+  const dc=crate(L,32.4,1.6,4.5),stp=crate(L,30.1,1.2,2.5);L.goal=goalAt(32.8);
+  L.trig.push({w:p=>cpx(p)>28.6*T,f:()=>{crUp(dc,1000);to(L.goal,L.goal.x,L.goal.y-4.5*T,1000);msg='Up here!';msgGood=false;msgT=.9;
+    L.tm.push({t:.9,f:()=>crUp(stp,500)});}});/* way up out of reach... then the column before the last one comes up as a step */
   L.keeper=[[2.4,1]];L.signs.push({x:3*T,t:'Checkout'},{x:6.4*T,t:'Closing in 5 min'});return L;}
 /* round 4: crates that move along the floor. Ride one across the spike field (don't jump under the low shelf, and get off before it sinks),
    two crates sliding to and fro over a spike shove you about, then a staircase of crates up to the door: each step drops away just after you use it */
