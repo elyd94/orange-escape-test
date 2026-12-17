@@ -394,7 +394,7 @@ function meds45(L,v){L.w=24*T;L.props=[{k:'iv',x:19.5*T}];
   return L;}
 function pad45(L,v){L.w=26*T;const R=v===4;
   /* a high padded wall to bounce over (r5: the pad is the reversed kind, so holding Jump is what fails), then a floor that looks like any other... but bounces you into the ceiling spikes */
-  L.b.push(B(0,GY,4,2),pad(4,4,R?{rev:true,bed:900}:{bed:560}),B(8.6,9,1,3,{st:'k'}),B(9.6,GY,R?4.4:5.4,2));
+  L.b.push(B(0,GY,4,2),pad(4,4.6,R?{rev:true,bed:900}:{bed:560}),B(8.6,9,1,3,{st:'k'}),B(8.6,GY,R?5.4:6.4,2));
   const bx=R?14:15;L.b.push(B(bx,GY,2.2,2,{bed:900}),B(bx+2.2,GY,26-bx-2.2,2));L.h.push({k:'sp',dir:'down',x:(bx-.4)*T,y:262,w:3.6*T,h:24,vx:0,vy:0,ay:0});
   if(v===3)drop(L,20.4,18.8);else L.trig.push({w:p=>cpx(p)>21.8*T,f:()=>goBack(L,14.2)});/* r5: the door lands right on the bouncy floor: jump into it */
   L.goal=goalAt(23);L.signs.push({x:1.2*T,t:'Hold Jump to bounce higher'});return L;}
