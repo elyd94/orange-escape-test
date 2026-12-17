@@ -381,75 +381,121 @@ function workshop(L,v){
     L.signs.push({x:3.4*T,t:'Just a tiny hole'},{x:11.8*T,t:'Wait for it'});}
   L.goal=goalAt(22);return L;}
 /* levels 10 to 20, rounds 4 and 5: compact rooms, one new surprise each */
-function meds45(L,v){L.w=24*T;L.props=[{k:'iv',x:19.5*T}];
-  if(v===3){// r4: compulsory meds: a wall of pills too tall to jump (controls swapped), then a trolley, a hole that widens as you come, and a late syringe
-    L.b.push(B(0,GY,14,2),B(17.6,GY,6.4,2));bhole(L,14,17.6,p=>[15.2-1.2*ss01(p?cpx(p)/T:0,10.8,13.4),17.4,10]);
-    for(const x of [5.4,6.05,6.7])for(const y of [16,60,104])L.h.push({k:'pl',x:x*T-9,y:GY*T-y,w:18,h:12,vx:0,vy:0,ay:0,safe:true});
-    const c=cart(12.4,0);L.h.push(c);L.trig.push({w:p=>cpx(p)>8.8*T,f:()=>{c.vx=-230;sfx.trap();}});
-    drop(L,20.2,18.6);L.goal=goalAt(21.6);L.signs.push({x:2.4*T,t:'Meds: compulsory'});}
-  else{// r5: the nurse at the door throws pills (controls swapped) and syringes at you; the natural landing after the hole hides a spike; the door runs back past her
-    L.b.push(B(0,GY,9.6,2),B(11.6,GY,12.4,2));decoy(L,6,4.4);popT(L,13,1.1);
-    const n=guard(20,-40,18.6,21.2,NURSE2,{syr:true,chat:NCHAT,cn:3});L.h.push(n);thrower(L,n,['pill','hi','pill','lo'],{rng:10,cd:1.35,d:1.4,fl:'Open wide.'});
-    L.goal=goalAt(22.6);L.trig.push({w:p=>cpx(p)>21.7*T,f:()=>goBack(L,16.8)});L.signs.push({x:2.4*T,t:'Free samples'});}
+function meds45(L,v){L.w=40*T;L.props=[{k:'iv',x:19.5*T},{k:'wc',x:30*T}];
+  if(v===3){/* r4: a pill rain that lands where you are going, a convoy of med trolleys, a low ceiling where a full jump kills (hop!), and the door goes up in the lift */
+    L.b.push(B(0,GY,11,2),B(13,GY,27,2));
+    const rain=(tx,k)=>L.trig.push({w:p=>cpx(p)>tx*T&&p.og,f:()=>{const x=Math.min(8.6*T,Math.max(cpx(P)+P.vx*k,1.5*T));L.h.push({k:'pl',x:x-9,y:-20,w:18,h:12,vx:0,vy:0,ay:1100,fl:GY*T,safe:true});sfx.trap();}});
+    rain(2.2,.8);rain(6.6,.8);
+    L.trig.push({w:p=>cpx(p)>14*T,f:()=>{for(const [x,d] of [[0,0],[7.5,0]])L.h.push(cart((camX+W)/T+.4+x,-210));sfx.trap();msg='Trolley rush!';msgGood=false;msgT=.9;}});
+    shelfSp(L,24.4,6.6,8.4);popT(L,27.4,1.05);decoy(L,29.2,25.4);
+    const lift=B(35,GY,2.4,.5,{st:'w',carry:1});L.b.push(lift,B(31.4,10,1.6,.5,{st:'w'}));L.goal=goalAt(36.2,GY);
+    L.trig.push({w:()=>{L.goal.x=lift.x+lift.w/2-22;L.goal.y=lift.y-L.goal.h;return false;},f:()=>{}});
+    L.trig.push({w:p=>cpx(p)>33.2*T,f:()=>{to(lift,lift.x,8.4*T,150);sfx.trap();msg='Going up!';msgGood=false;msgT=1;L.tm.push({t:.5,f:()=>{L.h.push(cart((camX+W)/T+.4,-260));}});}});
+    L.signs.push({x:2.4*T,t:'Meds: compulsory'},{x:23.2*T,t:'Mind your head'});}
+  else{/* r5: take-away! The nurse wheels the door off and throws pills and syringes back at you while you chase her */
+    L.b.push(B(0,GY,13,2),B(15.6,GY,9.4,2),B(27.4,GY,12.6,2));popT(L,20.2,1.05);drop(L,31.2,29.6);
+    L.goal=goalAt(7);const n=guard(8.2,0,null,null,NURSE2,{chat:NCHAT,cn:3});L.h.push(n);
+    let go=0,lt=0,sc=0;const gaps=[[13,15.6],[25,27.4]];
+    L.trig.push({w:p=>cpx(p)>3.4*T,f:()=>{go=1;lt=L.t;n.line='Take-away!';n.say=1.2;sfx.whistle();thrower(L,n,['pill','lo','hi','lo','pill','hi'],{rng:9,cd:1.25,d:L.t+1.3,fl:'Open wide.'});}});
+    L.trig.push({w:p=>{const dt=L.t-lt;lt=L.t;const g=L.goal;if(go&&state==='play'){if(g.x<34.6*T)g.x=Math.min(34.6*T,g.x+210*dt);
+        const c=g.x+22;let off=0;for(const [a,b] of gaps)if(c>a*T-10&&c<b*T+10)off=-50*Math.sin(Math.PI*(c-a*T+10)/((b-a)*T+20));g.y=GY*T-40+off;n.x=g.x+48;n.y=GY*T-40+off;
+        if(!sc&&g.x>=34.6*T&&cpx(p)>g.x-1.8*T&&!p.og){sc=1;to(g,37*T,g.y,520);L.tm.push({t:.05,f:()=>{n.x=g.x+48;}});n.line='Not so fast!';n.say=1;sfx.trap();}
+        if(sc)n.x=g.x+48;}return false;},f:()=>{}});
+    L.signs.push({x:2.4*T,t:'Free samples'});}
   return L;}
-function pad45(L,v){L.w=26*T;const R=v===4;
-  /* a high padded wall to bounce over (r5: the pad is the reversed kind, so holding Jump is what fails), then a floor that looks like any other... but bounces you into the ceiling spikes */
-  L.b.push(B(0,GY,4,2),pad(4,4.6,R?{rev:true,bed:900}:{bed:560}),B(8.6,9,1,3,{st:'k'}),B(8.6,GY,R?5.4:6.4,2));
-  const bx=R?14:15;L.b.push(B(bx,GY,2.2,2,{bed:900}),B(bx+2.2,GY,26-bx-2.2,2));L.h.push({k:'sp',dir:'down',x:(bx-.4)*T,y:262,w:3.6*T,h:24,vx:0,vy:0,ay:0});
-  if(v===3)drop(L,20.4,18.8);else L.trig.push({w:p=>cpx(p)>21.8*T,f:()=>goBack(L,14.2)});/* r5: the door lands right on the bouncy floor: jump into it */
-  L.goal=goalAt(23);L.signs.push({x:1.2*T,t:'Hold Jump to bounce higher'});return L;}
-function dark45(L,v){L.w=26*T;
-  if(v===3){// r4: the lights flicker, a nurse throws syringes in the dark; then the light switch... and the light shows you the hole right in front of you
-    L.dark={on:1.3,off:1.5,ph:.2};const hf=B(20.8,GY,1.6,2);L.b.push(B(0,GY,9,2),B(11.2,GY,9.6,2),hf,B(22.4,GY,3.6,2));
-    const n=guard(16,-60,14,18.4,NURSE,{syr:true,chat:NCHAT,cn:2.5});L.h.push(n);thrower(L,n,['fake','lo','hi','lo'],{rng:7,cd:1.3,d:2.6,fl:'Boo.'});
-    L.trig.push({w:p=>cpx(p)>19.4*T,f:()=>{L.dark=null;hf.ay=2400;sfx.trap();msg='Lights on!';msgGood=true;msgT=.9;}});
-    L.goal=goalAt(23.6);L.signs.push({x:2.4*T,t:'Save electricity'},{x:18.6*T,t:'Light switch'});}
-  else{// r5: in the dark you can't see the guard's torch beam... it still catches you. Then a full blackout, a hidden spike, and the door runs back into his round, over the spike
-    L.dark={on:1,off:1.8,ph:.4};L.b.push(B(0,GY,7,2),B(8.8,GY,17.2,2));L.h.push(guard(15,-70,11.6,16.8,GUARD2,{beam:true}));
-    L.trig.push({w:p=>cpx(p)>17.4*T,f:()=>{L.black=true;sfx.bonk();}});popT(L,19.6,1);
-    L.goal=goalAt(23.2);L.trig.push({w:p=>cpx(p)>22.2*T,f:()=>goBack(L,15.2)});L.signs.push({x:2.4*T,t:'Save electricity'});}
+function pad45(L,v){L.w=40*T;
+  if(v===3){/* r4: hold Jump to clear the padded wall; then over the pit the pads say the opposite: let go on the plain ones (spikes above), hold on the reversed one;
+       at the end a big pad throws you up to the door... on a ledge that crumbles as soon as you land */
+    L.b.push(B(0,GY,4,2),pad(4,3,{bed:600}),B(7,7.4,1,4.6,{st:'k'}),B(8,GY,6,2),pad(15.2,1.8),pad(18.5,1.8,{rev:true,bed:900}),pad(21.8,2.2),B(24,GY,7,2),pad(31,2.2,{bed:1000}),B(33.2,GY,6.8,2));
+    L.h.push({k:'sp',dir:'down',x:14.6*T,y:6.4*T,w:9*T,h:24,vx:0,vy:0,ay:0});L.b.push(B(14.6,5.4,9,1,{st:'k'}));
+    popT(L,26.6,1.05);drop(L,29.4,27);
+    const ld=B(33.4,5.4,3.6,.5,{st:'w'});L.b.push(ld);crumbleOn(L,ld,.45);L.goal=goalAt(35.6,5.4);
+    L.signs.push({x:1.2*T,t:'Hold Jump to bounce higher'},{x:12*T,t:'Or not.'});}
+  else{/* r5: the padded walls close in: one pushes you from behind all the way, the other comes at you at the door */
+    const wl=B(-3,-1,2,13,{st:'k'}),wr=B(41,-1,2,13,{st:'k'});L.b.push(wl,wr);
+    L.b.push(B(0,GY,6,2),pad(6,3,{rev:true,bed:960}),B(10,6.6,1,5.4,{st:'k'}),B(11,GY,6,2),B(24,GY,16,2));popT(L,13.6,1.05);
+    const pl=B(17.4,GY,2.2,.5,{st:'w',mv:1,a:17.2*T,b:24*T,vx:-120});L.b.push(pl);drop(L,27.6,26);
+    L.trig.push({w:p=>cpx(p)>2.6*T,f:()=>{wl.vx=125;sfx.trap();shake=.2;msg='The walls are closing in!';msgGood=false;msgT=1.2;}});
+    L.trig.push({w:p=>cpx(p)>29*T,f:()=>{wr.vx=-125;sfx.trap();shake=.2;msg='Both of them!';msgGood=false;msgT=1;}});
+    L.trig.push({w:()=>{if(wr.vx&&wr.x<wl.x+wl.w)wr.vx=wl.vx=0;return false;},f:()=>{}});
+    L.goal=goalAt(34.2);L.signs.push({x:1.2*T,t:'Soft walls. Relax.'});}
+  return L;}
+function dark45(L,v){L.w=40*T;
+  if(v===3){/* r4: a power cut. The lights only come back in short flashes: learn the floor in a flash. A trolley with a lamp rolls at you in the dark;
+       then the door glows at the end... and moves to another spot each time the lights go out */
+    const d=L.dark={on:.45,off:1.8,ph:.3};L.b.push(B(0,GY,9,2),B(11.2,GY,8.8,2),B(22.4,GY,17.6,2));
+    floorSp(L,13.2,1);L.trig.push({w:p=>cpx(p)>14.4*T,f:()=>{L.h.push(cart(19.4,-190));sfx.trap();}});popT(L,25.6,1.05);floorSp(L,31.2,1);floorSp(L,34.8,1);
+    const spots=[36.6,29.4,33,36.6,29.4];let k=0,was=1;L.goal=goalAt(36.6);
+    L.trig.push({w:p=>{const c=(L.t+d.ph)%(d.on+d.off),on=c<d.on;if(was&&!on&&cpx(p)>26*T&&state==='play'){k=(k+1)%spots.length;L.goal.x=spots[k]*T-22;if(k===1){msg='It moved.';msgGood=false;msgT=1;}}was=on;return false;},f:()=>{}});
+    L.signs.push({x:2.4*T,t:'Power cut'});}
+  else{/* r5: pitch black. Light switches give you a few seconds of light; the door is locked, and its switch is past it, behind the spikes */
+    const DK={on:0,off:1,ph:0};L.dark=DK;L.b.push(B(0,GY,8,2),B(10.4,GY,9.6,2),B(23,GY,17,2));
+    let off=null;const light=(s,txt)=>{L.dark=null;if(txt){msg=txt;msgGood=true;msgT=.9;}beep(500,900,.08,'square',.05);if(off)off.done=true;off={t:s,f:()=>{L.dark=DK;sfx.bonk();msg='Save electricity!';msgGood=false;msgT=1;}};L.tm.push(off);};
+    L.h.push(lever(2.6,GY,()=>light(3.2,'Lights on!')),lever(13,GY,()=>light(2.4)));
+    floorSp(L,15.6,1);drop(L,18.4,16.6);L.h.push(guard(28,-70,24.6,31,GUARD2,{beam:true}));popT(L,33.4,1.05);floorSp(L,36.4,1.4);
+    L.goal=goalAt(35);L.goal.lock=1;L.h.push(lever(38.6,GY,()=>{L.goal.lock=0;light(1.6,'Unlocked!');}));
+    L.signs.push({x:4.6*T,t:'Save electricity'});}
   return L;}
 function doc45(L,v){L.w=30*T;L.props=[{k:'wc',x:6*T},{k:'iv',x:25*T}];L.sx=3*T;
   const doc=guard(.3,0,null,null,DOCTOR,{h:46,y:GY*T-46,boss:'doctor',line:'Time for your check-up!',chat:DCHAT,cn:1.2});L.h.push(doc);
   L.trig.push({w:p=>cpx(p)>5*T,f:()=>{doc.say=2.2;sfx.whistle();L.tm.push({t:.35,f:()=>{if(!doc.lp){doc.vx=v===3?205:200;doc.run=1;}}});}});hopper(L,doc);
   const crumble=(a,n)=>{let rn=0;for(let i=0;i<n;i++){const t=B(a+i,GY,1,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{t.trem=.2;sfx.crumble();if(!rn++){msg='Run!';msgGood=false;msgT=.8;}L.tm.push({t:.16,f:()=>{t.ay=2600;t.solid=false;}});}});}};
-  if(v===3){// r4: the floor crumbles behind you, then the travelator runs backwards as soon as you step on it (jump along it: the doctor is right behind); a syringe, a trolley at the door
-    const belt=B(15,GY,6,2,{st:'cv',conv:0});L.b.push(B(0,GY,11,2),belt,B(21,GY,9,2));crumble(11,4);
-    L.trig.push({w:p=>p.gr===belt,f:()=>{belt.conv=-320;sfx.trap();msg='Wrong way!';msgGood=false;msgT=.8;}});
-    drop(L,23.2,21.6);L.trig.push({w:p=>cpx(p)>22.4*T,f:()=>{L.h.push(cart(29.4,-250));sfx.trap();}});
-    L.goal=goalAt(28.6);L.signs.push({x:3*T,t:'Discharge this way'},{x:16*T,t:'Travelator'});}
-  else{// r5: the doctor takes a shortcut: one huge leap over your head, and he comes back at you from the front. Then the floor crumbles, and the door runs back over the hole
-    L.b.push(B(0,GY,17,2),B(21,GY,9,2));crumble(17,4);
-    L.trig.push({w:p=>cpx(p)>10*T,f:()=>{doc.lp=1;doc.line='Shortcut!';doc.say=1.2;doc.vx=0;sfx.whistle();const x=16.2*T,top=GY*T-46-230;to(doc,doc.x,top,1200);
-      L.tm.push({t:.2,f:()=>{to(doc,x,top,1300);}},{t:.62,f:()=>{to(doc,x,GY*T-46,1100);}},{t:.86,f:()=>{doc.vx=-190;doc.a=T;doc.b=29*T;doc.line='Say aah!';doc.say=1;}});}});
-    L.goal=goalAt(27.6);L.trig.push({w:p=>cpx(p)>26.6*T,f:()=>goBack(L,22)});L.signs.push({x:3*T,t:'Discharge this way'});}
+  if(v===3){/* r4: the floor crumbles behind you; a ceiling slab comes down on whoever slows down under it; sterilising steam; a trolley from the front;
+       and the exit is behind a shutter whose switch is up on a shelf */
+    L.w=44*T;L.b.push(B(0,GY,11,2),B(15,GY,29,2));crumble(11,4);
+    const cr=B(21,-1.2,2.4,1.2,{st:'k'});L.b.push(cr);L.trig.push({w:p=>cpx(p)>19.6*T,f:()=>{to(cr,cr.x,GY*T-cr.h,600);sfx.trap();}});
+    L.h.push(jet(26.4,GY*T-160,40,160,'u',1.7,.75,.2),jet(29.6,GY*T-160,40,160,'u',1.7,.75,1.05));
+    L.trig.push({w:p=>cpx(p)>29*T,f:()=>{L.h.push(cart(43.4,-215));sfx.trap();}});
+    const g=B(38.2,5,.7,7,{gate:1});L.b.push(g,B(33.2,9.4,2.2,.5,{st:'w'}));L.h.push(lever(34.3,9.4,()=>openGate(g,1.7)));popT(L,34,1.05);
+    L.trig.push({w:()=>doc.x>36.3*T,f:()=>{doc.vx=0;doc.x=36.3*T;doc.line='I can wait.';doc.say=1.6;}});/* he waits for you by the shutter: jump him when it opens */
+    L.goal=goalAt(40.6);L.signs.push({x:3*T,t:'Discharge this way'},{x:31.6*T,t:'Exit: pull to open'});}
+  else{/* r5: a switch on the floor on the way: flip it and the steam by the door turns on («who flipped that?»). Go back for it, past the doctor, who now chases you both ways */
+    L.w=42*T;L.b.push(B(0,GY,10,2),B(12.4,GY,29.6,2));
+    const wall=jet(33.4,GY*T-7*T,44,7*T,'u',1,1,0,{broken:true,fire:0});L.h.push(wall,jet(7.2,GY*T-150,40,150,'u',1.6,.6,.5));
+    L.h.push(lever(15,GY,on=>{wall.fire=on?1e6:0;if(on)beep(300,200,.1,'square',.04);else{msg='Steam off!';msgGood=true;msgT=.8;}}));popT(L,26.6,1.05);
+    let turn=0;L.trig.push({w:p=>cpx(p)>29.6*T&&wall.fire>0,f:()=>{turn=1;msg='Who flipped that switch?';msgGood=false;msgT=1.3;sfx.trap();}});
+    L.trig.push({w:p=>{if(turn&&doc.run&&state==='play'){const d=cpx(p)-(doc.x+doc.w/2);if(Math.abs(d)>.6*T)doc.vx=Math.sign(d)*175;if(doc.x<12.6*T&&doc.vx<0)doc.vx=0;}return false;},f:()=>{}});
+    L.goal=goalAt(36.4);L.signs.push({x:3*T,t:'Discharge this way'},{x:31*T,t:'Sterile area'});}
   return L;}
-function yard45(L,v){L.w=28*T;
+function yard45(L,v){L.w=44*T;
   const late=(tx,k=.62)=>L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{brick(L,cpx(P)+P.vx*k);sfx.trap();}});/* a brick aimed where you are going to be: change pace */
-  if(v===3){// r4: a searchlight that locks on and follows you (keep moving), bricks that fall where you will be, a tile that gives way
-    const t=B(20,GY,1,2);L.b.push(B(0,GY,9,2),B(11,GY,9,2),t,B(21,GY,7,2));
-    const sl=spot(-2,0,1);L.h.push(sl);let lt=0;L.trig.push({w:p=>{const dt=L.t-lt;lt=L.t;if(L.t>1.2&&state==='play'){const d=cpx(p)-sl.c;sl.c+=Math.sign(d)*Math.min(Math.abs(d),165*dt);}return false;},f:()=>{}});
-    L.trig.push({w:p=>cpx(p)>2*T,f:()=>{msg='Searchlight: locked on';msgGood=false;msgT=1;}});
-    late(4);late(13);late(17.4);L.trig.push({w:p=>p.gr===t,f:()=>{L.tm.push({t:.08,f:()=>{t.ay=2400;sfx.trap();}});}});
-    L.goal=goalAt(25.6);L.signs.push({x:3*T,t:'Fresh air!'});}
-  else{// r5: a sliding hole, bricks where you will be, a guard on patrol (jump him)... and the door runs back past him
-    L.b.push(B(0,GY,7,2),B(16,GY,12,2));mhole(L,7,16,2,110,p=>cpx(p)>5*T);
-    late(10.5);late(14.2);L.h.push(guard(21,-80,19,23.4,GUARD1,{chat:['Lovely evening.','Nobody out here. Nobody.'],cn:2.4}));
-    L.goal=goalAt(26.2);L.trig.push({w:p=>cpx(p)>25.3*T,f:()=>goBack(L,17.4)});L.signs.push({x:3*T,t:'Fresh air!'},{x:9*T,t:'Falling bricks'});}
+  if(v===3){/* r4: bricks where you will be, two searchlights crossing, a fence that springs out of the ground right in front of you,
+       and the exit gate slides back and forth under a third light */
+    L.b.push(B(0,GY,9,2),B(11,GY,16.4,2),B(29.6,GY,14.4,2));late(2.4);late(6.2);late(31.2,.55);
+    L.h.push(spot(16.6,2.2,2.4,0),spot(21.4,2.2,2.4,Math.PI));
+    const fz=B(25,GY,.8,1.8,{st:'fence',solid:false,vis:false});L.b.push(fz);L.h.push({k:'bw',x:0,y:0,w:T+6,h:19,vx:0,vy:0,ay:0,par:fz,ox:-6,oy:-17});
+    L.trig.push({w:p=>cpx(p)>23*T,f:()=>{fz.vis=fz.solid=true;to(fz,fz.x,(GY-1.8)*T,700);sfx.trap();shake=.15;msg='New fence!';msgGood=false;msgT=.8;}});
+    popT(L,35.4,1.05);L.goal=goalAt(39.5);L.h.push(spot(39.6,2.2,2.6,.6));
+    let gt=null;L.trig.push({w:p=>{if(gt==null&&cpx(p)>33*T){gt=L.t;msg='Automatic gate';msgGood=false;msgT=1;}if(gt!=null)L.goal.x=(39.5+2.4*Math.sin((L.t-gt)*2.2))*T-22;return false;},f:()=>{}});
+    L.signs.push({x:3*T,t:'Fresh air!'},{x:12*T,t:'Searchlights on'});}
+  else{/* r5: a floor that crumbles if you dawdle, a guard on patrol, a shower of bricks, then a mattress up to the watchtower: the way out is up there,
+       swept by the tower's own light */
+    L.b.push(B(0,GY,7,2),B(11,GY,13,2),B(26.4,GY,17.6,2),B(28.6,11.5,2,.5,{st:'bed',bed:1000}),B(32,6,6,.5,{st:'w'}),B(37.6,6.5,.4,5.5,{st:'k'}));
+    for(let i=0;i<4;i++){const t=B(7+i,GY,1,2);L.b.push(t);L.trig.push({w:p=>p.gr===t,f:()=>{L.tm.push({t:.1,f:()=>{t.ay=2400;sfx.trap();}});}});}
+    L.h.push(guard(16.6,-70,14.2,19.2,GUARD1,{beam:true,chat:['Lovely evening.','Nobody out here. Nobody.'],cn:2.4}));
+    L.trig.push({w:p=>cpx(p)>19.6*T,f:()=>{[[20.6,0],[21.8,.22],[23,.44]].forEach(([x,d])=>L.tm.push({t:d,f:()=>{brick(L,x*T);sfx.trap();}}));msg='Brick shower!';msgGood=false;msgT=.9;}});
+    const sl=spot(37.8,1.2,2.4);sl.y=6*T-56;L.h.push(sl);L.goal=goalAt(35.4,6);
+    L.signs.push({x:3*T,t:'Fresh air!'},{x:27*T,t:'Staff only'});}
   return L;}
-function wall45(L,v){L.w=30*T;
-  const fence=B(8,8,1,4,{st:'fence'});L.b.push(B(0,GY,30,2),B(5,11.5,2,.5,{st:'bed',bed:1000}),fence);L.h.push({k:'bw',x:0,y:0,w:T+6,h:19,vx:0,vy:0,ay:0,par:fence,ox:-3,oy:-17});
-  const p1=B(17,10,2.2,.5,{st:'w'}),p2=B(19.6,8,2.2,.5,{st:'w'}),p3=B(22.2,6,2.2,.5,{st:'w'});L.b.push(p1,p2,p3);
-  L.trig.push({w:p=>cpx(p)>11.6*T,f:()=>{L.h.push(guard(9.2,175,null,null,WARDEN,{h:50,y:GY*T-50,boss:'warden',line:'Going somewhere?',run:1,say:2}));sfx.whistle();}});/* the warden steps out from behind the fence once you are past it */
-  const fall=(q,d)=>L.trig.push({w:p=>p.gr===q,f:()=>{q.trem=d;sfx.crumble();L.tm.push({t:d,f:()=>{q.ay=2400;sfx.trap();}});}});
-  if(v===3){// r4: every plank of the scaffold gives way under you, and on the top one a brick comes for you
-    fall(p1,.5);fall(p2,.5);fall(p3,.6);L.trig.push({w:p=>p.gr===p3,f:()=>{L.tm.push({t:.2,f:()=>{brick(L,cpx(P));sfx.trap();}});}});L.goal=goalAt(23.4,6);}
-  else{// r5: the fence grows as you come near (bounce anyway); up top, the door climbs one more plank... and the one you stand on goes
-    const p4=B(24.8,4,2.2,.5,{st:'w'});L.b.push(p4);
-    L.trig.push({w:p=>cpx(p)>4.2*T,f:()=>{fence.h=5.4*T;to(fence,fence.x,6.6*T,260);sfx.trap();msg='Fence upgrade.';msgGood=false;msgT=1;}});
-    fall(p1,.45);fall(p2,.45);L.h.push(spot(18.6,1.6,2.4));L.goal=goalAt(23.2,6);
-    L.trig.push({w:p=>!p.og&&cpx(p)>21.2*T&&p.y<8*T,f:()=>{to(L.goal,25.8*T-2,4*T-40,600);sfx.trap();msg='Up here!';msgGood=false;msgT=.9;}});fall(p3,.5);}
-  L.signs.push({x:2.4*T,t:'Over the fence'},{x:14*T,t:'Over the wall'});return L;}
+function wall45(L,v){L.w=44*T;
+  const late=(tx,k=.62)=>L.trig.push({w:p=>cpx(p)>tx*T,f:()=>{brick(L,cpx(P)+P.vx*k);sfx.trap();}});
+  const fenceAt=(x,y,w,h)=>{const f=B(x,y,w,h,{st:'fence'});L.b.push(f);L.h.push({k:'bw',x:0,y:0,w:w*T+6,h:19,vx:0,vy:0,ay:0,par:f,ox:-3,oy:-17});return f;};
+  const warden=(x,vx,line)=>{const w=guard(x,vx,null,null,WARDEN,{h:50,y:GY*T-50,boss:'warden',line,run:1,say:2});L.h.push(w);sfx.whistle();return w;};
+  if(v===3){/* r4: over the fence, then the warden runs after you and kicks the scaffold down plank by plank under you; up on the walkway, glass and the tower's light */
+    L.b.push(B(0,GY,44,2),B(8.6,11.5,2,.5,{st:'bed',bed:1000}));fenceAt(11.8,8,1,4);L.h.push(spot(5.6,1.6,2.2));
+    let wd=null;L.trig.push({w:p=>cpx(p)>14*T,f:()=>{wd=warden(11.2,172,'Going somewhere?');}});
+    late(16.2);late(20.6);popT(L,23.6,1.05);
+    const pl=[B(26,10,2.2,.5,{st:'w'}),B(28.6,8,2.2,.5,{st:'w'}),B(31.2,6,2.2,.5,{st:'w'})];L.b.push(...pl,B(34,6,10,.5,{st:'w'}));
+    L.trig.push({w:()=>{if(wd)for(const q of pl)if(!q.kk&&wd.x+wd.w/2>q.x&&wd.x<q.x+q.w){q.kk=1;q.trem=.3;sfx.crumble();wd.line='Down you come!';wd.say=1;L.tm.push({t:.28,f:()=>{q.ay=2400;sfx.trap();}});}return false;},f:()=>{}});
+    L.h.push({k:'sp',dir:'up',x:37.6*T,y:6*T-24,w:1.1*T,h:24,vx:0,vy:0,ay:0});const sl=spot(40.4,1.2,2);sl.y=6*T-56;L.h.push(sl);
+    L.goal=goalAt(42.8,6);L.signs.push({x:2.4*T,t:'Stay out of the light'},{x:24*T,t:'Over the wall'});}
+  else{/* r5: a mattress throws you right over the wall (mind the wire), the warden jumps down after you, and a moat with a single plank between you and the gate */
+    L.climb=0;L.gate=1;L.b.push(B(0,GY,25,2),B(21,11.5,2,.5,{st:'bed',bed:1250}),B(25,3,2.4,9),B(27.4,GY,4.6,2),B(36,GY,8,2));fenceAt(26.3,2.2,1.1,.8);
+    L.h.push(guard(13.4,-70,11,16.2,GUARD3,{beam:true}));late(4.4);late(18.6,.5);
+    const pk=B(32.4,GY,2.2,.5,{st:'w',mv:1,a:32.1*T,b:36*T,vx:95});L.b.push(pk);
+    L.trig.push({w:p=>cpx(p)>27.6*T&&p.og,f:()=>{const w=warden(25.6,0,'Not so fast!');w.y=3*T-50;to(w,27.7*T,GY*T-50,700);L.tm.push({t:.62,f:()=>{w.tx=null;w.vy=0;w.x=27.7*T;w.y=GY*T-50;w.vx=150;}});}});
+    popT(L,38.4,1.05);L.goal=goalAt(41.4);L.signs.push({x:2.4*T,t:'Stay out of the light'},{x:18.4*T,t:'Over the wall'},{x:39*T,t:'Freedom'});}
+  return L;}
 /* ===== inside your head (trial): the sedated prisoner escapes in his dreams ===== */
 /* spikes hidden inside a ceiling slab, springing down at whoever walks under it upside down */
 const popC=(L,x,w,yy)=>{const sp={k:'sp',dir:'down',x:x*T,y:yy-20,w:w*T,h:22,vx:0,vy:0,ay:0,pend:1};L.h.push(sp);
@@ -2553,8 +2599,8 @@ function hazard(h,dk){if(h.hide||h.pend||(h.inv&&!h.shown)||h.k==='bw'||h.fg&&!h
   if(h.k==='ct'){const x=h.x,y=h.y-(h.jolt>0?Math.abs(Math.sin(h.jolt*12))*7:0);cx.fillStyle='#e6eaf0';for(const [a,r,c] of [[10,8,'#fff'],[22,9,'#d93a35'],[34,8,'#7fa7d6']]){cx.fillStyle=c;cx.beginPath();cx.arc(x+a,y+8,r,Math.PI,0);cx.fill();}
     cx.fillStyle='#8aa0b8';cx.fillRect(x,y+8,h.w,18);cx.strokeStyle='#5d6f84';cx.lineWidth=2;cx.strokeRect(x+1,y+9,h.w-2,16);for(let i=x+8;i<x+h.w-4;i+=8){cx.beginPath();cx.moveTo(i,y+9);cx.lineTo(i,y+25);cx.stroke();}
     cx.fillStyle='#2c2f33';const r=(L.t*h.vx/6)%6;for(const wx of [x+9,x+h.w-9]){cx.beginPath();cx.arc(wx,y+29,5,0,7);cx.fill();}cx.fillStyle='#8a9099';for(const wx of [x+9,x+h.w-9])cx.fillRect(wx-1+Math.cos(r)*2,y+28+Math.sin(r)*2,2,2);return;}
-  if(h.k==='sl'){const c=h.x+40,src=c+160;cx.fillStyle=dk?'rgba(255,245,190,.26)':'rgba(255,252,220,.42)';cx.beginPath();cx.moveTo(src-6,0);cx.lineTo(src+6,0);cx.lineTo(c+42,GY*T-2);cx.lineTo(c-42,GY*T-2);cx.closePath();cx.fill();
-    cx.fillStyle=dk?'rgba(255,245,190,.5)':'rgba(255,255,235,.75)';cx.beginPath();cx.ellipse(c,GY*T-2,44,9,0,0,7);cx.fill();return;}
+  if(h.k==='sl'){const c=h.x+40,src=c+160,fy=h.y+h.h-2;cx.fillStyle=dk?'rgba(255,245,190,.26)':'rgba(255,252,220,.42)';cx.beginPath();cx.moveTo(src-6,0);cx.lineTo(src+6,0);cx.lineTo(c+42,fy);cx.lineTo(c-42,fy);cx.closePath();cx.fill();
+    cx.fillStyle=dk?'rgba(255,245,190,.5)':'rgba(255,255,235,.75)';cx.beginPath();cx.ellipse(c,fy,44,9,0,0,7);cx.fill();return;}
   if(h.k==='sp'){const n=Math.max(1,Math.round(h.w/20)),s=h.w/n;cx.fillStyle='#e6eaf0';cx.strokeStyle='#4a5563';cx.lineWidth=2;
     for(let i=0;i<n;i++){const x=h.x+i*s;cx.beginPath();
       if(h.dir==='up'){cx.moveTo(x,h.y+h.h);cx.lineTo(x+s/2,h.y);cx.lineTo(x+s,h.y+h.h);}else{cx.moveTo(x,h.y);cx.lineTo(x+s/2,h.y+h.h);cx.lineTo(x+s,h.y);}
@@ -3052,7 +3098,7 @@ function lit(){const d=L.dark;if(!d||state!=='play')return 1;if(L.black)return 0
 function darkness(dk){if(lit())return;if(dkc.width!==cv.width||dkc.height!==cv.height){dkc.width=cv.width;dkc.height=cv.height;}
   dkx.setTransform(1,0,0,1,0,0);dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,dkc.width,dkc.height);dkx.fillStyle='rgba(3,6,12,.95)';dkx.fillRect(0,0,dkc.width,dkc.height);GS(dkx);dkx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dkx.createRadialGradient(x,y,r*.35,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');dkx.fillStyle=g;dkx.fillRect(x-r,y-r,2*r,2*r);};
-  hole(cpx(P)-camX,P.y+P.h/2,125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2-camX,h.y+14,46);else if(h.k==='th')hole(h.x+h.w/2-camX,h.y+4,34);hole(L.goal.x+22-camX,L.goal.y-20,34);
+  hole(cpx(P)-camX,P.y+P.h/2,125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2-camX,h.y+14,46);else if(h.k==='th')hole(h.x+h.w/2-camX,h.y+4,34);else if(h.k==='ct')hole(h.x+h.w/2-camX,h.y+12,56);else if(h.k==='lv')hole(h.x+h.w/2-camX,h.y+16,40);hole(L.goal.x+22-camX,L.goal.y-20,34);
   dkx.globalCompositeOperation='source-over';cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(dkc,0,0);cx.restore();}
 /* phones: the floor goes on below the picture. Its last row is copied downward right after the ground is drawn,
    before characters, debris and particles, so nothing that moves gets smeared into it */
