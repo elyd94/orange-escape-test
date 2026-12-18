@@ -644,28 +644,28 @@ function maze(L,rows){const y0=-9;rows.forEach((s,r)=>{for(let x=0;x<s.length;){
   else if(c==='S'){L.sx=x*T+6;L.sy=(y+1)*T-30;}
   else if(c==='D')L.goal=goalAt(x,y+1);
   x=e;}});}
-const M1=['########################################',
-  '#                                      #',
-  '#                                      #',
-  '#                                      #',
-  '#    S                                 #',
-  '#    #######  ################  ########',
-  '#    #                                 #',
-  '#    #                                 #',
-  '#    #                                 #',
-  '#    #      ^^^^^                      #',
-  '#    ##############  ###  ##############',
-  '#    #                                 #',
-  '#    #                                 #',
-  '#    #                                 #',
-  '#    #               ^^^^^             #',
-  '#    #  ################################',
-  '#    #                                 #',
-  '#    #                                 #',
-  '#    #                                 #',
-  '#    #                                 #',
-  '#^^^^#              ^^              D  #',
-  '########################################'];
+const M1=['                                        ',
+  '                                        ',
+  '                                        ',
+  '                                        ',
+  '   S                                    ',
+  '   #######  ################  #######   ',
+  '                                        ',
+  '                                        ',
+  '                                        ',
+  '          ^^^^^                         ',
+  '   ##############  ###  #############   ',
+  '                                        ',
+  '                                        ',
+  '                                        ',
+  '                   ^^^^^                ',
+  '      ###############################   ',
+  '                                        ',
+  '                                        ',
+  '                                        ',
+  '                                        ',
+  '                  ^^              D     ',
+  '   ##################################   '];
 const M2=['########################################',
   '#vvvvvv                                #',
   '#                               D      #',
@@ -755,9 +755,9 @@ const M5=['########################################',
   '#  S                                   #',
   '########################################'];
 function mazeLv(v=0){const L=base('head',40);L.zoom=.6;L.rev=true;/* the controls are swapped, with no warning */
-  maze(L,[M1,M2,M3,M4,M5][v]);if(v===0||v===2||v===3){L.koY=L.sy+30;L.koSpan=[[5.6,11],[15,26],[2,11]][v===0?0:v===2?1:2];}/* the guards bring you back along the start ledge, up top */const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};const row=r=>L.b.filter(b=>Math.abs(b.y-(r-9)*T)<1);
-  if(v===0){/* r1: down. Push 'right' at the start and you walk left off the ledge, down the shaft onto the spikes. A sheep runs at you on the last floor */
-    L.signs.push({x:13.6*T,y:-5*T,t:'Exit \u2192'});sheepGun(L,38.4,GY,-180,2.3,.3,p=>p.y>7*T);}
+  maze(L,[M1,M2,M3,M4,M5][v]);if(v===0||v===2||v===3){L.koY=L.sy+30;L.koSpan=[[3.6,9],[15,26],[2,11]][v===0?0:v===2?1:2];}/* the guards bring you back along the start ledge, up top */const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};const row=r=>L.b.filter(b=>Math.abs(b.y-(r-9)*T)<1);
+  if(v===0){/* r1: down. The maze floats in the middle, nothing on either side. Push 'right' at the start and you walk left off the ledge, into the void. A sheep runs at you on the last floor */
+    L.signs.push({x:13.6*T,y:-5*T,t:'Exit \u2192'});sheepGun(L,36.4,GY,-180,2.3,.3,p=>p.y>7*T);}
   if(v===1){/* r2: up. Jump through the platforms, you can't come back down through them; a branch that ends nowhere, one that ends on spikes,
        two pieces that give way, and spikes under a block over the second-to-last climb */
     L.signs.push({x:6*T,t:'Exit \u2191'});
