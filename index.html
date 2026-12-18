@@ -502,32 +502,34 @@ const popC=(L,x,w,yy)=>{const sp={k:'sp',dir:'down',x:x*T,y:yy-20,w:w*T,h:22,vx:
   L.trig.push({w:p=>L.gf&&p.og&&Math.abs(p.y-yy)<4&&p.x<(x+w)*T+34&&p.x+p.w>x*T-34,f:()=>{sp.pend=0;to(sp,sp.x,yy,900);sfx.trap();}});return sp;};
 const gfz=(x,to,o={})=>({k:'gf',x:x*T,y:-400,w:T,h:GY*T+400,to,safe:true,vx:0,vy:0,ay:0,...o});
 const hang=(x,w)=>({k:'sp',dir:'down',x:x*T,y:2*T,w:w*T,h:22,vx:0,vy:0,ay:0});/* spikes hanging under a ceiling slab (row 1) */
-/* Upside down: right to left, seen from further away. r1: the controls are swapped from the start (the exit is on the left, the void on the right);
-   r2: they are not (you have learnt to press the wrong way); r3: past the first ceiling, every jump turns gravity; r4: the door goes up and hangs from the ceiling;
-   r5: every turn of gravity also swaps the controls back and forth */
-function upside(v){const L=base('head',46);L.zoom=.78;L.rtl=1;L.sx=41.4*T;L.rev=v!==1;if(v===4)L.revFlip=1;L.goal=goalAt(3);
-  if(v===1){/* round 2, another map: ping-pong. Floor, ceiling, floor, ceiling, floor, each violet column turns gravity. Normal controls this time */
-    L.b.push(B(37,GY,9,2),B(26,1,12,1),B(14,GY,14,2),B(4,1,12,1),B(0,GY,8.4,2));
-    L.h.push(gfz(37.6,true),gfz(27,false),gfz(15,true),gfz(5.6,false),hang(32,1.1),hang(10.4,1.1));popC(L,29.6,1,2*T);
-    sheepGun(L,-1,GY,170,1.7,.2,p=>!L.gf&&cpx(p)>15.5*T&&cpx(p)<27*T);bombAt(L,20.4,GY,p=>!L.gf&&p.og&&cpx(p)<24.4*T);
-    popC(L,7.3,1,2*T);L.goal=goalAt(2.6);L.signs.push({x:40*T,t:'\u2190 Exit'});return L;}
-  const A=B(36,GY,8,2),C1=B(29,1,9,1),Bf=B(12,GY,14,2),Cf=B(0,GY,9.4,2);L.b.push(A,C1,Bf,Cf);
-  L.h.push(gfz(36.6,true));L.signs.push({x:39.6*T,t:'← Exit'});
-  if(v===2){// r3: unstable gravity once you have crossed the first ceiling
-    Cf.w=12*T;L.b.push(B(14,1,8,1));L.h.push({k:'sp',dir:'up',x:18*T,y:GY*T-22,w:2*T,h:22,vx:0,vy:0,ay:0},hang(31.2,1.2));
-    L.trig.push({w:p=>L.gf&&cpx(p)<30.2*T,f:()=>{L.jumpFlip=1;msg='Gravity: unstable';msgGood=false;msgT=1.4;sfx.trap();}});}
-  else{L.b.push(B(20,1,7.5,1));L.h.push(hang(31.2,1.2),gfz(21.4,false));
-    if(v===1||v===4)popC(L,34.4,1.1,2*T);}
-  /* counting sheep: they fly in from the left at foot height once you are down on the floor */
-  if(v===0||v===1||v===4)sheepGun(L,-1,GY,v===1?185:150,v===1?1.55:2,.3,p=>!L.gf&&cpx(p)<27*T&&cpx(p)>14.5*T);
-  if(v===1||v===4)bombAt(L,v===1?17:15.6,GY,p=>!L.gf&&p.og&&cpx(p)<(v===1?21.6:20)*T);/* a falling alarm clock: wait for it to ring and blow */
-  if(v===3){/* round 4: the door is locked; the key runs off behind you, and going back for it springs a spike */
-    L.goal.lock=1;const k=keyAt(14,GY);L.h.push(k);
-    L.trig.push({w:p=>!L.gf&&cpx(p)<16.4*T,f:()=>{to(k,24.6*T-16,GY*T-40,700);L.kf=1;msg='Nope!';msgGood=false;msgT=.9;sfx.trap();}});
-    popT(L,20.2,1.1,GY,p=>L.kf&&p.vx>40);}
-  if(v>=3){// the door floats up and hangs from the ceiling; a violet column appears to get you up there
-    L.b.push(B(0,1,7,1));L.trig.push({w:p=>!L.gf&&cpx(p)<8.6*T&&p.og,f:()=>{to(L.goal,1.6*T-2,2*T,520);L.goal.flip=1;msg='Up here!';msgGood=false;msgT=1;sfx.trap();L.h.push(gfz(6.2,true));}});}
-  return L;}
+/* Upside down: left to right, and every jump turns gravity. A floor at the bottom, a ceiling at the top, traps on both.
+   Each round adds a little: r1 the hole you think you jump (the ceiling above it bites); r2 a void in the ceiling, hidden spikes, the door up there;
+   r3 a crumbling ceiling and a door that flips over; r4 gravity columns that turn you without a jump; r5 all of it, tighter */
+const fsp=(x,w)=>({k:'sp',dir:'up',x:x*T,y:GY*T-22,w:w*T,h:22,vx:0,vy:0,ay:0});/* spikes on the floor */
+function upside(v){const L=base('head',44);L.zoom=.78;L.jumpFlip=1;L.sx=1.4*T;
+  const F=(a,b)=>L.b.push(B(a,GY,b-a,2)),C=(a,b)=>{const c=B(a,1,b-a,1);L.b.push(c);return c;};
+  if(v===0){/* r1, soft: a hole in the floor... jump it and gravity turns: you land on the ceiling, in the spikes right above it. Jump early, then back down */
+    L.w=42*T;F(0,12);F(15,42);C(0,31);L.h.push(hang(14,4.4),fsp(22,3.6));L.goal=goalAt(36);
+    L.signs.push({x:4*T,t:'Mind the gap'});return L;}
+  if(v===1){/* r2: a hidden ceiling spike for whoever dawdles up there, a void in the ceiling, floor spikes twice, and the door hangs from the ceiling */
+    F(0,10);F(13,44);C(0,17);C(19.5,44);popC(L,12.6,1,2*T);L.h.push(fsp(20,3),hang(26,2),fsp(31,3));popT(L,38.4,1.2);popC(L,36.4,1,2*T);
+    L.goal=goalAt(40);L.goal.y=2*T;L.goal.flip=1;L.signs.push({x:4*T,t:'Mind the gap'});return L;}
+  /* the door that turns over: get near it and it flips to the other side (whichever side you are on) */
+  const flipDoor=(at,x2)=>L.trig.push({w:p=>cpx(p)>at*T,f:()=>{const up=!L.gf;to(L.goal,x2*T-2,up?2*T:GY*T-40,520);L.goal.flip=up?1:0;msg=up?'Up here!':'Down here!';msgGood=false;msgT=1;sfx.trap();}});
+  if(v===2){/* r3: two holes, a ceiling that crumbles under your feet (jump off it at once), and the door turns over */
+    L.w=46*T;F(0,8);F(11,19);F(22,46);C(0,24);const cr=C(24,30);C(30,46);crumbleOn(L,cr,.42);
+    L.h.push(hang(13.4,2.6),fsp(28,3));popC(L,35,1,2*T);L.goal=goalAt(40);flipDoor(36.6,41.6);return L;}
+  if(v===3){/* r4: gravity columns turn you without a jump. The violet one throws you up into spikes (jump before it); over the hole,
+       the green one pulls you down... and its fall carries you further than a jump of your own would */
+    L.w=46*T;F(0,14);F(20.2,46);C(0,17.6);C(20.6,46);
+    L.h.push(gfz(6.5,true),hang(8.6,1.8),gfz(17,false),fsp(24,3),gfz(31,true),hang(34,2.4));popC(L,27.4,1,2*T);
+    L.goal=goalAt(42);return L;}
+  /* r5: all of it, tighter. Up before the hole, down before the spikes; a hidden spike under the floor right before a void in the ceiling;
+     jump down just before the green column (let it take you and you land on spikes), then straight back up; ride the crumbling ceiling over
+     the spikes; jump up before the violet column; and the door turns over at the end */
+  L.w=50*T;F(0,6.6);F(9.6,50);C(0,12);C(15,27);const cr=C(27,32);C(32,50);crumbleOn(L,cr,.4);
+  L.h.push(hang(8.2,1.4),gfz(19,false),fsp(22.6,1.2),fsp(28,3),gfz(35,true),hang(38.2,2.2));popT(L,13,1.1);popT(L,45.6,1.1);
+  L.goal=goalAt(46);flipDoor(43,47.6);return L;}
 /* sector E, inside his head. Helpers for the dream levels */
 const rise=(L,y0,top,o={})=>{const h={k:'rise',x:-200,y:y0,w:L.w+400,h:1600,vx:0,vy:0,ay:0,top,...o};L.h.push(h);return h;};
 const portal=(L,x,y,ex,ey,c,o={})=>{const h={k:'tp',x:x*T,y:y*T-1.6*T,w:T,h:1.6*T,dx:ex*T,dy:ey*T,c,safe:true,vx:0,vy:0,ay:0,...o};L.h.push(h);if(!o.noOut)L.h.push({k:'tpo',x:ex*T-T/2,y:ey*T-1.6*T,w:T,h:1.6*T,c,safe:true,vx:0,vy:0,ay:0});return h;};
