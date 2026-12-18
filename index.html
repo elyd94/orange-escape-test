@@ -117,7 +117,7 @@ let S=1;
 /* screen space: menus and HUD live in a W x H box (scale S, offset OX/OY, letterboxed on phones).
    Game space: on phones (ZM) the world is drawn bigger (scale ZW) and only a VW x VH window of the
    960 x 560 game picture is shown, starting at VX/VY, following the prisoner. */
-let ZM=false,ZW=1,OX=0,OY=0,VW=W,VH=H,VX=0,VY=0,vSnap=true,HL=14,HR=W-14;
+let WT=null,ZM=false,ZW=1,OX=0,OY=0,VW=W,VH=H,VX=0,VY=0,vSnap=true,HL=14,HR=W-14;
 /* sideways mode: screen rectangles and finger positions, turned back into the game's frame */
 const ROT=()=>document.documentElement.classList.contains('rot'),LR=r=>ROT()?{left:r.top,right:r.bottom,top:innerWidth-r.right,bottom:innerWidth-r.left,width:r.height,height:r.width}:r,LX=(x,y)=>ROT()?y:x,LY=(x,y)=>ROT()?innerWidth-x:y,IW=()=>ROT()?innerHeight:innerWidth,IH=()=>ROT()?innerWidth:innerHeight;
 const zmWant=()=>(matchMedia('(pointer:coarse)').matches||!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))&&IW()>IH()&&IW()/IH()>=1.6;
@@ -632,27 +632,145 @@ function sleepwalk(v=0){const L=base('head',46);L.zoom=.8;
   const bl=cube(52.6,1,1.4);at(50.6,()=>{crUp(bl,1100);L.tm.push({t:1.1,f:()=>crDown(bl,300)});});
   sky(51.2,1.2,1.2,p=>cpx(p)>50.6*T,{d:.3,sp:1300});
   L.goal=goalAt(54);L.signs.push({x:2.6*T,t:'Flat. Honest.'});return L;}
-/* level 16, freefall: from the top of the dream to the bottom, through portals. Far camera */
-function freefall(v=0){const L=base('head',40);L.zoom=.6;L.sx=9*T;L.sy=-5.5*T-30;
-  const S_=(x,r,w)=>B(x,r,w,.6);
-  const s0=S_(8,-5.5,5),s1=S_(14,-1.5,v===0?3:5),s2=S_(21,2.5,5),s3=S_(28,6.5,5);L.b.push(s0,s1,s3,B(0,GY,40,2));
-  L.h.push({k:'sp',dir:'up',x:0,y:GY*T-22,w:35*T,h:22,vx:0,vy:0,ay:0});
-  if(v===0){const s1b=S_(17,-1.5,2);L.b.push(s1b,s2);crumbleOn(L,s1b,.18);portal(L,32,6.5,9.6,-5.5,'120,170,255',{noOut:1});
-    bombAt(L,24.6,2.5,p=>p.gr===s2,{y:2.5*T-270});/* an alarm clock drops right where you walk off */}
-  else if(v===2){/* round 3: a platform that runs, a platform that speeds up, a platform that shrinks */
-    s1.vx=90;s1.a=13*T;s1.b=21*T;L.b.push(s2);s2.vx=40;s2.a=20*T;s2.b=27*T;
-    L.trig.push({w:p=>p.gr===s2,f:()=>{s2.vx=s2.vx>0?190:-190;sfx.trap();msg='Faster!';msgGood=false;msgT=.8;}});
-    let sh=0;L.trig.push({w:p=>p.gr===s3,f:()=>{if(sh++)return;sfx.trap();for(let i=1;i<=10;i++)L.tm.push({t:i*.09,f:()=>{s3.x+=.36*T;s3.w-=.36*T;}});}});
-    L.h.push(lz(35.4,2.2,.9,0,{y:-200,h:GY*T+200}));sheepGun(L,41,4.6,-160,1.9,.4,p=>p.y>-T);}
-  else{/* rounds 2, 4, 5: the obvious portal sends you back to bed, the real way is off the back of the platform */
-    portal(L,18,-1.5,9.6,-5.5,'120,170,255',{noOut:1});
-    const pb=portal(L,12.6,2.5,30.4,4.9,'255,150,80',{ovy:120});
-    if(v>=3)pb.f=()=>{L.rev=!L.rev;};
-    if(v===1)sheepGun(L,4,.7,170,1.4,.5,p=>p.y<2*T);/* sheep across the drop to the orange portal */
-    if(v===3)bombAt(L,32.5,6.5,p=>p.gr===s3,{y:6.5*T-230});
-    if(v===4)L.rev=true;/* round 5: the controls are already swapped when you wake up on the first platform */
-    if(v===4){crumbleOn(L,s3,.45);L.h.push(lz(35.4,2.4,1,.6,{y:-200,h:GY*T+200}));}}
-  L.goal=goalAt(38.2);return L;}
+/* level 16, the maze: five dream mazes seen from far away, with the controls swapped. A maze is drawn as text, one character a tile:
+   # floor or wall, = a platform you jump up through (and can't drop back down through), ~ and - the same that give way,
+   ^ spikes on the floor, v spikes under a ceiling, S the start, D the door. Row 0 is 9 tiles above the top of the screen at zoom 1 */
+function maze(L,rows){const y0=-9;rows.forEach((s,r)=>{for(let x=0;x<s.length;){const c=s[x],y=r+y0;let e=x+1;while(e<s.length&&s[e]===c)e++;
+  if(c==='#')L.b.push(B(x,y,e-x,1));
+  else if(c==='=')L.b.push(B(x,y,e-x,.35,{st:'w'}));
+  else if(c==='~'||c==='-')for(let i=x;i<e;i++){const b=c==='~'?B(i,y,1,1,{cube:1}):B(i,y,1,.35,{st:'w',cube:1});L.b.push(b);crumbleOn(L,b,.22);}
+  else if(c==='^')L.h.push({k:'sp',dir:'up',x:x*T,y:(y+1)*T-24,w:(e-x)*T,h:24,vx:0,vy:0,ay:0});
+  else if(c==='v')L.h.push({k:'sp',dir:'down',x:x*T,y:y*T,w:(e-x)*T,h:22,vx:0,vy:0,ay:0});
+  else if(c==='S'){L.sx=x*T+6;L.sy=(y+1)*T-30;}
+  else if(c==='D')L.goal=goalAt(x,y+1);
+  x=e;}});}
+const M1=['########################################',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#      S                               #',
+  '#    #######  ################  ########',
+  '#    #                                 #',
+  '#    #                                 #',
+  '#    #                                 #',
+  '#    #      ^^^^^                      #',
+  '#    ##############  ###  ##############',
+  '#    #                                 #',
+  '#    #                                 #',
+  '#    #                                 #',
+  '#    #               ^^^^^             #',
+  '#    #  ################################',
+  '#    #                                 #',
+  '#    #                                 #',
+  '#    #                                 #',
+  '#    #                                 #',
+  '#^^^^#              ^^              D  #',
+  '########################################'];
+const M2=['########################################',
+  '#                                      #',
+  '#                               D      #',
+  '#                          ========    #',
+  '#                                      #',
+  '#               #### ======            #',
+  '#               vvvv                   #',
+  '#             =======                  #',
+  '#                   ^^^^               #',
+  '#        =====      ====               #',
+  '#                                      #',
+  '#  ======      =====                   #',
+  '#                                      #',
+  '#        ====                     =====#',
+  '#                                      #',
+  '#            ==--=           =====     #',
+  '#                                      #',
+  '#       =====           =====          #',
+  '#                                      #',
+  '# ======          ======               #',
+  '#  S                                   #',
+  '########################################'];
+const M3=['########################################',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#                   S                  #',
+  '###  #############################  ####',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#                                 ^^^^^#',
+  '##########  ################  ##########',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#          ^^^^^                       #',
+  '################  ##~~~~~~##############',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#   D             ^^^^^^^              #',
+  '########################################'];
+const M4=['########################################',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#  S                                   #',
+  '############  ############  ############',
+  '#                                #     #',
+  '#                                #     #',
+  '#                                #     #',
+  '#           ^^^^^                #     #',
+  '###################  ##########  #######',
+  '#                     #                #',
+  '#                     #                #',
+  '#                     #                #',
+  '#                        ^^     ^^^^   #',
+  '############################  ##########',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#                                      #',
+  '#       D         ^^                   #',
+  '########################################'];
+const M5=['########################################',
+  '#                                      #',
+  '#                                D     #',
+  '#               #####       =======    #',
+  '#               vvvvv                  #',
+  '#                     ======           #',
+  '#                                      #',
+  '#                =--==                 #',
+  '#                                      #',
+  '#          =====                       #',
+  '#                                      #',
+  '#               ======      =====      #',
+  '#                                      #',
+  '#         ==--==      =====            #',
+  '#                                      #',
+  '#   ======      =====                  #',
+  '#                                      #',
+  '#        ======                        #',
+  '#                                      #',
+  '# =======                              #',
+  '#  S                                   #',
+  '########################################'];
+function mazeLv(v=0){const L=base('head',40);L.zoom=.6;L.rev=true;/* the controls are swapped, with no warning */
+  maze(L,[M1,M2,M3,M4,M5][v]);const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};
+  if(v===0){/* r1: down. Push 'right' at the start and you walk left off the ledge, down the shaft onto the spikes. A sheep runs at you on the last floor */
+    L.signs.push({x:13.6*T,y:-5*T,t:'Exit \u2192'});sheepGun(L,38.4,GY,-180,2.3,.3,p=>p.y>7*T);}
+  if(v===1){/* r2: up. Jump through the platforms, you can't come back down through them; a branch that ends nowhere, one that ends on spikes,
+       two pieces that give way, and spikes under a block over the second-to-last climb */
+    L.signs.push({x:6*T,t:'Exit \u2191'});}
+  if(v===2){/* r3: down again, but the controls flip at every floor, starting with normal ones (you expect them swapped). A crumbling bridge */
+    let k0=-1;L.trig.push({w:p=>{const k=p.y<-4*T?0:p.y<1*T?1:p.y<6*T?2:3;if(k!==k0){k0=k;L.rev=k%2===1;}return false;},f:()=>{}});
+    sheepGun(L,38.4,1,-170,1.9,.2,p=>p.y>-4*T&&p.y<1*T);/* sheep down the second floor */
+    sheepGun(L,1.2,GY,170,2,.5,p=>p.y>7*T);popT(L,7.4,1.8,GY);}
+  if(v===3){/* r4: in the dark, a circle of light around you. Walls, a dead end, a low passage, a hole that drops on spikes */
+    L.dark={on:0,off:1,ph:0};L.black=1;L.darkR=150;sheepGun(L,1.2,GY,160,2.2,.4,p=>p.y>7*T);popT(L,11.6,1.8,GY);}
+  if(v===4){/* r5: up, with warm milk rising behind you. The controls swap back to normal halfway up (no warning) */
+    const m=rise(L,H+40,-6.6*T);L.trig.push({w:p=>p.y<10*T,f:()=>{m.vy=-24;}});
+    L.trig.push({w:p=>p.y<0,f:()=>{L.rev=false;}});}
+  return L;}
 /* level 17, tiny me: pills that shrink and grow you, a vent only the tiny fit through, an eye that sees you move. Far camera, a climb then a descent */
 function tiny(v=0){const L=base('head',66);L.zoom=.72;L.sx=2*T;
   L.b.push(B(0,GY,7,2),B(7,10.25,2.5,3.75),B(9.5,8.5,2.5,5.5),B(12,6.75,2.5,7.25),B(14.5,5,20.5,9),B(25,-6,4,10.5),B(35,8,14,6),B(49,10,3,4),B(52,GY,14,2),B(61,9.5,5,4.5));
@@ -976,7 +1094,7 @@ const LEVELS=[
  /* sector E: inside his head. The doctor sedated him: four dreams and the wave, then he wakes up (see the cutscenes) */
  {name:'Upside down',tease:'Sweet dreams. Mind the ceiling.',rounds:5,make(v=0){return upside(v);}},
  {name:'Sleepwalk',tease:'Flat and easy. Promise.',rounds:5,make(v=0){return sleepwalk(v);}},
- {name:'Freefall',tease:'Falling dreams are normal. Spikes less so.',rounds:5,make(v=0){return freefall(v);}},
+ {name:'The maze',tease:'Left is right. Down is out.',rounds:5,make(v=0){return mazeLv(v);}},
  {name:'Tiny me',tease:'Small pills. Big problems.',rounds:5,make(v=0){return tiny(v);}},
  {name:'The wave',tease:'A dream about water. Run.',win:'Splash! …Wait. Was that a dream?',rounds:5,make(v=0){return dreamWave(v);}},
  /* sector F: the yard and the outer wall, the last stretch */
@@ -2682,7 +2800,7 @@ function door(g,open,dk){if(g.flip){cx.save();cx.translate(0,2*(g.y+g.h/2));cx.s
   cx.fillStyle='#1f9d55';cx.fillRect(x+7,y-22,32,13);cx.fillStyle='#fff';cx.font=UI(10,700);cx.textAlign='center';cx.textBaseline='middle';cx.fillText('EXIT',x+23,y-15);}
 /* a sign's width and centre: never cut by the left edge of the level */
 function signBox(s){cx.font=UI(15);if(s._w==null)s._w=cx.measureText(s.t).width+20;return{w:s._w,x:Math.max(s.x,s._w/2+10)};}
-function sign(s,out){const y=GY*T,sb=signBox(s),w=sb.w;s={x:sb.x,t:s.t};cx.font=UI(15);
+function sign(s,out){const y=s.y!=null?s.y:GY*T,sb=signBox(s),w=sb.w;s={x:sb.x,t:s.t};cx.font=UI(15);
   if(out){cx.fillStyle='#4a5058';cx.fillRect(s.x-2,y-46,4,46);}
   cx.fillStyle='#2f343a';cx.fillRect(s.x-w/2-2,y-74,w+4,32);cx.fillStyle='#f3f1ea';cx.fillRect(s.x-w/2,y-72,w,28);
   cx.fillStyle='#8a9099';cx.fillRect(s.x-w/2+4,y-68,3,3);cx.fillRect(s.x+w/2-7,y-68,3,3);
@@ -3160,9 +3278,9 @@ function screen(title,lines){cx.fillStyle='rgba(12,15,20,.66)';cx.fillRect(...FR
 const dkc=document.createElement('canvas'),dkx=dkc.getContext('2d');
 function lit(){const d=L.dark;if(!d||state!=='play')return 1;if(L.black)return 0;const c=(L.t+d.ph)%(d.on+d.off);if(c<d.on)return c<.12||c>d.on-.1?(Math.sin(clock*90)>0?1:0):1;return 0;}
 function darkness(dk){if(lit())return;if(dkc.width!==cv.width||dkc.height!==cv.height){dkc.width=cv.width;dkc.height=cv.height;}
-  dkx.setTransform(1,0,0,1,0,0);dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,dkc.width,dkc.height);dkx.fillStyle='rgba(3,6,12,.95)';dkx.fillRect(0,0,dkc.width,dkc.height);GS(dkx);dkx.globalCompositeOperation='destination-out';
+  dkx.setTransform(1,0,0,1,0,0);dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,dkc.width,dkc.height);dkx.fillStyle='rgba(3,6,12,.95)';dkx.fillRect(0,0,dkc.width,dkc.height);if(WT)dkx.setTransform(WT);else GS(dkx);dkx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dkx.createRadialGradient(x,y,r*.35,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');dkx.fillStyle=g;dkx.fillRect(x-r,y-r,2*r,2*r);};
-  hole(cpx(P)-camX,P.y+P.h/2,125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2-camX,h.y+14,46);else if(h.k==='th')hole(h.x+h.w/2-camX,h.y+4,34);else if(h.k==='ct')hole(h.x+h.w/2-camX,h.y+12,56);else if(h.k==='lv')hole(h.x+h.w/2-camX,h.y+16,40);hole(L.goal.x+22-camX,L.goal.y-20,34);
+  hole(cpx(P),P.y+P.h/2,L.darkR||125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2,h.y+14,46);else if(h.k==='th')hole(h.x+h.w/2,h.y+4,34);else if(h.k==='ct')hole(h.x+h.w/2,h.y+12,56);else if(h.k==='lv')hole(h.x+h.w/2,h.y+16,40);hole(L.goal.x+22,L.goal.y-20,34);
   dkx.globalCompositeOperation='source-over';cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(dkc,0,0);cx.restore();}
 /* phones: the floor goes on below the picture. Its last row is copied downward right after the ground is drawn,
    before characters, debris and particles, so nothing that moves gets smeared into it */
@@ -3185,7 +3303,7 @@ function drawScene(){
   if(L&&L.env==='out')dk=true;
   GS();const PS=ZM?ZW:S,out=L&&L.env==='out',cam=Math.round(camX*PS)/PS;out?bgOut(dk,cam):L&&L.env==='hosp'?bgHosp(dk,cam):L&&L.env==='sewer'?bgSewer(dk,cam):L&&L.env==='head'?bgHead(cam):bgIn(dk,cam);
   const k=shake>0?shake/.35:0,ssx=Math.round((Math.random()-.5)*12*k*PS),ssy=Math.round((Math.random()-.5)*12*k*PS),ez=EZ(),gx0=ZM?Math.round(-VX*ZW*ez):0,gy0=Math.round(-((ZM?VY:0)+H-FH())*PS*ez);
-  if(punch>0&&ko){const z=1+.09*Math.sin(Math.min(1,punch/.45)*Math.PI*.5)*(punch/.45),px=ko.sx-cam,py=Math.min(ko.sy-20,H-60);BS=PS*ez*z;cx.setTransform(BS,0,0,BS,Math.round(gx0+ssx+(px-(cam+px)*z)*PS*ez),Math.round(gy0+ssy+(py-py*z)*PS*ez));}else{BS=PS*ez;cx.setTransform(BS,0,0,BS,gx0+ssx-cam*BS,gy0+ssy);}
+  if(punch>0&&ko){const z=1+.09*Math.sin(Math.min(1,punch/.45)*Math.PI*.5)*(punch/.45),px=ko.sx-cam,py=Math.min(ko.sy-20,H-60);BS=PS*ez*z;cx.setTransform(BS,0,0,BS,Math.round(gx0+ssx+(px-(cam+px)*z)*PS*ez),Math.round(gy0+ssy+(py-py*z)*PS*ez));}else{BS=PS*ez;cx.setTransform(BS,0,0,BS,gx0+ssx-cam*BS,gy0+ssy);}WT=cx.getTransform();/* the world's transform: the darkness uses it too */
   if(L&&L.night){cx.save();GS();cx.fillStyle=dk?'rgba(5,8,20,.35)':'rgba(10,16,40,.38)';cx.fillRect(0,0,W,480);cx.restore();}
   if(L){for(const s of L.signs)sign(s,out);if(L.keeper)for(const[kx,kf] of L.keeper)keeperGuy(kx*T,kf);if(L.tick)ticketBox(L.tick*T);if(L.zz)for(const z of L.zz)sleeper(z*T,dk);if(L.apples)for(const[ax,af] of L.apples)appleGuy(ax*T,af);if(L.buff)for(const[bx,bf] of L.buff)buffGuy(bx*T,bf);if(L.gate){const g=L.goal,hx=g.x-22,hy=g.y+g.h;cx.fillStyle='#3a3f46';cx.fillRect(hx,hy-112,90,112);cx.fillStyle='#2a2f36';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle='#1b2a3a';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);}
     if(L.climb)climbDeco(dk);if(!out||L.gate)door(L.goal,state==='win'||L.goal.op>0,dk);if(L.goal.lock)padlock(L.goal.x+22,L.goal.y+L.goal.h-24,1);if(L.fake){const g=L.fake.g,hx=g.x-22,hy=g.y+g.h;cx.fillStyle=dk?'#3a3f46':'#7b838c';cx.fillRect(hx,hy-112,90,112);cx.fillStyle=dk?'#2a2f36':'#454b53';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle=dk?'#1b2a3a':'#9ccbe8';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);door(g,L.fake.done,dk);}for(const h of L.h)hazard(h,dk);for(const b of L.b){if(b.trem>0){const k=Math.min(1,b.trem/.4);cx.save();cx.translate((Math.random()-.5)*5*k,(Math.random()-.5)*2.5*k);block(b,dk,out);cx.restore();}else block(b,dk,out);}for(const h of L.h)if(h.fg){h.fgp=1;hazard(h,dk);h.fgp=0;}/* hidden mattress spikes: shown over the bed once they get you */extFloor();
