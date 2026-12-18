@@ -752,7 +752,7 @@ const M5=['                                        ',
   '              ===                       ',
   '                                        ',
   '         ===                            ',
-  '     S                                  ',
+  '     S                    ^^^^^^^^      ',
   '   ##################################   '];
 function mazeLv(v=0){const L=base('head',40);L.zoom=.6;L.rev=true;/* the controls are swapped, with no warning */
   maze(L,[M1,M2,M3,M4,M5][v]);if(v===0||v===2||v===3){L.koY=L.sy+30;L.koSpan=v===0?[3.6,9]:v===2?[15,26]:[3.6,10.4];}else L.koSpan=[3.6,35.4];/* the guards bring you back along the start ledge, up top */const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};const row=r=>L.b.filter(b=>Math.abs(b.y-(r-9)*T)<1);
