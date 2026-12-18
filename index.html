@@ -781,8 +781,7 @@ function mazeLv(v=0){const L=base('head',40);L.zoom=.6;L.rev=true;/* the control
     L.twin=1;L.goal=goalAt(19.5);
     L.trig.push({w:p=>{if(state!=='play')return false;const c={x:L.w-(p.x+p.w-5),y:p.y+5,w:p.w-10,h:p.h-10};
       for(const h of L.h)if(!h.safe&&h.k==='sp'&&ov(c,hit(h))){die('sp',h);break;}return false;},f:()=>{}});}
-  if(v===4){/* r5: up, with warm milk rising behind you. Every jump swaps left and right: switch keys as you take off, or you turn back in mid-air */
-    const m=rise(L,H+40,-6.6*T);L.trig.push({w:p=>p.y<10*T,f:()=>{m.vy=-50;}});
+  if(v===4){/* r5: up. Every jump swaps left and right: switch keys as you take off, or you turn back in mid-air */
     let pv=0;L.trig.push({w:p=>{if(state==='play'&&pv>-200&&p.vy<-500){L.rev=!L.rev;beep(760,380,.07,'square',.03);}pv=p.vy;return false;},f:()=>{}});}
   return L;}
 /* level 17, tiny me: pills that shrink and grow you, a vent only the tiny fit through, an eye that sees you move. Far camera, a climb then a descent */
