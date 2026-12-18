@@ -511,16 +511,29 @@ function upside(v){const L=base('head',44);L.zoom=.78;L.jumpFlip=1;L.sx=1.4*T;
   if(v===0){/* r1, soft: a hole in the floor... jump it and gravity turns: you land on the ceiling, in the spikes right above it. Jump early, then back down */
     L.w=42*T;F(0,12);F(14,42);C(0,31);L.h.push(hang(12.4,4.6),fsp(22,3.6));L.goal=goalAt(36);
     L.signs.push({x:4*T,t:'Mind the gap'});return L;}
-  if(v===1){/* r2: a hidden ceiling spike for whoever dawdles up there, a void in the ceiling, floor spikes twice, and the door hangs from the ceiling */
-    F(0,10);F(13,44);C(0,17);C(19.5,44);popC(L,12.6,1,2*T);L.h.push(fsp(20,3),hang(26,2),fsp(31,3));popT(L,38.4,1.2);popC(L,36.4,1,2*T);
-    L.goal=goalAt(40);L.goal.y=2*T;L.goal.flip=1;L.signs.push({x:4*T,t:'Mind the gap'});return L;}
-  /* the door that turns over: get near it and it flips to the other side (whichever side you are on) */
-  const flipDoor=(at,x2)=>L.trig.push({w:p=>cpx(p)>at*T,f:()=>{const up=!L.gf;to(L.goal,x2*T-2,up?2*T:GY*T-40,520);L.goal.flip=up?1:0;msg=up?'Up here!':'Down here!';msgGood=false;msgT=1;sfx.trap();}});
-  if(v===2){/* r3: two holes, a ceiling that crumbles under your feet (jump off it at once), and the door turns over */
-    L.w=46*T;F(0,8);F(11,19);F(22,46);C(0,24);const cr=C(24,30);C(30,46);crumbleOn(L,cr,.42);
-    L.h.push(hang(13.4,2.6),fsp(28,3));popC(L,35,1,2*T);L.goal=goalAt(40);flipDoor(36.6,41.6);return L;}
   /* a piece of floor (or ceiling) that is only a dream: it vanishes once you stand on it */
   const dream=(b,d=.12)=>L.trig.push({w:p=>p.gr===b,f:()=>{L.tm.push({t:d,f:()=>{b.solid=false;b.vis=false;burst(b.x+b.w/2,b.y+b.h/2,'#e9dcff',22);msg='Just a dream.';msgGood=false;msgT=1.1;sfx.trap();}});}});
+  if(v===1){/* r2: a flock of sheep runs along the ceiling right where you must cross the first hole; a trapdoor that opens under whoever lands on it
+       (walking onto it is fine); a void too wide to cross: a portal throws you up onto the ceiling on the far side; and the door up there is only a painting */
+    L.w=46*T;F(0,9);F(12,15);const td=B(15,GY,4,2);L.b.push(td);F(19,24);F(34,46);C(0,21);C(34,39);const pc=C(39,42.6);C(42.6,46);
+    sheepGun(L,26,2,-210,1.35,.5,p=>cpx(p)>2.5*T&&cpx(p)<16*T);L.sg[L.sg.length-1].up=1;
+    let pog=true;L.trig.push({w:p=>{const land=p.og&&!pog;pog=p.og;return land&&p.gr===td;},f:()=>{td.trem=.12;sfx.crumble();L.tm.push({t:.12,f:()=>{td.ay=2400;td.solid=false;msg='Trapdoor!';msgGood=false;msgT=1;}});}});
+    portal(L,22.6,GY,35.6,2,'255,150,80',{noOut:true,f:()=>{L.gf=true;P.y=2*T;P.vy=0;P.og=false;}});L.h.push({k:'tpo',x:35.1*T,y:2*T,w:T,h:1.6*T,c:'255,150,80',safe:true,vx:0,vy:0,ay:0});
+    const pd={k:'pdoor',x:40.4*T-2,y:2*T,w:44,h:40,flip:1,safe:true,vx:0,vy:0,ay:0};L.h.push(pd);
+    L.trig.push({w:p=>L.gf&&cpx(p)>39.6*T,f:()=>{msg='It\'s a painting.';msgGood=false;msgT=1.2;sfx.trap();pc.trem=.2;L.tm.push({t:.2,f:()=>{pc.solid=false;pc.vis=false;pd.y=-400;burst(41*T,2.5*T,'#e9dcff',22);}});}});
+    L.goal=goalAt(44.4);return L;}
+  if(v===2){/* r3: gravity is rationed ('Flips left: 5'), a gravity column sweeps the floor and throws you onto a ceiling that is only a dream,
+       and half-way his reflection wakes up and walks his path a second behind him: stop, and it catches up */
+    L.w=48*T;F(0,10);F(13,28);F(33,48);C(0,16);const dc=C(16,19.4);dream(dc,.45);C(19.4,46);
+    L.flips=5;L.trig.push({w:p=>cpx(p)>2*T,f:()=>{msg='Flips left: 5';msgGood=false;msgT=1.2;sfx.trap();}});
+    L.onFlip=()=>{L.flips--;msg=L.flips?'Flips left: '+L.flips:'No flips left!';msgGood=false;msgT=.9;if(!L.flips)L.noFlip=1e9;};
+    L.onRefuse=()=>{msg='Out of flips.';msgGood=false;msgT=1;sfx.bonk();};
+    const col=gfz(15.4,true,{vx:85,a:14.6*T,b:22.4*T});col.w=T;L.h.push(col);
+    const hist=[],gh={k:'ghost',x:0,y:H+120,w:28,h:30,vx:0,vy:0,ay:0,f:1,gf:0};let on=0;/* parked out of sight until it has a past to walk */
+    L.trig.push({w:p=>{if(!on&&cpx(p)>23*T){on=L.t;L.h.push(gh);msg='Your reflection woke up.';msgGood=false;msgT=1.2;sfx.trap();}
+      if(on&&state==='play'){hist.push([L.t,p.x,p.y,L.gf?1:0,p.face]);while(hist.length>2&&hist[1][0]<=L.t-1.15)hist.shift();const q=hist[0];
+        if(L.t-on>1.15){gh.x=q[1];gh.y=q[2];gh.gf=q[3];gh.f=q[4];}}return false;},f:()=>{}});
+    L.goal=goalAt(44);return L;}
   if(v===3){/* r4: the floor is only a dream; an alarm clock drops on whoever stays down; up there, gravity says no once (and you hop on into the void);
        a ride across on a moving floor and a moving ceiling; and the door that always runs to the other side: only the columns (no jump) get you to it */
     L.w=50*T;F(0,9);const fk=B(9,GY,4,2);L.b.push(fk);dream(fk);F(13,30);C(0,19.6);C(24.4,31);C(39,50);F(40,50);
@@ -1408,7 +1421,7 @@ function step(dt){
   if(!L)return;
   if(state==='play'&&story.length){story[0].t-=dt;if(story[0].t<=0)story.shift();}
   if(state==='play'&&!RUN&&idx>=18){L.sir=(L.sir||4)-dt;if(L.sir<=0){L.sir=7.5;beep(520,820,1.1,'sine',.016);beep(820,520,1.1,'sine',.016,1.1);}}
-  L.t+=dt;if(L.sg&&state==='play')for(const s of L.sg){if(s.on&&!s.on(P)||s.max!=null&&s.k>=s.max)continue;s.c-=dt;if(s.c<=0){s.c+=s.per;s.k++;L.h.push({k:'sheep',x:s.x,y:s.y-26,w:38,h:26,vx:s.vx,vy:0,ay:0,ph:Math.random()*6});if(Math.abs(s.x-cpx(P))<FW())beep(260,190,.16,'sawtooth',.025);}}
+  L.t+=dt;if(L.sg&&state==='play')for(const s of L.sg){if(s.on&&!s.on(P)||s.max!=null&&s.k>=s.max)continue;s.c-=dt;if(s.c<=0){s.c+=s.per;s.k++;L.h.push({k:'sheep',x:s.x,y:s.up?s.y:s.y-26,w:38,h:26,vx:s.vx,vy:0,ay:0,ph:Math.random()*6,up:s.up});if(Math.abs(s.x-cpx(P))<FW())beep(260,190,.16,'sawtooth',.025);}}
   if(L.zz||L.zzTower){L.zzs=(L.zzs||0)+dt;if(L.zzs>2.6){L.zzs=0;if((L.zz||[]).some(x=>Math.abs(x*T-cpx(P))<320))beep(70,52,.55,'sawtooth',.03);}}
   if(L.apples){const c=L.t%5.5;for(const[ax] of L.apples){const k=(L.t+ax*T*.013)%5.5;if(k>=.45&&k-dt<.45&&Math.abs(ax*T-cpx(P))<320){beep(1400,700,.06,'square',.03);beep(1100,600,.05,'square',.025,.08);}}}
   for(const b of L.b){if(b.sink&&P&&P.gr===b&&!b.sinking){b.sinking=1;b.vy=b.sink;sfx.trap();}
@@ -2364,7 +2377,11 @@ function eyeDraw(h){const x=h.x+h.w/2,y=h.y+h.h/2,o=eyeOpen(h),w=eyeWarn(h),k=o?
   cx.strokeStyle='#4b3a7a';cx.lineWidth=3;for(let i=-2;i<=2;i++){cx.beginPath();cx.moveTo(i*11,-22*k-2);cx.lineTo(i*14,-22*k-10);cx.stroke();}
   if(!o&&!w){cx.fillStyle='rgba(75,58,122,.7)';cx.font='700 16px Fredoka,system-ui';cx.textAlign='center';cx.fillText('z',24,-18-Math.sin(L.t*2)*4);}
   cx.restore();if(h.zap>0&&P){cx.strokeStyle='rgba(255,40,80,.9)';cx.lineWidth=5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(cpx(P),P.y+P.h/2);cx.stroke();}}
-function sheepDraw(h){const x=h.x,y=h.y,f=h.vx<0?-1:1,b=Math.sin(L.t*14+h.ph)*1.5;cx.save();cx.translate(x+h.w/2,y+h.h/2+b);cx.scale(f,1);
+/* his reflection: the prisoner as he was a moment ago, see-through, upside down when he was */
+function ghostDraw(h){cx.save();cx.globalAlpha=.42+.12*Math.sin(L.t*6);const x=h.x+h.w/2;
+  cx.fillStyle='rgba(190,150,255,.35)';cx.beginPath();cx.ellipse(x,h.y+h.h/2,24,26,0,0,7);cx.fill();
+  if(h.gf){cx.translate(0,2*h.y);cx.scale(1,-1);person(x,h.y,h.f,L.t,heroNow(),'walk',.85);}else person(x,h.y+h.h,h.f,L.t,heroNow(),'walk',.85);cx.restore();}
+function sheepDraw(h){const x=h.x,y=h.y,f=h.vx<0?-1:1,b=Math.sin(L.t*14+h.ph)*1.5;cx.save();cx.translate(x+h.w/2,y+h.h/2+b);cx.scale(f,h.up?-1:1);
   cx.strokeStyle='#3a3346';cx.lineWidth=3;for(const lx of [-9,-3,5,11]){const a=Math.sin(L.t*16+lx)*4;cx.beginPath();cx.moveTo(lx,6);cx.lineTo(lx+a,13);cx.stroke();}
   cx.fillStyle='#fbf8ff';cx.strokeStyle='#b9a9d8';cx.lineWidth=1.5;for(const[cx2,cy,r] of [[-10,-1,8],[-3,-5,8],[5,-4,8],[10,1,7],[-4,3,8],[4,3,8]]){cx.beginPath();cx.arc(cx2,cy,r,0,7);cx.fill();}
   cx.beginPath();cx.ellipse(-2,0,15,9,0,0,7);cx.stroke();cx.fill();
@@ -2534,7 +2551,7 @@ function block(b,dk,out){if(!b.vis){if(b.blink!=null)ghostBlock(b);return;}if(b.
       cx.fillStyle=dk?'#4a525c':'#9aa3ad';cx.fillRect(x+w/2-10,y-200,20,200);}}}
 function hazard(h,dk){if(h.hide||h.pend||(h.inv&&!h.shown)||h.k==='bw'||h.fg&&!h.fgp)return;
   if(h.k==='gf'){if(!h.ghost)gfDraw(h);return;}
-  if(h.k==='rise'){riseDraw(h);return;}if(h.k==='tp'||h.k==='tpo'){tpDraw(h);return;}if(h.k==='sz'){szDraw(h);return;}if(h.k==='eye'){eyeDraw(h);return;}if(h.k==='sheep'){sheepDraw(h);return;}if(h.k==='bomb'){bombDraw(h);return;}if(h.k==='jp'){jpDraw(h);return;}if(h.k==='key'){keyDraw(h);return;}if(h.k==='lv'){lvDraw(h);return;}
+  if(h.k==='rise'){riseDraw(h);return;}if(h.k==='tp'||h.k==='tpo'){tpDraw(h);return;}if(h.k==='sz'){szDraw(h);return;}if(h.k==='eye'){eyeDraw(h);return;}if(h.k==='sheep'){sheepDraw(h);return;}if(h.k==='bomb'){bombDraw(h);return;}if(h.k==='jp'){jpDraw(h);return;}if(h.k==='pdoor'){door(h,false,false);return;}if(h.k==='ghost'){ghostDraw(h);return;}if(h.k==='key'){keyDraw(h);return;}if(h.k==='lv'){lvDraw(h);return;}
   if(ZM&&h.k==='ic'&&!h.zc){if(h.y0==null)h.y0=h.y;const top=VY+4;if(h.y0>=0&&h.y<top){const y=h.y,x=h.x;h.y=top;if(h.ay)h.x+=Math.sin(L.t*60)*2;h.zc=1;hazard(h,dk);h.zc=0;h.y=y;h.x=x;return;}}
   if(h.k==='lz'){const c=h.x+3,top=36,bot=GY*T,on=lzOn(h),soon=!h.broken&&!on&&(h.seq?lzAt(h,L.t+.3):((L.t+h.ph)%h.per)>h.per-.3);
     cx.fillStyle='#3a4048';cx.fillRect(c-8,top,16,12);cx.fillRect(c-8,bot-10,16,10);cx.fillStyle=on?'#ff3b30':'#6b1a16';cx.fillRect(c-3,top+10,6,3);cx.fillRect(c-3,bot-12,6,3);
