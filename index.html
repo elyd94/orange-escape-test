@@ -667,7 +667,7 @@ const M1=['########################################',
   '#^^^^#              ^^              D  #',
   '########################################'];
 const M2=['########################################',
-  '#                                      #',
+  '#vvvvvv                                #',
   '#                               D      #',
   '#                          ========    #',
   '#                                      #',
@@ -698,11 +698,11 @@ const M3=['########################################',
   '#                                      #',
   '#                                      #',
   '#                                 ^^^^^#',
-  '##########  ################  ##########',
+  '########## #################  ##########',
   '#                                      #',
   '#                                      #',
   '#                                      #',
-  '#          ^^^^^                       #',
+  '#         ^^^^^^                       #',
   '################  ##~~~~~~##############',
   '#                                      #',
   '#                                      #',
@@ -755,20 +755,41 @@ const M5=['########################################',
   '#  S                                   #',
   '########################################'];
 function mazeLv(v=0){const L=base('head',40);L.zoom=.6;L.rev=true;/* the controls are swapped, with no warning */
-  maze(L,[M1,M2,M3,M4,M5][v]);if(v===0||v===2||v===3){L.koY=L.sy+30;L.koSpan=[[5.6,11],[15,26],[2,11]][v===0?0:v===2?1:2];}/* the guards bring you back along the start ledge, up top */const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};
+  maze(L,[M1,M2,M3,M4,M5][v]);if(v===0||v===2||v===3){L.koY=L.sy+30;L.koSpan=[[5.6,11],[15,26],[2,11]][v===0?0:v===2?1:2];}/* the guards bring you back along the start ledge, up top */const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};const row=r=>L.b.filter(b=>Math.abs(b.y-(r-9)*T)<1);
   if(v===0){/* r1: down. Push 'right' at the start and you walk left off the ledge, down the shaft onto the spikes. A sheep runs at you on the last floor */
     L.signs.push({x:13.6*T,y:-5*T,t:'Exit \u2192'});sheepGun(L,38.4,GY,-180,2.3,.3,p=>p.y>7*T);}
   if(v===1){/* r2: up. Jump through the platforms, you can't come back down through them; a branch that ends nowhere, one that ends on spikes,
        two pieces that give way, and spikes under a block over the second-to-last climb */
-    L.signs.push({x:6*T,t:'Exit \u2191'});}
+    L.signs.push({x:6*T,t:'Exit \u2191'});
+    const tr=row(11).find(b=>b.ow&&b.x===3*T);tr.bed=1150;/* a trampoline that looks like the others: it throws you at the spiky ceiling */
+    const dr=row(5).find(b=>b.ow&&b.x===21*T),y5=dr.y;/* the last-but-one platform gives way under you, takes you down, then comes back up slowly */
+    let busy=0;L.trig.push({w:p=>{if(!busy&&p.gr===dr){busy=1;dr.trem=.7;sfx.crumble();
+      L.tm.push({t:.7,f:()=>{to(dr,dr.x,y5+16*T,760);shake=Math.max(shake,.18);sfx.trap();}},{t:3.2,f:()=>{to(dr,dr.x,y5,230);}},{t:6,f:()=>{busy=0;}});}return false;},f:()=>{}});}
   if(v===2){/* r3: down again, but the controls flip at every floor, starting with normal ones (you expect them swapped). A crumbling bridge */
     let k0=-1;L.trig.push({w:p=>{const k=p.y<-4*T?0:p.y<1*T?1:p.y<6*T?2:3;if(k!==k0){k0=k;L.rev=k%2===1;}return false;},f:()=>{}});
-    sheepGun(L,38.4,1,-170,1.9,.2,p=>p.y>-4*T&&p.y<1*T);/* sheep down the second floor */
-    sheepGun(L,1.2,GY,170,2,.5,p=>p.y>7*T);popT(L,7.4,1.8,GY);}
+    sheepGun(L,1.2,GY,170,2,.5,p=>p.y>7*T);popT(L,7.4,1.8,GY);
+    /* once you are down on the second floor, the floor above you starts coming down: get to the hole before it squashes you */
+    const lid=row(5),y0=lid[0].y;let go=0,rt=0;
+    L.trig.push({w:p=>{if(!go&&p.og&&p.gr&&Math.abs(p.gr.y-T)<2){go=1;lid.forEach(b=>to(b,b.x,y0+4*T,20));shake=.3;sfx.press();tell('Low ceiling.',1.1);}
+      if(go&&lid[0].tx!=null&&L.t>rt){rt=L.t+.55;shake=Math.max(shake,.07);beep(70,50,.35,'sawtooth',.05);}
+      if(go===1&&lid[0].tx==null){go=2;shake=.3;if(state==='play'&&p.y<T)die('crush');}/* hiding in the gap does not save you */
+      L.koY=lid[1].y;return false;},f:()=>{}});}
   if(v===3){/* r4: in the dark, a circle of light around you. Walls, a dead end, a low passage, a hole that drops on spikes */
-    L.dark={on:0,off:1,ph:0};L.black=1;L.darkR=150;sheepGun(L,1.2,GY,160,2.2,.4,p=>p.y>7*T);popT(L,11.6,1.8,GY);}
+    L.dark={on:0,off:1,ph:0};L.black=1;L.darkR=150;sheepGun(L,1.2,GY,160,2.2,.4,p=>p.y>7*T);popT(L,11.6,1.8,GY);
+    /* the flashlight dies as soon as you land on the second floor, then comes back weaker */
+    const click=()=>beep(1400,900,.03,'square',.04);
+    L.trig.push({w:p=>p.og&&p.gr&&Math.abs(p.gr.y-T)<2,f:()=>{for(let i=0;i<9;i++)L.tm.push({t:i*.08,f:()=>{L.darkR=i%2?150:0;click();}});
+      L.tm.push({t:.75,f:()=>{L.darkR=0;click();}},{t:1.9,f:()=>{L.darkR=60;click();}},{t:1.98,f:()=>{L.darkR=0;}},{t:2.1,f:()=>{L.darkR=105;click();tell('Cheap batteries.',1.1);}});}});
+    /* on the third floor, something big comes at you out of the dark and sweeps the whole floor: be down the hole before it gets there */
+    const wl=B(36,2,2,4);L.b.push(wl);
+    L.trig.push({w:p=>p.og&&p.gr&&Math.abs(p.gr.y-6*T)<2,f:()=>{to(wl,T,wl.y,70);shake=.25;sfx.press();
+      for(let i=1;i<30;i++)L.tm.push({t:i*.45,f:()=>{if(wl.tx!=null){shake=Math.max(shake,.06);beep(60,40,.3,'sawtooth',.05);}}});}});}
   if(v===4){/* r5: up, with warm milk rising behind you. The controls swap back to normal halfway up (no warning) */
     const m=rise(L,H+40,-6.6*T);L.trig.push({w:p=>p.y<10*T,f:()=>{m.vy=-24;}});
+    /* halfway up the milk drains away (phew)... then comes back as a wave */
+    L.trig.push({w:p=>p.og&&p.y<2*T,f:()=>{m.vy=210;sfx.glug();L.tm.push({t:.35,f:sfx.glug},{t:.7,f:()=>{m.vy=0;tell('Phew.',1);}},
+      {t:2.1,f:()=>{m.vy=-300;m.surge=1;shake=.35;sfx.wave();tell('NOPE.',.9);}});}});
+    L.trig.push({w:p=>{if(m.surge&&(m.y<p.y+p.h+2.4*T||m.y<=m.top)){m.surge=0;m.vy=-38;}return false;},f:()=>{}});/* the wave stops just under your feet, then keeps climbing */
     L.trig.push({w:p=>p.y<0,f:()=>{L.rev=false;}});}
   return L;}
 /* level 17, tiny me: pills that shrink and grow you, a vent only the tiny fit through, an eye that sees you move. Far camera, a climb then a descent */
@@ -1626,7 +1647,7 @@ function step(dt){
   p.vy+=gs*G*(p.vy*gs<0&&!K.j&&!p.bnc?3:1)*dt;if(p.vy*gs>1000)p.vy=1000*gs;
   p.thr=0;if(p.jet>0&&K.j&&!p.og){if(p.vy*gs>-320){p.vy-=gs*3000*dt;if(p.vy*gs<-320)p.vy=-320*gs;}p.jet-=dt;p.thr=1;if(Math.random()<dt*40)parts.push({x:cpx(p)-p.face*9,y:gs<0?p.y:p.y+p.h,vx:(Math.random()-.5)*40,vy:gs*(120+Math.random()*80),l:.3,c:pick(['#ffb347','#ffd24a','#ff7a3d']),g:0});if(p.jet<=0){p.jet=0;msg='Out of fuel!';msgGood=false;msgT=1;beep(300,90,.3,'sawtooth',.05);}}
   p.x+=p.vx*dt;
-  for(const b of L.b){if(!b.solid||b.ow||!ov(p,b))continue;if(cpx(p)<b.x+b.w/2)p.x=b.x-p.w;else p.x=b.x+b.w;p.vx=0;}
+  for(const b of L.b){if(!b.solid||b.ow||!ov(p,b))continue;if(b.tx!=null&&b.vy&&Math.min(p.y+p.h,b.y+b.h)-Math.max(p.y,b.y)<=Math.abs(b.vy)*dt+8)continue;/* a block sliding up or down into you is met by the vertical step, not thrown aside */if(cpx(p)<b.x+b.w/2)p.x=b.x-p.w;else p.x=b.x+b.w;p.vx=0;}
   if(p.x<0)p.x=0;if(p.x+p.w>L.w)p.x=L.w-p.w;
   const top=p.y,wasOg=p.og,vy0=p.vy;p.y+=p.vy*dt;p.og=false;p.gr=null;
   for(const b of L.b){
@@ -3282,7 +3303,7 @@ function lit(){const d=L.dark;if(!d||state!=='play')return 1;if(L.black)return 0
 function darkness(dk){if(lit())return;if(dkc.width!==cv.width||dkc.height!==cv.height){dkc.width=cv.width;dkc.height=cv.height;}
   dkx.setTransform(1,0,0,1,0,0);dkx.globalCompositeOperation='source-over';dkx.clearRect(0,0,dkc.width,dkc.height);dkx.fillStyle='rgba(3,6,12,.95)';dkx.fillRect(0,0,dkc.width,dkc.height);if(WT)dkx.setTransform(WT);else GS(dkx);dkx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dkx.createRadialGradient(x,y,r*.35,x,y,r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');dkx.fillStyle=g;dkx.fillRect(x-r,y-r,2*r,2*r);};
-  hole(cpx(P),P.y+P.h/2,L.darkR||125);for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2,h.y+14,46);else if(h.k==='th')hole(h.x+h.w/2,h.y+4,34);else if(h.k==='ct')hole(h.x+h.w/2,h.y+12,56);else if(h.k==='lv')hole(h.x+h.w/2,h.y+16,40);hole(L.goal.x+22,L.goal.y-20,34);
+  {const r=L.darkR!=null?L.darkR:125;if(r>2)hole(cpx(P),P.y+P.h/2,r);}for(const h of L.h)if(h.k==='gd')hole(h.x+h.w/2,h.y+14,46);else if(h.k==='th')hole(h.x+h.w/2,h.y+4,34);else if(h.k==='ct')hole(h.x+h.w/2,h.y+12,56);else if(h.k==='lv')hole(h.x+h.w/2,h.y+16,40);hole(L.goal.x+22,L.goal.y-20,34);
   dkx.globalCompositeOperation='source-over';cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(dkc,0,0);cx.restore();}
 /* phones: the floor goes on below the picture. Its last row is copied downward right after the ground is drawn,
    before characters, debris and particles, so nothing that moves gets smeared into it */
