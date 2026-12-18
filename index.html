@@ -755,7 +755,7 @@ const M5=['########################################',
   '#  S                                   #',
   '########################################'];
 function mazeLv(v=0){const L=base('head',40);L.zoom=.6;L.rev=true;/* the controls are swapped, with no warning */
-  maze(L,[M1,M2,M3,M4,M5][v]);const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};
+  maze(L,[M1,M2,M3,M4,M5][v]);if(v===0||v===2||v===3){L.koY=L.sy+30;L.koSpan=[[5.6,11],[15,26],[2,11]][v===0?0:v===2?1:2];}/* the guards bring you back along the start ledge, up top */const tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;};
   if(v===0){/* r1: down. Push 'right' at the start and you walk left off the ledge, down the shaft onto the spikes. A sheep runs at you on the last floor */
     L.signs.push({x:13.6*T,y:-5*T,t:'Exit \u2192'});sheepGun(L,38.4,GY,-180,2.3,.3,p=>p.y>7*T);}
   if(v===1){/* r2: up. Jump through the platforms, you can't come back down through them; a branch that ends nowhere, one that ends on spikes,
@@ -1493,7 +1493,7 @@ function die(cause='any',src){if(state!=='play')return;if(src&&src.inv)src.shown
   if(RUN&&RUN.mode==='hard'){RUN.lives--;RUN.lostT=1.2;}/* a life lost; the last one ends the run */
   if(RUN&&RUN.mode==='hard'&&RUN.lives<=0){heroBurst(cpx(P),Math.min(P.y+P.h/2,H-10),18);duck();sfx.dieX(cause);sfx.sad();hcFail();return;}
   const g=L.goal,near=Math.abs(cpx(P)-(g.x+22))<110&&!L.fake;
-  const y=Math.min(P.y+P.h,H+20),tx=groundX(cpx(P));ko={sx:cpx(P),sy:y,x:cpx(P),y,tx,c:tx,t:0,loaded:false,wh:false,kd:Math.min(1.8,Math.max(KD,Math.abs(tx-L.sx-14)/1100))};
+  const y=Math.min(P.y+P.h,H+20),tx=L.koSpan?Math.max(L.koSpan[0]*T,Math.min(L.koSpan[1]*T,cpx(P))):groundX(cpx(P));ko={sx:cpx(P),sy:y,x:cpx(P),y,tx,c:tx,t:0,loaded:false,wh:false,kd:Math.min(1.8,Math.max(KD,Math.abs(tx-L.sx-14)/1100))};
   heroBurst(cpx(P),Math.min(P.y+P.h/2,H-10),16);msgGood=false;
   msg=say(near?TAUNTS.near:tries>=4&&Math.random()<.45?TAUNTS.again:Math.random()<.75&&TAUNTS[cause]?TAUNTS[TAUNTS[cause+envSuf()]?cause+envSuf():cause]:TAUNTS.any);msgT=1.4;
   ko.say=say(SAY[tries<=1?0:tries<=3?1:tries<=6?2:tries<=10?3:4]);ko.g1=GUARD1;
@@ -1563,7 +1563,7 @@ function step(dt){
   if(RUN&&!RUN.over&&!RUN.stop&&(state==='play'||state==='dead'||state==='win')){RUN.t+=dt;RUN.lt+=dt;}if(RUN&&RUN.lostT>0)RUN.lostT-=dt;
   if(state==='map'){const[x,y]=MAPXY[mapSel],dx=x-tok.x;if(Math.abs(dx)>1)tok.f=dx>0?1:-1;const e=Math.min(1,dt*5);tok.x+=dx*e;tok.y+=(y-tok.y)*e;return;}
   if(state==='dead'&&ko){ko.t+=dt*(ko.fast?3.5:1);const t=ko.t,tC=KA+KB+KC,tD=tC+ko.kd;
-    if(t<KA){const e=ease(t/KA);ko.x=lerp(ko.sx,ko.tx,e);ko.y=lerp(ko.sy,GY*T,e);}else{ko.x=ko.tx;ko.y=GY*T;}
+    if(t<KA){const e=ease(t/KA);ko.x=lerp(ko.sx,ko.tx,e);ko.y=lerp(ko.sy,KY(),e);}else{ko.x=ko.tx;ko.y=KY();}
     ko.c=t<tC?ko.x:t<tD?lerp(ko.tx,L.sx+14,ease((t-tC)/ko.kd)):L.sx+14;
     if(t>=KA&&!ko.wh){ko.wh=true;sfx.whistle();}
     if(t>=tC&&!ko.loaded){ko.loaded=true;load(idx,true);if(ko.g1===GUARD3)for(const h of L.h)if(h.pal===GUARD3)h.hide=true;}
@@ -1610,7 +1610,7 @@ function step(dt){
       if(h.k==='ic'){h.gone=true;burst(h.x+h.w/2,h.fl-4,'#d5dade',12);}else if(h.k==='bomb'){h.fuse=h.fz||.8;h.ring=1;beep(1800,1800,.5,'square',.03);beep(2200,2200,.5,'square',.02,.05);}else{h.safe=true;shake=Math.max(shake,.18);burst(h.x+h.w/2,h.fl-4,'#a3a6aa',10);}sfx.thud();}}
   L.h=L.h.filter(h=>!h.gone&&h.y<H+200&&h.x>-300&&h.x<L.w+300);
   const ct=state==='dead'&&ko?ko.c:cpx(P);camX+=(camClamp(ct-FW()*(L.rtl?.58:.42))-camX)*Math.min(1,dt*7);
-  if(ZM){const ez=EZ(),vw=VW/ez,vh=VH/ez,cy=state==='dead'&&ko?ko.sy-20:P.y+P.h/2,tx=Math.max(0,Math.min(FW()-vw,ct-camX-vw*(L.rtl?.58:.42))),ty=Math.max(0,Math.min(FH()-vh,cy-(H-FH())-vh*.5)),k=vSnap?1:Math.min(1,dt*6);
+  if(ZM){const ez=EZ(),vw=VW/ez,vh=VH/ez,cy=state==='dead'&&ko?(L.koY!=null?ko.y:ko.sy)-20:P.y+P.h/2,tx=Math.max(0,Math.min(FW()-vw,ct-camX-vw*(L.rtl?.58:.42))),ty=Math.max(0,Math.min(FH()-vh,cy-(H-FH())-vh*.5)),k=vSnap?1:Math.min(1,dt*6);
     VX+=(tx-VX)*k;VY+=(ty-VY)*k;vSnap=false;}
   if(state!=='play')return;
   const p=P;p.t+=dt;stTick(dt);
@@ -2805,7 +2805,9 @@ function sign(s,out){const y=s.y!=null?s.y:GY*T,sb=signBox(s),w=sb.w;s={x:sb.x,t
   cx.fillStyle='#2f343a';cx.fillRect(s.x-w/2-2,y-74,w+4,32);cx.fillStyle='#f3f1ea';cx.fillRect(s.x-w/2,y-72,w,28);
   cx.fillStyle='#8a9099';cx.fillRect(s.x-w/2+4,y-68,3,3);cx.fillRect(s.x+w/2-7,y-68,3,3);
   cx.fillStyle='#1d232b';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s.t,s.x,y-57);}
-function busted(){const t=ko.t,sx0=L.sx+14,tA=KA,tB=KA+KB,tC=tB+KC,tD=tC+ko.kd,gy=GY*T,lx=camX;
+/* KY: the floor the guards carry you along: the ground, or the start ledge of a level that starts up high (L.koY) */
+const KY=()=>L&&L.koY!=null?L.koY:GY*T;
+function busted(){const t=ko.t,sx0=L.sx+14,tA=KA,tB=KA+KB,tC=tB+KC,tD=tC+ko.kd,gy=KY(),lx=camX;
   if(t<tB)lying(ko.x,ko.y,1,true);
   if(t<tA)return;
   if(t<tB){const e=(t-tA)/KB;person(lerp(lx-40,ko.tx-26,e),gy,1,clock,ko.g1,'run');person(lerp(lx-90,ko.tx+26,e),gy,1,clock+.3,ko.g2||GUARD2,'run');}
