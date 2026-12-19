@@ -117,6 +117,8 @@ let S=1;
 /* screen space: menus and HUD live in a W x H box (scale S, offset OX/OY, letterboxed on phones).
    Game space: on phones (ZM) the world is drawn bigger (scale ZW) and only a VW x VH window of the
    960 x 560 game picture is shown, starting at VX/VY, following the prisoner. */
+/* ZG: the phone's zoomed, following view. Levels marked whole (14 to 17) show the full picture on phones too, letterboxed like on a computer */
+const ZG=()=>ZM&&!(L&&L.whole);
 let WT=null,ZM=false,ZW=1,OX=0,OY=0,VW=W,VH=H,VX=0,VY=0,vSnap=true,HL=14,HR=W-14;
 /* sideways mode: screen rectangles and finger positions, turned back into the game's frame */
 const ROT=()=>document.documentElement.classList.contains('rot'),LR=r=>ROT()?{left:r.top,right:r.bottom,top:innerWidth-r.right,bottom:innerWidth-r.left,width:r.height,height:r.width}:r,LX=(x,y)=>ROT()?y:x,LY=(x,y)=>ROT()?innerWidth-x:y,IW=()=>ROT()?innerHeight:innerWidth,IH=()=>ROT()?innerWidth:innerHeight;
@@ -1105,10 +1107,10 @@ const LEVELS=[
    else L.trig.push({w:p=>cpx(p)>51.2*T,f:()=>goBack(L,45.6)});/* r2: the door runs back past the warden */
    L.signs.push({x:3*T,t:'Discharge this way'},{x:31*T,t:'Travelator'});L.goal=goalAt(53.5);return L;}},
  /* sector E: inside his head. The doctor sedated him: four dreams and the wave, then he wakes up (see the cutscenes) */
- {name:'Upside down',tease:'Sweet dreams. Mind the ceiling.',rounds:5,make(v=0){return upside(v);}},
- {name:'Sleepwalk',tease:'Flat and easy. Promise.',rounds:5,make(v=0){return sleepwalk(v);}},
- {name:'The maze',tease:'Left is right. Down is out.',rounds:5,make(v=0){return mazeLv(v);}},
- {name:'Tiny me',tease:'Small pills. Big problems.',rounds:5,make(v=0){return tiny(v);}},
+ {name:'Upside down',tease:'Sweet dreams. Mind the ceiling.',rounds:5,make(v=0){const L=upside(v);L.whole=1;return L;}},
+ {name:'Sleepwalk',tease:'Flat and easy. Promise.',rounds:5,make(v=0){const L=sleepwalk(v);L.whole=1;return L;}},
+ {name:'The maze',tease:'Left is right. Down is out.',rounds:5,make(v=0){const L=mazeLv(v);L.whole=1;return L;}},
+ {name:'Tiny me',tease:'Small pills. Big problems.',rounds:5,make(v=0){const L=tiny(v);L.whole=1;return L;}},
  {name:'The wave',tease:'A dream about water. Run.',win:'Splash! …Wait. Was that a dream?',rounds:5,make(v=0){return dreamWave(v);}},
  /* sector F: the yard and the outer wall, the last stretch */
  {name:'The yard',tease:'Fresh air at last. Relax.',rounds:5,make(v=0){const L=base('out',40);L.gate=1;if(v===2)L.zzTower=1;if(v>=3)return yard45(L,v);
@@ -1623,7 +1625,7 @@ function step(dt){
       if(h.k==='ic'){h.gone=true;burst(h.x+h.w/2,h.fl-4,'#d5dade',12);}else if(h.k==='bomb'){h.fuse=h.fz||.8;h.ring=1;beep(1800,1800,.5,'square',.03);beep(2200,2200,.5,'square',.02,.05);}else{h.safe=true;shake=Math.max(shake,.18);burst(h.x+h.w/2,h.fl-4,'#a3a6aa',10);}sfx.thud();}}
   L.h=L.h.filter(h=>!h.gone&&h.y<H+200&&h.x>-300&&h.x<L.w+300);
   const ct=state==='dead'&&ko?ko.c:cpx(P);camX+=(camClamp(ct-FW()*(L.rtl?.58:.42))-camX)*Math.min(1,dt*7);
-  if(ZM){const ez=EZ(),vw=VW/ez,vh=VH/ez,cy=state==='dead'&&ko?(L.koY!=null?ko.y:ko.sy)-20:P.y+P.h/2,tx=Math.max(0,Math.min(FW()-vw,ct-camX-vw*(L.rtl?.58:.42))),ty=Math.max(0,Math.min(FH()-vh,cy-(H-FH())-vh*.5)),k=vSnap?1:Math.min(1,dt*6);
+  if(ZG()){const ez=EZ(),vw=VW/ez,vh=VH/ez,cy=state==='dead'&&ko?(L.koY!=null?ko.y:ko.sy)-20:P.y+P.h/2,tx=Math.max(0,Math.min(FW()-vw,ct-camX-vw*(L.rtl?.58:.42))),ty=Math.max(0,Math.min(FH()-vh,cy-(H-FH())-vh*.5)),k=vSnap?1:Math.min(1,dt*6);
     VX+=(tx-VX)*k;VY+=(ty-VY)*k;vSnap=false;}
   if(state!=='play')return;
   const p=P;p.t+=dt;stTick(dt);
@@ -2726,7 +2728,7 @@ function block(b,dk,out){if(!b.vis){if(b.blink!=null)ghostBlock(b);return;}if(b.
 function hazard(h,dk){if(h.hide||h.pend||(h.inv&&!h.shown)||h.k==='bw'||h.fg&&!h.fgp)return;
   if(h.k==='gf'){if(!h.ghost)gfDraw(h);return;}
   if(h.k==='rise'){riseDraw(h);return;}if(h.k==='tp'||h.k==='tpo'){tpDraw(h);return;}if(h.k==='sz'){szDraw(h);return;}if(h.k==='eye'){eyeDraw(h);return;}if(h.k==='sheep'){sheepDraw(h);return;}if(h.k==='bomb'){bombDraw(h);return;}if(h.k==='jp'){jpDraw(h);return;}if(h.k==='nil')return;if(h.k==='pdoor'){door(h,false,false);return;}if(h.k==='ghost'){ghostDraw(h);return;}if(h.k==='key'){keyDraw(h);return;}if(h.k==='lv'){lvDraw(h);return;}
-  if(ZM&&h.k==='ic'&&!h.zc){if(h.y0==null)h.y0=h.y;const top=VY+4;if(h.y0>=0&&h.y<top){const y=h.y,x=h.x;h.y=top;if(h.ay)h.x+=Math.sin(L.t*60)*2;h.zc=1;hazard(h,dk);h.zc=0;h.y=y;h.x=x;return;}}
+  if(ZG()&&h.k==='ic'&&!h.zc){if(h.y0==null)h.y0=h.y;const top=VY+4;if(h.y0>=0&&h.y<top){const y=h.y,x=h.x;h.y=top;if(h.ay)h.x+=Math.sin(L.t*60)*2;h.zc=1;hazard(h,dk);h.zc=0;h.y=y;h.x=x;return;}}
   if(h.k==='lz'){const c=h.x+3,top=36,bot=GY*T,on=lzOn(h),soon=!h.broken&&!on&&(h.seq?lzAt(h,L.t+.3):((L.t+h.ph)%h.per)>h.per-.3);
     cx.fillStyle='#3a4048';cx.fillRect(c-8,top,16,12);cx.fillRect(c-8,bot-10,16,10);cx.fillStyle=on?'#ff3b30':'#6b1a16';cx.fillRect(c-3,top+10,6,3);cx.fillRect(c-3,bot-12,6,3);
     if(on){cx.fillStyle='rgba(255,60,50,.25)';cx.fillRect(c-6,top+12,12,bot-top-24);cx.fillStyle='#ff4a3d';cx.fillRect(c-1.5,top+12,3,bot-top-24);}
@@ -3316,8 +3318,8 @@ function extFloor(){const hb=Math.floor(H*S);if(ZM||cv.height<=hb+1)return;cx.sa
   const g=cx.createLinearGradient(0,hb,0,cv.height);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');cx.fillStyle=g;cx.fillRect(0,hb-1,cv.width,cv.height-hb+1);cx.restore();}
 const HX=()=>cv.height/S;
 /* full canvas rectangle in screen (UI) coordinates; game-space window transform */
-const FR=()=>[-OX/S,-OY/S,cv.width/S,cv.height/S],SU=c=>(c||cx).setTransform(S,0,0,S,OX,OY),GS=c=>ZM?(c||cx).setTransform(ZW,0,0,ZW,Math.round(-VX*ZW),Math.round(-VY*ZW)):(c||cx).setTransform(S,0,0,S,0,0);
-const toUI=(gx,gy)=>{const e=EZ();gy-=H-FH();return ZM?[((gx-VX)*ZW*e-OX)/S,((gy-VY)*ZW*e-OY)/S]:[gx*e,gy*e];};
+const FR=()=>[-OX/S,-OY/S,cv.width/S,cv.height/S],SU=c=>(c||cx).setTransform(S,0,0,S,OX,OY),GS=c=>ZG()?(c||cx).setTransform(ZW,0,0,ZW,Math.round(-VX*ZW),Math.round(-VY*ZW)):(c||cx).setTransform(S,0,0,S,OX,OY);
+const toUI=(gx,gy)=>{const e=EZ();gy-=H-FH();return ZG()?[((gx-VX)*ZW*e-OX)/S,((gy-VY)*ZW*e-OY)/S]:[gx*e,gy*e];};
 function draw(){UIB=[];drawScene();if(!(L&&(state==='play'||state==='dead'||state==='win'||state==='leap'||state==='runend'))&&state!=='escape'&&state!=='end'&&state!=='cut')extFloor();SU();irisDraw();toastDraw();}
 function drawScene(){
   let dk=isDark();if(ZM){cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#0d1014';cx.fillRect(0,0,cv.width,cv.height);}SU();
@@ -3329,8 +3331,8 @@ function drawScene(){
   if(state==='escape'){drawEscape();return;}
   if(state==='end'){escScene(30,true);endReport();return;}
   if(L&&L.env==='out')dk=true;
-  GS();const PS=ZM?ZW:S,out=L&&L.env==='out',cam=Math.round(camX*PS)/PS;out?bgOut(dk,cam):L&&L.env==='hosp'?bgHosp(dk,cam):L&&L.env==='sewer'?bgSewer(dk,cam):L&&L.env==='head'?bgHead(cam):bgIn(dk,cam);
-  const k=shake>0?shake/.35:0,ssx=Math.round((Math.random()-.5)*12*k*PS),ssy=Math.round((Math.random()-.5)*12*k*PS),ez=EZ(),gx0=ZM?Math.round(-VX*ZW*ez):0,gy0=Math.round(-((ZM?VY:0)+H-FH())*PS*ez);
+  GS();const zg=ZG(),PS=zg?ZW:S,out=L&&L.env==='out',cam=Math.round(camX*PS)/PS;const wc=ZM&&!zg;if(wc){cx.save();cx.setTransform(1,0,0,1,0,0);cx.beginPath();cx.rect(Math.round(OX),Math.round(OY),Math.round(W*S),Math.round(H*S));cx.clip();GS();}/* whole view on a phone: nothing spills into the side bands */out?bgOut(dk,cam):L&&L.env==='hosp'?bgHosp(dk,cam):L&&L.env==='sewer'?bgSewer(dk,cam):L&&L.env==='head'?bgHead(cam):bgIn(dk,cam);
+  const k=shake>0?shake/.35:0,ssx=Math.round((Math.random()-.5)*12*k*PS),ssy=Math.round((Math.random()-.5)*12*k*PS),ez=EZ(),gx0=zg?Math.round(-VX*ZW*ez):OX,gy0=Math.round((zg?0:OY)-((zg?VY:0)+H-FH())*PS*ez);
   if(punch>0&&ko){const z=1+.09*Math.sin(Math.min(1,punch/.45)*Math.PI*.5)*(punch/.45),px=ko.sx-cam,py=Math.min(ko.sy-20,H-60);BS=PS*ez*z;cx.setTransform(BS,0,0,BS,Math.round(gx0+ssx+(px-(cam+px)*z)*PS*ez),Math.round(gy0+ssy+(py-py*z)*PS*ez));}else{BS=PS*ez;cx.setTransform(BS,0,0,BS,gx0+ssx-cam*BS,gy0+ssy);}WT=cx.getTransform();/* the world's transform: the darkness uses it too */
   if(L&&L.night){cx.save();GS();cx.fillStyle=dk?'rgba(5,8,20,.35)':'rgba(10,16,40,.38)';cx.fillRect(0,0,W,480);cx.restore();}
   if(L){for(const s of L.signs)sign(s,out);if(L.keeper)for(const[kx,kf] of L.keeper)keeperGuy(kx*T,kf);if(L.tick)ticketBox(L.tick*T);if(L.zz)for(const z of L.zz)sleeper(z*T,dk);if(L.apples)for(const[ax,af] of L.apples)appleGuy(ax*T,af);if(L.buff)for(const[bx,bf] of L.buff)buffGuy(bx*T,bf);if(L.gate){const g=L.goal,hx=g.x-22,hy=g.y+g.h;cx.fillStyle='#3a3f46';cx.fillRect(hx,hy-112,90,112);cx.fillStyle='#2a2f36';cx.fillRect(hx-8,hy-120,106,12);cx.fillStyle='#1b2a3a';cx.fillRect(hx+8,hy-100,22,16);cx.fillRect(hx+60,hy-100,22,16);}
@@ -3346,6 +3348,7 @@ function drawScene(){
   for(const p of parts){cx.fillStyle=p.c;if(p.d){cx.globalAlpha=Math.max(0,Math.min(1,p.l*2.6))*.75;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();}
     else{cx.globalAlpha=Math.max(0,Math.min(1,p.l*1.6));const z=p.s||6;if(p.rot!=null){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillRect(-z/2,-z/2,z,z);cx.restore();}else cx.fillRect(p.x-z/2,p.y-z/2,z,z);}}cx.globalAlpha=1;
   if(L&&L.mk>0)mirrorFx();
+  if(wc)cx.restore();
   SU();
   if(L&&L.env==='head'&&/^(play|dead|win|leap)$/.test(state))headLids();
   if(L&&idx>=7&&/^(play|dead|win|leap)$/.test(state)){const k=idx>=18?.2:idx>=13?.06:.12,a=k*(.5+.5*Math.sin(clock*4.2));if(a>.005){const g=cx.createLinearGradient(0,0,0,130);g.addColorStop(0,`rgba(230,40,35,${a})`);g.addColorStop(1,'rgba(230,40,35,0)');cx.fillStyle=g;cx.fillRect(FR()[0],0,FR()[2],130);}}
