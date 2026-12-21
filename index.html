@@ -505,70 +505,79 @@ const popC=(L,x,w,yy)=>{const sp={k:'sp',dir:'down',x:x*T,y:yy-20,w:w*T,h:22,vx:
 const gfz=(x,to,o={})=>({k:'gf',x:x*T,y:-400,w:T,h:GY*T+400,to,safe:true,vx:0,vy:0,ay:0,...o});
 const hang=(x,w)=>({k:'sp',dir:'down',x:x*T,y:2*T,w:w*T,h:22,vx:0,vy:0,ay:0});/* spikes hanging under a ceiling slab (row 1) */
 /* Upside down: left to right, and every jump turns gravity. Two platforms floating in the void, a floor and a ceiling, with traps on both.
-   r1 the hole you think you jump (the ceiling above it bites); r2 a painted hole, then gravity turns on its own to a clock; r3 gravity takes breaks;
-   r4 crates (and the door) fall your way; r5 all of it */
+   The rule never changes; the traps are in the course: pieces that drop away, spikes that come out, blocks that come up, slabs that slam across */
 const fsp=(x,w)=>({k:'sp',dir:'up',x:x*T,y:GY*T-22,w:w*T,h:22,vx:0,vy:0,ay:0});/* spikes on the floor */
 function upside(v){const L=base('head',44);L.zoom=.78;L.jumpFlip=1;L.sx=3.4*T;
   const CY=-1,/* the ceiling's underside, a row above the top of the screen at zoom 1 */
     F=(a,b,o)=>{const f=B(a,GY,b-a,1,o);L.b.push(f);return f;},C=(a,b,o)=>{const c=B(a,CY-1,b-a,1,o);L.b.push(c);return c;},
     hg=(x,w)=>({k:'sp',dir:'down',x:x*T,y:CY*T,w:w*T,h:22,vx:0,vy:0,ay:0}),/* spikes hanging under the ceiling */
     at=(x,f)=>L.trig.push({w:p=>cpx(p)>x*T,f}),tell=(m,t=1)=>{msg=m;msgGood=false;msgT=t;},
-    flip=()=>{L.gf=!L.gf;P.og=false;P.co=0;sfx.boing();burst(cpx(P),P.y+P.h/2,'#b48cff',10);if(L.onFlip)L.onFlip();},/* gravity turns on its own */
-    brk=(on,m)=>{L.zg=on;if(on){P.vy=0;beep(600,300,.35,'sine',.06);}else beep(300,700,.25,'sine',.06);if(m)tell(m,1.2);},/* gravity takes a break (zero-G) */
-    /* painted: a piece of floor or ceiling that is only drawn (or only there, not drawn) */
-    paint=(b,m)=>L.trig.push({w:p=>p.gr===b||(!b.solid&&ov(p,b)),f:()=>{b.vis=true;burst(b.x+b.w/2,b.y+b.h/2,'#e9dcff',16);tell(m,1.2);sfx.trap();}}),
-    /* loose: a crate (or the door) that falls your way: towards the floor or the ceiling, wherever gravity points for you */
-    loose=(b,o={})=>{b.lo=1;b.lvy=0;(L.lo=L.lo||[]).push(b);if(!L.loT){L.loT=1;let lt=0;
-      L.trig.push({w:p=>{const dt=Math.min(.05,L.t-lt);lt=L.t;if(state!=='play'||!dt)return false;
-        for(const c of L.lo){if(c.gone)continue;const g=(L.zg?0:L.gf?-1:1)*(c.anti?-1:1);c.lvy+=g*1300*dt;if(Math.abs(c.lvy)>900)c.lvy=900*Math.sign(c.lvy);/* a little lighter than you: it lands just after you */if(L.zg)c.lvy=0;
-          if(!c.lvy)continue;let ny=c.y+c.lvy*dt;
-          for(const b of L.b){if(b===c||!b.solid||b.ow||b.x>=c.x+c.w-1||b.x+b.w<=c.x+1)continue;
-            if(c.lvy>0&&b.y>=c.y+c.h-1&&b.y<ny+c.h){ny=b.y-c.h;c.lvy=0;}else if(c.lvy<0&&b.y+b.h<=c.y+1&&b.y+b.h>ny){ny=b.y+b.h;c.lvy=0;}}
-          if(!c.lvy&&Math.abs(ny-c.y)>2){sfx.thud();dust(c.x+c.w/2,ny+(L.gf?0:c.h),6,70);}
-          c.y=ny;if(c.door){L.goal.y=c.y;L.goal.flip=L.gf?1:0;}
-          if(c.door){if(c.y<-6.5*T&&c.lvy<0){c.y=-6.5*T;c.lvy=0;if(!c.out){c.out=1;tell('The door left.',1.1);}}else if(c.y>-4*T)c.out=0;}else if(c.y<-6*T||c.y>H+2*T){c.gone=1;c.solid=false;c.lvy=0;}
-          if((c.solid||c.door)&&(c.anti||p.og)&&Math.abs(c.lvy)>120&&ov({x:p.x+5,y:p.y+1,w:p.w-10,h:p.h-2},c))die('crush');/* it moved into you */}return false;},f:()=>{}});}return b;},
-    box=(x,y,w=1,h=1,o={})=>{const b=B(x,y,w,h,{st:'box',...o});L.b.push(b);return loose(b);},
-    /* the clock: gravity turns by itself every per seconds (a beep warns just before) */
-    clock=(per)=>{let n=L.t+per*.6,warn=0,k=0;L.trig.push({w:()=>{if(L.ck===0||state!=='play')return false;
-      if(!warn&&L.t>n-.32){warn=1;beep(1500,1500,.05,'square',.04);}if(L.t>=n){n+=per;warn=0;flip();tell(k++%2?'Tock.':'Tick.',.6);}return false;},f:()=>{}});};
+    up=p=>L.gf&&!p.og,dn=p=>!L.gf&&!p.og,/* flying to the ceiling, flying to the floor */
+    from=(a,b)=>L.tox>a*T&&L.tox<b*T,/* where the jump took off */
+    /* a piece of floor falls away, a piece of ceiling flies off into the sky */
+    drop=(b,d=.2,m)=>{if(b.gone)return;b.gone=1;b.cube=1;b.trem=d;sfx.crumble();L.tm.push({t:d,f:()=>{b.solid=false;to(b,b.x,b.y<0?-14*T:H+300,b.y<0?900:700);sfx.trap();if(m)tell(m,.9);}});},
+    /* spikes hidden in a platform, they come out when asked */
+    popS=(x,w,top,when,sp=900)=>{const s={k:'sp',dir:top?'down':'up',x:x*T,y:top?CY*T-22:GY*T,w:w*T,h:22,vx:0,vy:0,ay:0};L.h.push(s);
+      L.trig.push({w:when,f:()=>{to(s,s.x,top?CY*T:GY*T-22,sp);sfx.trap();}});return s;},
+    /* a block that comes up out of the floor (or down out of the ceiling) in your way */
+    wall=(x,w,h,top)=>{const b=B(x,0,w,h,{cube:1,solid:false});b.rest=top?(CY-h)*T:GY*T;b.top=top?CY*T:(GY-h)*T;b.y=b.rest;L.b.unshift(b);return b;},
+    /* a piston: a slab hidden in one platform that slams across to the other (deadly on the way), stays a moment, and goes back */
+    piston=(x,w,top,o={})=>{const ry=top?(CY-1)*T:GY*T,fy=top?(GY-1)*T:CY*T,b=B(x,0,w,1,{cube:1,solid:false});b.y=ry;L.b.unshift(b);
+      const k={k:'nil',boss:'crush',par:b,ox:0,oy:0,w:w*T,h:T,vx:0,vy:0,ay:0,safe:true};L.h.push(k);(L.ps=L.ps||[]).push(b);
+      b.go=()=>{if(b.busy)return;b.busy=1;k.safe=false;to(b,b.x,fy,o.sp||1300);sfx.trap();
+        L.trig.push({w:()=>b.tx==null,f:()=>{k.safe=true;b.solid=true;shake=Math.max(shake,.2);sfx.thud();dust(b.x+b.w/2,top?b.y+b.h:b.y,8,90);
+          L.tm.push({t:o.hold||.9,f:()=>{b.solid=false;to(b,b.x,ry,o.back||(o.per?1100:520));L.trig.push({w:()=>b.tx==null,f:()=>{b.busy=0;}});}});}});};
+      if(o.per){let n=o.ph||0;L.trig.push({w:()=>{if(state==='play'&&L.t>=n){n+=o.per;b.go();}return false;},f:()=>{}});}
+      return b;};
+  L.trig.push({w:p=>{if(p.og)L.tox=cpx(p);return false;},f:()=>{}});
   if(v===0){/* r1, soft: a hole in the floor... jump it and gravity turns: you land on the ceiling, in the spikes right above it. Jump early, then back down */
     L.w=42*T;F(2,12);F(14,40);C(2,40);L.h.push(hg(12.4,4.6),fsp(22,3.6));L.goal=goalAt(36);
     L.signs.push({x:5*T,t:'Mind the gap'});return L;}
-  if(v===1){/* r2, tick tock: the first hole is only painted (and the ceiling over it bites whoever jumps it); then a clock turns gravity for you,
-       over holes in the floor and the ceiling: wait for the beat. It stops... and one last tock throws whoever stays on the floor up into the void */
-    L.w=50*T;F(2,9);const ph=F(9,11.6,{vis:false});paint(ph,'It\'s painted.');F(11.6,22);F(26.4,48);
-    C(2,30);C(34.4,41);L.h.push(hg(8.4,5.4),fsp(16.6,1.2));
-    at(15.4,()=>{tell('Tick tock.',1.2);clock(1.5);});
-    at(38.4,()=>{L.ck=0;tell('Silence.',1.2);});
-    at(40.7,()=>{flip();tell('TOCK!',.9);});
-    L.goal=goalAt(45.5);L.signs.push({x:4.6*T,t:'Mind the gap'},{x:34.4*T,t:'Almost'});return L;}
-  if(v===2){/* r3, gravity on break: a void too wide to jump; walk off the edge, you float. Next time the break ends half-way across:
-       only who pushes off the edge (and drifts slowly across) makes it. Then gravity stops in mid-air over two beds of spikes... hic! */
-    L.w=56*T;F(2,10);F(18,24);F(31,54);C(2,11);C(17,24);C(30,47.4);L.h.push(fsp(40,7.4),hg(40,7.4));
-    at(7,()=>brk(1,'Gravity: on break.'));at(19,()=>brk(0,'Break\'s over.'));
-    at(21.4,()=>brk(1,'On break. Again.'));at(28,()=>brk(0,'Break\'s over!'));
-    let armed=0,hov=0;at(35.5,()=>{armed=1;});
-    L.onFlip=()=>{if(armed===1){armed=2;L.tm.push({t:.28,f:()=>{brk(1,'Hold on…');hov=1;}});}};
-    L.trig.push({w:p=>hov&&cpx(p)>43.6*T,f:()=>{L.zg=0;tell('Hic!',.6);beep(260,140,.1,'square',.06);L.tm.push({t:.12,f:()=>{L.zg=1;P.vy=0;}});}});
-    L.trig.push({w:p=>hov&&cpx(p)>46.4*T,f:()=>brk(0,'Break\'s over.')});
-    L.goal=goalAt(50.4);L.signs.push({x:4.6*T,t:'Float'});return L;}
-  if(v===3){/* r4, copycat: crates fall your way. The first flies off into the sky through a hole; the next follows you up and down, and squashes
-       whoever lands under it; and the door falls your way too: flip near it and it is gone up through the ceiling (until you flip back) */
-    L.w=50*T;F(2,48);C(2,9.8);C(11.2,42.2);C(44.8,48);
-    box(10,GY-1);L.trig.push({w:()=>L.lo[0].gone,f:()=>tell('Bye!',.9)});
-    L.h.push(fsp(15,2.2));box(21,GY-1);
-    box(28.2,CY,2.2,1,{anti:1});L.h.push(fsp(29.6,2));box(35,GY-2,1,2);
-    L.h.push(fsp(39.6,2));const dp=B(43.4,GY-1,1.1,1,{vis:false,solid:false,door:1});L.b.push(dp);loose(dp);
-    L.goal=goalAt(43.4);L.signs.push({x:4.6*T,t:'Copycats'});return L;}
-  /* r5, all of it: this time the ceiling over the hole is the painted one; the clock comes back with a contrary crate that crosses you on every beat;
-     gravity takes a break over a void; and the door leaves up through a hole whenever you flip... and one last tock when you walk back to it */
-  L.w=62*T;F(2,9);F(11,30);F(33.4,39);F(47,60);C(2,10);C(14.4,39);C(47,52.4);C(54.6,60);
-  const pc=C(10,14.4,{solid:false});L.trig.push({w:p=>ov(p,pc),f:()=>{pc.vis=false;burst(pc.x+pc.w/2,pc.y+pc.h/2,'#e9dcff',22);tell('Painted. Sorry.',1.2);sfx.trap();}});
-  at(16,()=>{tell('Tick tock.',1.2);clock(1.6);});box(23.4,CY,2.2,1,{anti:1});
-  at(35.5,()=>{L.ck=0;tell('Silence.',1);});at(37,()=>brk(1,'Gravity: on break.'));at(47.6,()=>brk(0,'Break\'s over.'));
-  L.h.push(fsp(48.6,2.4));const dp=B(53,GY-1,1.1,1,{vis:false,solid:false,door:1});L.b.push(dp);loose(dp);L.goal=goalAt(53);
-  L.trig.push({w:p=>p.og&&!L.gf&&p.vx<-20&&cpx(p)<56.4*T&&cpx(p)>55*T&&dp.y>GY*T-T-2,f:()=>{flip();tell('TOCK!',.9);}});
+  if(v===1){/* r2, both sides bite: the bit of ceiling you land on over the spikes flies off into the sky (jump straight back down);
+       a block comes up in your way, and spikes come out of the ceiling where you would land by jumping it; a slab slams down from the ceiling
+       on whoever runs under it, then one slams up from the floor at whoever walks upside down over it; and the floor drops away before the door */
+    L.w=48*T;F(2,38.6);const fd=F(38.6,41.4);F(41.4,46);C(2,8.6);const cd=C(8.6,13.6);C(13.6,46);
+    L.h.push(fsp(10,2));L.trig.push({w:p=>p.gr===cd,f:()=>drop(cd,.3,'Don\'t linger.')});
+    const wl=wall(18,1,1.4);at(15.4,()=>{wl.solid=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
+    popS(19.6,3.6,1,p=>up(p)&&from(13.8,18.6));
+    const pc=piston(27,2,1,{hold:1.1});L.trig.push({w:p=>!L.gf&&p.og&&cpx(p)>25*T,f:()=>L.tm.push({t:.22,f:pc.go})});
+    const pf=piston(34,2,0,{hold:1});L.trig.push({w:p=>L.gf&&p.og&&cpx(p)>31.6*T,f:pf.go});
+    L.trig.push({w:p=>p.gr===fd,f:()=>drop(fd,.1,'Nope.')});
+    L.goal=goalAt(43.2);L.signs.push({x:4.6*T,t:'Mind the gap'});return L;}
+  if(v===2){/* r3, the ground moves: the ceiling you jump for slides away while you are in the air (jump early, and it stays);
+       a bridge that falls apart behind you, under a ceiling full of spikes; a raft across the void, and a slab from the ceiling slams onto it;
+       the door hangs from the ceiling, and spikes come out of the floor under it */
+    L.w=52*T;F(2,10);F(15.6,20);C(2,9);const cs=C(9,16);C(16,39);
+    L.trig.push({w:p=>up(p)&&from(6.2,10)&&!cs.mv1,f:()=>{cs.mv1=1;cs.cube=1;to(cs,cs.x+6*T,cs.y,900);sfx.trap();tell('Nope.',.8);}});
+    const br=[];for(let i=0;i<5;i++)br.push(F(20+i*2,22+i*2,{cube:1}));L.h.push(hg(20.6,9.4));
+    at(20.8,()=>{tell('Run.',.8);br.forEach((t,i)=>L.tm.push({t:.3+i*.33,f:()=>drop(t,.08)}));});
+    const rf=B(32,GY,2.4,.6,{cube:1,mv:1,a:32*T,b:42*T,vx:120});L.b.push(rf);F(42,50);
+    const pc=piston(37,2,1,{per:2.6,ph:0,hold:.5});
+    C(44,50);const g=goalAt(47.4);g.y=CY*T;g.flip=1;L.goal=g;
+    popS(44.6,5,0,p=>!L.gf&&p.og&&cpx(p)>43.2*T,1200);
+    L.signs.push({x:4.6*T,t:'Mind the gap'});return L;}
+  if(v===3){/* r4, pistons: slabs slam across from both sides in turn (pass between them); a wall comes up and a slab comes down at you
+       from the ceiling you jump for; and the door sits between two pistons that take turns */
+    L.w=50*T;F(2,46);C(2,46);
+    piston(9,2,1,{per:2.4,ph:.6,hold:.5});piston(14,2,0,{per:2.4,ph:1.8,hold:.5});
+    const wl=wall(23,1,1.4);at(20.6,()=>{wl.solid=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
+    const pd=piston(24.2,2.4,0);L.trig.push({w:p=>up(p)&&from(18.6,23),f:()=>L.tm.push({t:.36,f:pd.go})});/* comes up to meet you */
+    L.h.push(fsp(29,2),hg(33,2));
+    piston(38.6,1.6,1,{per:2,ph:0,hold:.6});piston(42.6,1.6,1,{per:2,ph:1,hold:.6});
+    L.goal=goalAt(40.6);L.signs.push({x:4.6*T,t:'Mind the gap'});return L;}
+  /* r5, all of it: the ceiling flies off, the floor falls away, spikes come out where you land, slabs slam across, a raft over the void,
+     and the door between two pistons, hanging from the ceiling */
+  L.w=60*T;F(2,9);const f1=F(9,12);F(12,24);C(2,13);const c1=C(13,17);C(17,30);
+  L.trig.push({w:p=>p.gr===f1,f:()=>drop(f1,.08,'Nope.')});L.trig.push({w:p=>p.gr===c1,f:()=>drop(c1,.45,'Don\'t linger.')});
+  L.h.push(fsp(14,2));
+  popS(19.3,3,0,p=>dn(p)&&from(14.6,19.6));
+  const pa=piston(25.6,2,0,{hold:.9});L.trig.push({w:p=>L.gf&&p.og&&cpx(p)>23.6*T,f:()=>L.tm.push({t:.1,f:pa.go})});
+  const rf=B(30.4,GY,2.4,.6,{cube:1,mv:1,a:30*T,b:40*T,vx:125});L.b.push(rf);F(24,30);F(40,56);C(33,46);
+  piston(35,2,1,{per:2.4,ph:.4,hold:.4});
+  const wl=wall(44,1,1.4);at(42,()=>{wl.solid=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
+  popS(46,3.4,1,p=>up(p)&&from(40,44.2));C(46,56);
+  piston(49.4,1.6,0,{per:2.2,ph:0,hold:.6});piston(53.4,1.6,0,{per:2.2,ph:1.1,hold:.6});
+  const g=goalAt(51.4);g.y=CY*T;g.flip=1;L.goal=g;
   L.signs.push({x:4.6*T,t:'Mind the gap'});return L;}
 /* sector E, inside his head. Helpers for the dream levels */
 const rise=(L,y0,top,o={})=>{const h={k:'rise',x:-200,y:y0,w:L.w+400,h:1600,vx:0,vy:0,ay:0,top,...o};L.h.push(h);return h;};
@@ -1655,7 +1664,7 @@ function step(dt){
   if(jbuf>0&&p.co>0){p.vy=-JV*gs*((p.sz||1)<1?.72:1);/* tiny: tiny jumps */if(L.jumpFlip){if(L.noFlip>0){L.noFlip--;if(L.onRefuse)L.onRefuse();}/* gravity says no: a plain jump */else if(L.flipLag){L.lagT=L.flipLag;}/* gravity lags: a plain jump, then it turns */else{L.gf=!L.gf;p.vy=-gs*160;if(L.revFlip)L.rev=!L.rev;if(L.onFlip)L.onFlip();}}if(L.blinkOn){L.blk^=1;blinkSet(L);beep(880,1320,.07,'triangle',.05);}p.co=0;jbuf=0;p.og=false;p.sk=-.2;p.skv=0;sfx.jump();if(++save.st.j===1000)achCheck();dust(cpx(p),p.y+p.h,5,55);}
   if(L.lagT>0){L.lagT-=dt;if(L.lagT<=0){L.gf=!L.gf;p.og=false;p.co=0;if(L.onFlip)L.onFlip();sfx.boing();burst(cpx(p),p.y+p.h/2,'#b48cff',8);}}
   if(p.vy>=0)p.bnc=false;
-  if(!L.zg)p.vy+=gs*G*(p.vy*gs<0&&!K.j&&!p.bnc?3:1)*dt;if(p.vy*gs>1000)p.vy=1000*gs;
+  p.vy+=gs*G*(p.vy*gs<0&&!K.j&&!p.bnc?3:1)*dt;if(p.vy*gs>1000)p.vy=1000*gs;
   p.thr=0;if(p.jet>0&&K.j&&!p.og){if(p.vy*gs>-320){p.vy-=gs*3000*dt;if(p.vy*gs<-320)p.vy=-320*gs;}p.jet-=dt;p.thr=1;if(Math.random()<dt*40)parts.push({x:cpx(p)-p.face*9,y:gs<0?p.y:p.y+p.h,vx:(Math.random()-.5)*40,vy:gs*(120+Math.random()*80),l:.3,c:pick(['#ffb347','#ffd24a','#ff7a3d']),g:0});if(p.jet<=0){p.jet=0;msg='Out of fuel!';msgGood=false;msgT=1;beep(300,90,.3,'sawtooth',.05);}}
   p.x+=p.vx*dt;
   for(const b of L.b){if(!b.solid||b.ow||!ov(p,b))continue;if(b.tx!=null&&b.vy&&Math.min(p.y+p.h,b.y+b.h)-Math.max(p.y,b.y)<=Math.abs(b.vy)*dt+8)continue;/* a block sliding up or down into you is met by the vertical step, not thrown aside */if(cpx(p)<b.x+b.w/2)p.x=b.x-p.w;else p.x=b.x+b.w;p.vx=0;}
@@ -1669,7 +1678,6 @@ function step(dt){
     if(p.y+p.h/2<b.y+b.h/2){p.y=b.y-p.h;
       if(b.bed&&p.vy>=0){p.vy=-b.bed*(b.pad&&K.j?(b.rev?.6:b.bed<900?1.6:1):1);p.bnc=true;b.sq=.25;sfx.boing();if(++save.st.b===100)achCheck();continue;}if(p.vy>=0)p.vy=b.vy>0?b.vy:0;p.og=true;p.gr=b;}
     else{p.y=b.y+b.h;if(p.vy<0){p.vy=0;sfx.bonk();}}}
-  if(L.zg&&!p.og){const pr={x:p.x+2,y:gs>0?p.y+p.h:p.y-2,w:p.w-4,h:2};for(const b of L.b)if(b.solid&&!b.ow&&ov(pr,b)){p.og=true;p.gr=b;break;}}/* zero-G: touching is standing */
   if(p.og&&!wasOg&&vy0*gs>260){p.sk=Math.min(.3,vy0*gs/2600);p.skv=0;}
   if(p.og&&!wasOg&&vy0*gs>380)dust(cpx(p),gs<0?p.y:p.y+p.h,Math.min(12,3+(vy0*gs-380)/60|0),75);
   if(p.og&&Math.abs(p.vx)>170){p.dd=(p.dd||0)-dt;if(p.dd<=0){p.dd=.11;dust(cpx(p)-p.face*9,p.y+p.h,1,35);}}
@@ -2159,10 +2167,9 @@ const shelfSp=(L,x,w,y)=>{L.b.push(B(x,y,w,.5,{st:'w'}));L.h.push({k:'sp',dir:'d
 const onCr=(L,b,f)=>L.trig.push({w:p=>p.gr===b&&cpx(p)>b.x+6&&cpx(p)<b.x+b.w-6,f});/* fires once, the first time you stand on that crate */
 const floorSp=(L,x,w)=>{const sp={k:'sp',dir:'up',x:x*T,y:GY*T-24,w:w*T,h:24,vx:0,vy:0,ay:0};L.h.push(sp);return sp;};
 function boxDraw(b,dk){const{x,y,w,h}=b,n=Math.max(1,Math.round(h/T)),ch=h/n;cx.save();cx.beginPath();cx.rect(x,y,w,Math.min(h,GY*T+40-y));cx.clip();
-  const q=b.anti?['#9b6cf0','#8455d8','#c9b0ff','#4f2f8f']:dk?['#8a6a45','#76593a','#a88d62','#5a4229']:['#c8975a','#b5844b','#e3c48c','#8a6236'];/* anti: the contrary crate, purple, falls the other way */
-  for(let i=0;i<n;i++){const yy=y+i*ch;cx.fillStyle=q[0];cx.fillRect(x,yy,w,ch);cx.fillStyle=q[1];cx.fillRect(x,yy+ch-5,w,5);
-    cx.fillStyle=q[2];cx.fillRect(x+w/2-4,yy,8,ch*.55);cx.strokeStyle=q[3];cx.lineWidth=2;cx.strokeRect(x+1,yy+1,w-2,ch-2);
-    cx.fillStyle=q[3];cx.font=UI(7,800);cx.textAlign='center';cx.textBaseline='middle';if(w>=36)cx.fillText(b.anti?'\u2193 UP \u2193':'\u2191 UP \u2191',x+w/2,yy+ch*.75);}
+  for(let i=0;i<n;i++){const yy=y+i*ch;cx.fillStyle=dk?'#8a6a45':'#c8975a';cx.fillRect(x,yy,w,ch);cx.fillStyle=dk?'#76593a':'#b5844b';cx.fillRect(x,yy+ch-5,w,5);
+    cx.fillStyle=dk?'#a88d62':'#e3c48c';cx.fillRect(x+w/2-4,yy,8,ch*.55);cx.strokeStyle=dk?'#5a4229':'#8a6236';cx.lineWidth=2;cx.strokeRect(x+1,yy+1,w-2,ch-2);
+    cx.fillStyle=dk?'#5a4229':'#8a6236';cx.font=UI(7,800);cx.textAlign='center';cx.textBaseline='middle';if(w>=36)cx.fillText('\u2191 UP \u2191',x+w/2,yy+ch*.75);}
   cx.restore();}
 function stock1(L){L.w=34*T;
   /* 1: a crate pops up in front of you: jump it */
