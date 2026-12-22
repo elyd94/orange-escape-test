@@ -520,7 +520,7 @@ function upside(v){const L=base('head',44);L.zoom=.78;L.jumpFlip=1;L.sx=3.4*T;
     popS=(x,w,top,when,sp=900)=>{const s={k:'sp',dir:top?'down':'up',x:x*T,y:top?CY*T-22:GY*T,w:w*T,h:22,vx:0,vy:0,ay:0};L.h.push(s);
       L.trig.push({w:when,f:()=>{to(s,s.x,top?CY*T:GY*T-22,sp);sfx.trap();}});return s;},
     /* a block that comes up out of the floor (or down out of the ceiling) in your way */
-    wall=(x,w,h,top)=>{const b=B(x,0,w,h,{cube:1,solid:false});b.rest=top?(CY-h)*T:GY*T;b.top=top?CY*T:(GY-h)*T;b.y=b.rest;L.b.unshift(b);return b;},
+    wall=(x,w,h,top)=>{const b=B(x,0,w,h,{cube:1,solid:false,vis:false});/* not drawn while tucked in the floor: it is taller than the floor is thick */b.rest=top?(CY-h)*T:GY*T;b.top=top?CY*T:(GY-h)*T;b.y=b.rest;L.b.unshift(b);return b;},
     /* a piston: a slab hidden in one platform that slams across to the other (deadly on the way), stays a moment, and goes back */
     piston=(x,w,top,o={})=>{const ry=top?(CY-1)*T:GY*T,fy=top?(GY-1)*T:CY*T,b=B(x,0,w,1,{cube:1,solid:false});b.y=ry;L.b.unshift(b);
       const k={k:'nil',boss:'crush',par:b,ox:0,oy:0,w:w*T,h:T,vx:0,vy:0,ay:0,safe:true};L.h.push(k);(L.ps=L.ps||[]).push(b);
@@ -538,7 +538,7 @@ function upside(v){const L=base('head',44);L.zoom=.78;L.jumpFlip=1;L.sx=3.4*T;
        on whoever runs under it, then one slams up from the floor at whoever walks upside down over it; and the floor drops away before the door */
     L.w=48*T;F(2,38.6);const fd=F(38.6,41.4);F(41.4,46);C(2,8.6);const cd=C(8.6,13.6);C(13.6,46);
     L.h.push(fsp(10,2));L.trig.push({w:p=>p.gr===cd,f:()=>drop(cd,.3,'Don\'t linger.')});
-    const wl=wall(18,1,1.4);at(15.4,()=>{wl.solid=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
+    const wl=wall(18,1,1.4);at(15.4,()=>{wl.solid=true;wl.vis=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
     popS(19.6,3.6,1,p=>up(p)&&from(13.8,18.6));
     const pc=piston(27,2,1,{hold:1.1});L.trig.push({w:p=>!L.gf&&p.og&&cpx(p)>25*T,f:()=>L.tm.push({t:.22,f:pc.go})});
     const pf=piston(34,2,0,{hold:1});L.trig.push({w:p=>L.gf&&p.og&&cpx(p)>31.6*T,f:pf.go});
@@ -560,7 +560,7 @@ function upside(v){const L=base('head',44);L.zoom=.78;L.jumpFlip=1;L.sx=3.4*T;
        from the ceiling you jump for; and the door sits between two pistons that take turns */
     L.w=50*T;F(2,46);C(2,46);
     piston(9,2,1,{per:2.4,ph:.6,hold:.5});piston(14,2,0,{per:2.4,ph:1.8,hold:.5});
-    const wl=wall(23,1,1.4);at(20.6,()=>{wl.solid=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
+    const wl=wall(23,1,1.4);at(20.6,()=>{wl.solid=true;wl.vis=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
     const pd=piston(24.2,2.4,0);L.trig.push({w:p=>up(p)&&from(18.6,23),f:()=>L.tm.push({t:.36,f:pd.go})});/* comes up to meet you */
     L.h.push(fsp(29,2),hg(33,2));
     piston(38.6,1.6,1,{per:2,ph:0,hold:.6});piston(42.6,1.6,1,{per:2,ph:1,hold:.6});
@@ -574,7 +574,7 @@ function upside(v){const L=base('head',44);L.zoom=.78;L.jumpFlip=1;L.sx=3.4*T;
   const pa=piston(25.6,2,0,{hold:.9});L.trig.push({w:p=>L.gf&&p.og&&cpx(p)>23.6*T,f:()=>L.tm.push({t:.1,f:pa.go})});
   const rf=B(30.4,GY,2.4,.6,{cube:1,mv:1,a:30*T,b:40*T,vx:125});L.b.push(rf);F(24,30);F(40,56);C(33,46);
   piston(35,2,1,{per:2.4,ph:.4,hold:.4});
-  const wl=wall(44,1,1.4);at(42,()=>{wl.solid=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
+  const wl=wall(44,1,1.4);at(42,()=>{wl.solid=true;wl.vis=true;to(wl,wl.x,wl.top,1000);sfx.trap();});
   popS(46,3.4,1,p=>up(p)&&from(40,44.2));C(46,56);
   piston(49.4,1.6,0,{per:2.2,ph:0,hold:.6});piston(53.4,1.6,0,{per:2.2,ph:1.1,hold:.6});
   const g=goalAt(51.4);g.y=CY*T;g.flip=1;L.goal=g;
