@@ -599,8 +599,8 @@ function sleepwalk(v=0){const L=base('head',46);L.zoom=.8;
     slide=(b,x,sp)=>{to(b,x*T,b.ty!=null&&b.tx!=null?b.ty:b.y,sp);sfx.trap();},
     sky=(x,w,h,when,o={})=>{/* a cube slams down out of the sky (deadly on the way down) and stays where it lands */
       const b=B(x,o.from!=null?o.from:-9-h,w,h,{cube:1,solid:!!o.hang}),k={k:'nil',boss:'crush',par:b,ox:0,oy:0,w:w*T,h:h*T,vx:0,vy:0,ay:0,safe:true},y1=(o.y!=null?o.y:GY-h)*T;L.b.push(b);L.h.push(k);
-      L.trig.push({w:when,f:()=>L.tm.push({t:o.d||0,f:()=>{k.safe=false;b.solid=false;to(b,b.x,y1,o.sp||1500);sfx.trap();
-        L.trig.push({w:()=>b.tx==null,f:()=>{k.safe=true;b.solid=true;shake=Math.max(shake,.2);sfx.thud();dust(b.x+b.w/2,b.y+b.h,8,90);if(o.f)o.f(b,k);}});}})});return b;},
+      L.trig.push({w:when,f:()=>{if(o.shk){b.trem=o.d;sfx.crumble();}L.tm.push({t:o.d||0,f:()=>{k.safe=false;b.solid=false;to(b,b.x,y1,o.sp||1500);sfx.trap();
+        L.trig.push({w:()=>b.tx==null,f:()=>{k.safe=true;b.solid=true;shake=Math.max(shake,.2);sfx.thud();dust(b.x+b.w/2,b.y+b.h,8,90);if(o.f)o.f(b,k);}});}});}});return b;},
     pump=(b,per,ph,on)=>{let s=-1;L.trig.push({w:()=>{const c=((L.t+ph)%per)/per<on?1:0;if(c!==s){s=c;if(c)b.solid=true;to(b,b.x,c?b.top:b.rest,c?650:420);}return false;},f:()=>{}});},
     rideGoal=(b,dx)=>L.trig.push({w:()=>{L.goal.x=b.x+dx*T-2;L.goal.y=b.y-40;return false;},f:()=>{}});
   if(v===0){L.w=46*T;/* r1, the lesson: a cube pops up in your way; the floor past it drops away; a cube slams down out of the sky on whoever runs on;
@@ -634,9 +634,9 @@ function sleepwalk(v=0){const L=base('head',46);L.zoom=.8;
   if(v===3){L.w=52*T;/* r4: a cube slams down in front of you and the floor past it goes: use it as a step. A platform that sinks halfway across.
        A cube shoves you from behind while others slam down in front. The door runs away on its own little floor */
     F(0,9.6);const s1=B(9.6,GY,3.4,2);L.b.push(s1);F(13,17);
-    sky(8,1.2,1.4,p=>cpx(p)>6.2*T,{from:GY-4.6,y:GY-1.4,sp:1400,hang:1,f:()=>sink(s1)});
+    sky(8,1.2,1.4,p=>cpx(p)>6.6*T,{from:GY-4.6,y:GY-1.4,sp:1400,hang:1,d:.3,shk:1,f:()=>sink(s1)});/* it shakes, then drops: who rushes on is under it, who steps back is fine */
     const m1=B(17.1,GY,2.4,.6,{cube:1,mv:1,a:17*T,b:28*T,vx:120});L.b.push(m1);
-    L.trig.push({w:p=>p.gr===m1&&m1.x>20.6*T,f:()=>{m1.mv=0;m1.a=null;m1.vx=0;m1.trem=1.2;sfx.crumble();tell('Sinking!',1);crUp(m2,700);L.tm.push({t:1.2,f:()=>{to(m1,m1.x,H+300,380);sfx.trap();}});}});/* it stops and shakes a good second, then goes down: jump for the stone coming up */
+    L.trig.push({w:p=>p.gr===m1&&m1.x>20.6*T,f:()=>{m1.mv=0;m1.a=null;m1.vx=0;m1.trem=.7;sfx.crumble();tell('Sinking!',1);crUp(m2,700);L.tm.push({t:.7,f:()=>{to(m1,m1.x,H+300,380);sfx.trap();}});}});/* it stops and shakes .7 s, then goes down: jump for the stone coming up */
     const m2=cube(24.4,1.6,3,{rest:H+40,top:GY*T});F(28,44);
     const pu=cube(28.2,1,1.6);at(30.2,()=>{crUp(pu,1000);L.tm.push({t:.25,f:()=>slide(pu,42.6,130)});});
     sky(34.6,1,1,p=>cpx(p)>31.5*T,{sp:1300});sky(39,1,1,p=>cpx(p)>35.9*T,{sp:1300});
@@ -649,7 +649,7 @@ function sleepwalk(v=0){const L=base('head',46);L.zoom=.8;
   L.w=58*T;F(0,12);const fl=[];for(let i=0;i<8;i++){const t=B(12+i*2,GY,2,2);L.b.push(t);fl.push(t);}F(28,31);
   const h1=cube(16,1,1),h2=cube(21.5,1,1.2);
   at(12.4,()=>{tell('Run.',.8);fl.forEach((t,i)=>L.tm.push({t:.35+i*.34,f:()=>{sink(t,700,.1);for(const c of [h1,h2])if(c.x>=t.x&&c.x<t.x+t.w)sink(c,700,.1);}}));});at(13.2,()=>crUp(h1,900));at(18.6,()=>crUp(h2,900));
-  sky(29.2,1.2,1.2,p=>cpx(p)>26.4*T,{sp:1300,f:b=>L.tm.push({t:.9,f:()=>{b.trem=.15;L.tm.push({t:.15,f:()=>{b.solid=false;to(b,b.x,H+300,600);}});}})});/* ...and then it sinks through the floor */
+  sky(29.45,1.2,1.2,p=>cpx(p)>26.4*T,{sp:1300,f:b=>L.tm.push({t:.9,f:()=>{b.trem=.15;L.tm.push({t:.15,f:()=>{b.solid=false;to(b,b.x,H+300,600);}});}})});/* ...and then it sinks through the floor */
   const st=cube(32.3,1.3,3,{rest:H+40,top:GY*T});at(29,()=>crUp(st,800));onCr(L,st,()=>L.tm.push({t:.25,f:()=>{crDown(st,700);sfx.trap();}}));
   F(35.4,44);const w=cube(41.6,1,3);at(38.4,()=>{crUp(w,1000);tell('Wait.',.9);L.tm.push({t:2.2,f:()=>{crDown(w,420);tell('Go.',.7);}});});
   sky(40.3,1.3,1,p=>cpx(p)>38.4*T,{d:.45});
@@ -793,7 +793,7 @@ function mazeLv(v=0){const L=base('head',40);L.zoom=.6;L.rev=true;/* the control
     L.trig.push({w:p=>!p.og&&cpx(p)<24.8*T&&cpx(p)>21.5*T&&p.y<2*T&&p.y>-1*T,f:()=>flip(1)});/* over the second one */
     L.trig.push({w:p=>!p.og&&cpx(p)>15.2*T&&cpx(p)<18*T&&p.y<-4*T&&p.y>-7*T,f:()=>flip(0)});}/* and the last one */
   if(v===2){/* r3: down again, but the controls flip at every floor, starting with normal ones (you expect them swapped). A crumbling bridge */
-    let k0=-1;L.trig.push({w:p=>{const k=p.y<-4*T?0:p.y<1*T?1:p.y<6*T?2:3;if(k!==k0){k0=k;L.rev=k%2===1;}return false;},f:()=>{}});
+    let k0=-1;L.trig.push({w:p=>{const k=p.y<-4*T?0:p.y<1*T?1:p.y<6*T?2:3;if(k!==k0){if(k0>=0){beep(240,1300,.22,'triangle',.06);beep(1300,240,.22,'sine',.035,.06);}k0=k;L.rev=k%2===1;}return false;}/* a swoosh says left and right have just swapped */,f:()=>{}});
     sheepGun(L,1.2,GY,170,2,.5,p=>p.y>7*T);popT(L,7.4,1.8,GY);
     /* once you are down on the second floor, the floor above you starts coming down: get to the hole before it squashes you */
     const lid=row(5),y0=lid[0].y;let go=0,rt=0;
