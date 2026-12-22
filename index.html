@@ -1738,7 +1738,7 @@ function step(dt){
   if(L.lagT>0){L.lagT-=dt;if(L.lagT<=0){L.gf=!L.gf;p.og=false;p.co=0;if(L.onFlip)L.onFlip();sfx.boing();burst(cpx(p),p.y+p.h/2,'#b48cff',8);}}
   if(p.vy>=0)p.bnc=false;
   p.vy+=gs*G*(p.vy*gs<0&&!K.j&&!p.bnc?3:1)*dt;if(p.vy*gs>1000)p.vy=1000*gs;
-  p.thr=0;if(p.jet>0&&K.j&&!p.og){if(p.vy*gs>-320){p.vy-=gs*3000*dt;if(p.vy*gs<-320)p.vy=-320*gs;}p.jet-=dt;p.thr=1;if(Math.random()<dt*40)parts.push({x:cpx(p)-p.face*9,y:gs<0?p.y:p.y+p.h,vx:(Math.random()-.5)*40,vy:gs*(120+Math.random()*80),l:.3,c:pick(['#ffb347','#ffd24a','#ff7a3d']),g:0});if(p.jet<=0){p.jet=0;msg='Out of fuel!';msgGood=false;msgT=1;beep(300,90,.3,'sawtooth',.05);}}
+  if(p.bk>0)p.bk-=dt;p.thr=0;if(p.jet>0&&K.j&&!p.og){if(p.vy*gs>-320){p.vy-=gs*3000*dt;if(p.vy*gs<-320)p.vy=-320*gs;}p.jet-=dt;p.thr=1;if(Math.random()<dt*40)parts.push({x:cpx(p)-p.face*9,y:gs<0?p.y:p.y+p.h,vx:(Math.random()-.5)*40,vy:gs*(120+Math.random()*80),l:.3,c:pick(['#ffb347','#ffd24a','#ff7a3d']),g:0});if(p.jet<=0){p.jet=0;msg='Out of fuel!';msgGood=false;msgT=1;beep(300,90,.3,'sawtooth',.05);}}
   p.x+=p.vx*dt;
   for(const b of L.b){if(!b.solid||b.ow||!ov(p,b))continue;if(b.tx!=null&&b.vy&&Math.min(p.y+p.h,b.y+b.h)-Math.max(p.y,b.y)<=Math.abs(b.vy)*dt+8)continue;/* a block sliding up or down into you is met by the vertical step, not thrown aside */if(cpx(p)<b.x+b.w/2)p.x=b.x-p.w;else p.x=b.x+b.w;p.vx=0;}
   if(p.x<0)p.x=0;if(p.x+p.w>L.w)p.x=L.w-p.w;
@@ -1747,10 +1747,10 @@ function step(dt){
     if(!b.solid){if(b.hid&&p.vy<0&&ov(p,b)&&top>=b.y+b.h-6){b.hid=false;b.solid=true;b.vis=true;burst(cpx(p),b.y+b.h,'#c9ced6',8);}else continue;}
     if(!ov(p,b))continue;
     if(b.ow&&(gs<0||p.vy<0||top+p.h>b.y+2+Math.max(0,-(b.vy||0)*dt)))continue;/* a one-way lift going up keeps you on it */
-    if(gs<0){if(p.y+p.h/2>b.y+b.h/2){p.y=b.y+b.h;if(p.vy<=0)p.vy=b.vy<0?b.vy:0;p.og=true;p.gr=b;}else{p.y=b.y-p.h;if(p.vy>0){p.vy=0;sfx.bonk();}}continue;}
+    if(gs<0){if(p.y+p.h/2>b.y+b.h/2){p.y=b.y+b.h;if(p.vy<=0)p.vy=b.vy<0?b.vy:0;p.og=true;p.gr=b;}else{p.y=b.y-p.h;if(p.vy>0){if(p.vy>90&&!(p.bk>0)){sfx.bonk();p.bk=.25;}p.vy=0;}}continue;}
     if(p.y+p.h/2<b.y+b.h/2){p.y=b.y-p.h;
       if(b.bed&&p.vy>=0){p.vy=-b.bed*(b.pad&&K.j?(b.rev?.6:b.bed<900?1.6:1):1);p.bnc=true;b.sq=.25;sfx.boing();if(++save.st.b===100)achCheck();continue;}if(p.vy>=0)p.vy=b.vy>0?b.vy:0;p.og=true;p.gr=b;}
-    else{p.y=b.y+b.h;if(p.vy<0){p.vy=0;sfx.bonk();}}}
+    else{p.y=b.y+b.h;if(p.vy<0){if(p.vy<-90&&!(p.bk>0)){sfx.bonk();p.bk=.25;}p.vy=0;}}}/* a real knock on the head sounds once; pushing against it (the jetpack) stays quiet */
   if(p.og&&!wasOg&&vy0*gs>260){p.sk=Math.min(.3,vy0*gs/2600);p.skv=0;}
   if(p.og&&!wasOg&&vy0*gs>380)dust(cpx(p),gs<0?p.y:p.y+p.h,Math.min(12,3+(vy0*gs-380)/60|0),75);
   if(p.og&&Math.abs(p.vx)>170){p.dd=(p.dd||0)-dt;if(p.dd<=0){p.dd=.11;dust(cpx(p)-p.face*9,p.y+p.h,1,35);}}
