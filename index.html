@@ -1685,7 +1685,7 @@ function step(dt){
   if(state==='win'&&L.clear&&L.st){const e=L.clearT-timer;for(let i=0;i<3;i++)if(!L.st.p[i]&&e>.45+i*.28){L.st.p[i]=1;if(i<L.st.n){beep(660*Math.pow(1.26,i),990*Math.pow(1.26,i),.16,'triangle',.07);beep(1320*Math.pow(1.26,i),1320*Math.pow(1.26,i),.22,'sine',.03,.05);
       const sx=W/2+(i-1)*58,sy=H/2+8;for(let k=0;k<10;k++){const a=Math.random()*7,v=60+Math.random()*140;parts.push({x:camX+sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.5+Math.random()*.3,c:'#ffd24a'});}}else beep(220,180,.08,'square',.025);}}
   if(state==='win'){timer-=dt;const g=L.goal;P.x+=((g.x+8)-P.x)*Math.min(1,dt*6);
-    if(timer<=0&&L.nextRound){round++;if(!RUN){save.round=round;store();}load(idx);state='play';iris={t:0,o:1};msg=round+1===LEVELS[idx].rounds?'Same, but different.':'Again. But different.';msgGood=false;msgT=1.3;}
+    if(timer<=0&&L.nextRound){round++;if(!RUN){save.round=round;store();}load(idx);state='play';iris={t:0,o:1};msg=round+1===LEVELS[idx].rounds?'Last round!':`Round ${round+1} of ${LEVELS[idx].rounds}`;msgGood=true;msgT=1.2;}/* just says which round starts */
     else if(timer<=0&&RUN)runNext();
     else if(timer<=0){round=0;save.round=0;if(idx>=LEVELS.length-1){endDeaths=save.deaths;save.won=true;save.top=LEVELS.length-1;store();state='end';iris={t:0,o:0};achCheck();}
       else{const n=idx+1,go=()=>{save.lvl=n;save.top=Math.max(save.top,n);tries=0;save.tries=0;store();runD=0;run0=true;openMap(n,idx);idx=n;load(n);};
